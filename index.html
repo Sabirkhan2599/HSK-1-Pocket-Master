@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mandarin HSK 1 Master</title>
+    <meta name="description" content="Comprehensive Mandarin Chinese learning platform for all 300 HSK 1 vocabulary words." />
+    <meta property="og:title" content="Mandarin HSK 1 Master" />
+    <meta property="og:description" content="Comprehensive Mandarin Chinese learning platform for all 300 HSK 1 vocabulary words." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Compatibility shim for iframe environments where window.fetch is a getter-only property
+      (function() {
+        try {
+          var win = window;
+          var origFetch = (typeof win.fetch === 'function') ? win.fetch.bind(win) : null;
+          var activeFetch = origFetch;
+          
+          var desc = Object.getOwnPropertyDescriptor(win, 'fetch') ||
+                     (win.__proto__ ? Object.getOwnPropertyDescriptor(win.__proto__, 'fetch') : null) ||
+                     (win.__proto__ && win.__proto__.__proto__ ? Object.getOwnPropertyDescriptor(win.__proto__.__proto__, 'fetch') : null);
+                     
+          if (!desc || !desc.set || !desc.writable) {
+            try {
+              Object.defineProperty(win, 'fetch', {
+                get: function() {
+                  return activeFetch || (desc && desc.get ? desc.get.call(win) : origFetch);
+                },
+                set: function(fn) {
+                  activeFetch = fn;
+                },
+                configurable: true,
+                enumerable: true
+              });
+            } catch (e) {
+              // fallback if defineProperty on window fails
+            }
+          }
+        } catch (err) {
+          // ignore
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

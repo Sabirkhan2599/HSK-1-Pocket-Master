@@ -1,0 +1,6 @@
+{
+  "name": "HSK 1 Pocket Master",
+  "description": "Comprehensive Chinese HSK 1 vocabulary learning app with all 300 words, audio pronunciation, flashcards, 5 interactive games, situational dialogues, and speech practice.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
