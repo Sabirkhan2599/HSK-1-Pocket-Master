@@ -1,0 +1,6 @@
+{
+  "name": "HSK Pocket Master",
+  "description": "Comprehensive Chinese HSK 1 and HSK 2 vocabulary mastery platform with audio pronunciation, flashcards, interactive games, situational dialogues, stroke tracing, and speech practice.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
