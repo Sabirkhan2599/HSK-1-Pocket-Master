@@ -19,6 +19,7 @@ import {
   DEFAULT_SETTINGS
 } from './utils/storage';
 import { buildDailyQueue, ReviewRating } from './utils/srs';
+import { getAccountState, replaceCloudWithLocal, startCloud, subscribeAccount } from './utils/cloud';
 import { Screen, useScreen } from './utils/router';
 import { AppShell, Page, ScreenHeader } from './components/shell/AppShell';
 import { TodayScreen } from './components/screens/TodayScreen';
@@ -105,6 +106,21 @@ export function App() {
     setSettings(loadSettings());
   };
 
+  // Optional accounts: merge progress from the cloud when signed in. Does nothing if Supabase isn't set up.
+  useEffect(() => {
+    startCloud(reloadAllData);
+    // A password-reset link opens the app; take the learner to Me, where the new-password form is.
+    return subscribeAccount(() => {
+      if (getAccountState().recovering) navigate('me');
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleDataRestored = () => {
+    reloadAllData();
+    replaceCloudWithLocal();
+  };
+
   const handleToggleFavorite = (wordId: number) => {
     toggleWordFavorite(wordId);
     setProgressMap(loadWordProgressMap());
@@ -127,6 +143,7 @@ export function App() {
     setProgressMap(loadWordProgressMap());
     setStats(createDefaultStats());
     setSettings({ ...DEFAULT_SETTINGS });
+    replaceCloudWithLocal();
   };
 
   // Today's session for the active level: due reviews plus a few new words
@@ -203,7 +220,7 @@ export function App() {
             onUpdateSettings={handleUpdateSettings}
             onUpdateStats={handleUpdateStats}
             onResetAllProgress={handleResetAllProgress}
-            onDataRestored={reloadAllData}
+            onDataRestored={handleDataRestored}
           />
         );
       default:

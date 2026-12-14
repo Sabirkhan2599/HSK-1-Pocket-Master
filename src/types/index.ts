@@ -71,6 +71,8 @@ export interface WordProgress {
   srs?: SrsCardData;
   isFavorite: boolean;
   notes?: string;
+  /** When the learner last changed this word on any device (ISO). Used to merge progress between devices. */
+  updatedAt?: string;
 }
 
 export interface UserStats {
@@ -99,6 +101,8 @@ export interface AppSettings {
   newWordsPerDay: number;
   targetCategory: string;
   currentLevel: HSKLevel;
+  /** When the learner last changed a setting (ISO). Used to merge settings between devices. */
+  updatedAt?: string;
 }
 
 export interface DialogueLine {
