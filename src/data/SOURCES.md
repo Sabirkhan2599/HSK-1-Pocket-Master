@@ -57,3 +57,9 @@ at or below the dialogue's level.
 | HSK 4 | 1,000 | 4001-5000 |
 
 Ids never change once published, because saved progress is stored by id.
+
+## Audio
+
+Recorded audio in `public/audio` is generated with Microsoft Azure AI Speech
+prebuilt neural voices (zh-CN Xiaoxiao, Yunxi, Xiaochen, Yunyang) by
+`scripts/generate-audio.ts`. See `docs/AUDIO-SETUP.md`.

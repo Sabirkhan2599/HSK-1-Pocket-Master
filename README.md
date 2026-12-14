@@ -11,7 +11,7 @@ Everything runs in the browser and progress is saved in the browser's local stor
 | Spaced repetition | Real. Flashcards use the [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) scheduler (the same family Anki uses). Each word gets its own next review date. |
 | Word list | Levels 1 to 4 checked word by word against the HSK 3.0 (2025) syllabus. See [src/data/SOURCES.md](src/data/SOURCES.md) for sources and checks. |
 | Dialogues | 36 original dialogues (12 for HSK 1, 8 each for HSK 2, 3 and 4), 6-7 lines each. Every dialogue only uses words up to its own level. |
-| Audio | The device's built-in Chinese voice. Quality depends on the device. |
+| Audio | Recorded natural Mandarin voices (Azure neural TTS), made once and served from `public/audio`. Falls back to the device's voice for anything not recorded. Setup: [docs/AUDIO-SETUP.md](docs/AUDIO-SETUP.md). |
 | Speaking check | Uses the browser's speech recognition, which compares characters only. It cannot judge tones, and in Chrome it relies on a Google service that does not work in mainland China. |
 | Writing | A free drawing canvas. Strokes are not checked yet. |
 

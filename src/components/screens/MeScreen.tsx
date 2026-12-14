@@ -263,7 +263,7 @@ export const MeScreen: React.FC<MeScreenProps> = ({
         </div>
         <div>
           <div className="text-[15px] font-medium text-slate-900">Voice speed</div>
-          <p className="text-[13px] text-slate-500 mb-3">Uses your device&apos;s built-in Chinese voice.</p>
+          <p className="text-[13px] text-slate-500 mb-3">Natural Mandarin voices (computer generated with Microsoft Azure). Your device&apos;s voice reads anything not yet recorded.</p>
           <Choices
             label="Voice speed"
             value={settings.audioSpeed}
