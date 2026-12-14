@@ -1,6 +1,6 @@
 # Turning on student accounts (Supabase)
 
-Student accounts are **optional**. Without them, HSK Pocket works exactly as before and saves progress on the device. With them, a student can create an account with an email and password, and their words, streak, points and settings are copied to the cloud and follow them to every phone and computer they sign in on.
+Student accounts are **optional**. Without them, HSK Pocket works exactly as before and saves progress on the device. With them, a student can create an account with an email and password, and their words, streak and settings are copied to the cloud and follow them to every phone and computer they sign in on.
 
 Until you finish these steps the app hides the account box, so nothing breaks in the meantime.
 
