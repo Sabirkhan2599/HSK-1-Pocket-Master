@@ -325,10 +325,6 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
               <span>Accuracy:</span>
               <strong className="text-slate-900">{Math.round((score / TOTAL_QUESTIONS) * 100)}%</strong>
             </div>
-            <div className="flex justify-between">
-              <span>Earned XP:</span>
-              <strong className="text-emerald-700 font-semibold">+{score * 15} XP</strong>
-            </div>
           </div>
 
           <button

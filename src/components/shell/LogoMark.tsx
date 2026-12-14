@@ -1,9 +1,9 @@
 import React, { useId } from 'react';
 
 /**
- * The HSK Pocket mark: a stitched pocket carrying 中 (Chinese), with a
- * pencil tucked in, on seal red. "Chinese you carry in your pocket."
- * Drawn with shapes, not a font, so it looks the same on every device.
+ * The HSK Pocket mark: 中 (Chinese) inside a seal border, like a name chop.
+ * The box of 中 is drawn as a pocket. Drawn with shapes, not a font, so it
+ * looks the same on every device.
  */
 export const LogoMark: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => {
   const id = useId().replace(/:/g, '');
@@ -11,19 +11,14 @@ export const LogoMark: React.FC<{ className?: string }> = ({ className = 'w-8 h-
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`lg${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#d4613f" />
-          <stop offset="1" stopColor="#9a3a24" />
+          <stop offset="0" stopColor="#cf5a3b" />
+          <stop offset="1" stopColor="#982f1f" />
         </linearGradient>
       </defs>
-      <rect width="64" height="64" rx="17" fill={`url(#lg${id})`} />
-      <g transform="rotate(14 41 18)">
-        <rect x="38" y="8" width="6" height="20" rx="1.5" fill="#f6c46a" />
-        <rect x="38" y="8" width="6" height="4" rx="1.5" fill="#fbe3b4" />
-      </g>
-      <path d="M14 22h36v13c0 10.5-8 17.5-18 17.5S14 45.5 14 35z" fill="#fff" />
-      <path d="M18 26h28v9c0 8-6.2 13.5-14 13.5S18 43 18 35z" fill="none" stroke="#f0c9bc" strokeWidth="1.2" strokeDasharray="2 2" />
-      <rect x="22" y="29" width="20" height="11" rx="3" fill="none" stroke="#b5462d" strokeWidth="3.4" />
-      <rect x="30.3" y="24" width="3.4" height="22" rx="1.7" fill="#b5462d" />
+      <rect width="64" height="64" rx="16" fill={`url(#lg${id})`} />
+      <rect x="7.5" y="7.5" width="49" height="49" rx="10" fill="none" stroke="#fff" strokeOpacity="0.9" strokeWidth="2.2" />
+      <path d="M17 25h30v6c0 6.6-5.4 12-12 12h-6c-6.6 0-12-5.4-12-12z" fill="none" stroke="#fff" strokeWidth="4.6" strokeLinejoin="round" />
+      <rect x="29.7" y="14" width="4.6" height="38" rx="2.3" fill="#fff" />
     </svg>
   );
 };

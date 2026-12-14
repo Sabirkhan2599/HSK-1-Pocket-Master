@@ -3,11 +3,9 @@ import {
   ArrowRight,
   BookMarked,
   Check,
-  Flame,
   Headphones,
   Lock,
   MessageSquareQuote,
-  Sparkles,
   Mic,
   PenTool,
   PartyPopper,
@@ -21,10 +19,12 @@ import { daysBetweenKeys, localDateKey } from '../../utils/date';
 import { speakChinese } from '../../utils/audio';
 import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
-import { Card, NavRow, SectionTitle, SkillTile } from '../ui';
+import { Card, NavRow, Seal, SectionTitle, SkillTile } from '../ui';
 
 interface TodayScreenProps {
   level: HSKLevel;
+  /** Learner's first name, if they gave one */
+  name?: string;
   words: HSKWord[];
   progressMap: Record<number, WordProgress>;
   stats: UserStats;
@@ -79,7 +79,7 @@ const GoalRing: React.FC<{ value: number; max: number; size?: number; light?: bo
             <stop offset="1" stopColor="#b84a30" />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={light ? 'rgb(255 255 255 / 0.22)' : '#f6e5df'} strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={light ? 'rgb(255 255 255 / 0.22)' : 'var(--soft-red)'} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -90,20 +90,23 @@ const GoalRing: React.FC<{ value: number; max: number; size?: number; light?: bo
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
-          style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+          className="ring-draw"
+          style={{ transition: 'stroke-dashoffset 0.6s ease', ['--ring-c' as string]: c } as React.CSSProperties}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-tight">
         <span className={`text-[26px] font-extrabold font-mono ${light ? '' : 'text-slate-900'}`}>{Math.min(value, max)}</span>
-        <span className={`text-[11px] ${light ? 'opacity-80' : 'text-slate-500'}`}>of {max} cards</span>
+        <span className={`text-[11px] ${light ? 'opacity-80' : 'text-slate-500'}`}>of {max}</span>
       </div>
     </div>
   );
 };
 
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+/** Chinese weekday names: 日 Sunday, 一 Monday ... 六 Saturday */
+const WEEKDAY_HANZI = ['日', '一', '二', '三', '四', '五', '六'];
 
-export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progressMap, stats, queue, onNavigate, onOpenDialogue }) => {
+export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, progressMap, stats, queue, onNavigate, onOpenDialogue }) => {
   const now = new Date();
   const todayKey = localDateKey(now);
   const config = getLevelConfig(level);
@@ -176,7 +179,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
         const back = daysBetweenKeys(key, stats.lastActiveDate);
         done = back >= 0 && back < stats.streakDays;
       }
-      return { label: WEEKDAY_LETTERS[d.getDay()], key, done, isToday: key === todayKey && !studiedToday };
+      return { label: WEEKDAY_LETTERS[d.getDay()], hanzi: WEEKDAY_HANZI[d.getDay()], key, done, isToday: key === todayKey && !studiedToday };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stats.lastActiveDate, stats.streakDays, todayKey]);
@@ -195,6 +198,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
         : `Learn ${queue.fresh} new ${queue.fresh === 1 ? 'word' : 'words'}`;
 
   const cardsLeft = Math.max(0, goal - doneToday);
+  const streakAtRisk = stats.streakDays > 0 && stats.lastActiveDate !== todayKey;
 
   // Daily goal + streak, one card
   const goalCard = (
@@ -206,30 +210,29 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
           <p className="text-[13px] text-slate-500 mt-0.5 leading-snug">
             {cardsLeft > 0 ? `${cardsLeft} more ${cardsLeft === 1 ? 'card' : 'cards'} to reach today's goal.` : 'Goal reached. Brilliant!'}
           </p>
-          <span className="inline-flex items-center gap-1 mt-2 h-7 px-2.5 rounded-full bg-[#fff1e3] text-[12.5px] font-bold text-[#d45f1c]">
-            <Flame className="w-3.5 h-3.5" fill="currentColor" />
-            {stats.streakDays > 0 ? `${stats.streakDays} day streak` : 'Start a streak'}
-          </span>
+          {streakAtRisk && (
+            <p className="text-[12.5px] font-semibold text-indigo-700 mt-1.5 leading-snug">Study today to keep your {stats.streakDays}-day streak.</p>
+          )}
         </div>
       </div>
-      <ol className="flex justify-between mt-5 pt-4 border-t border-slate-100" aria-label="Last 7 days">
-        {week.map((d) => (
-          <li key={d.key} className="flex flex-col items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
-            <span
-              className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                d.done
-                  ? 'flame-fill text-white shadow-[0_4px_10px_-4px_rgb(224_102_42/0.7)]'
-                  : d.isToday
-                    ? 'bg-white border-2 border-dashed border-[#e0662a] text-[#e0662a]'
-                    : 'bg-[#f1ebe3] text-slate-300'
-              }`}
-            >
-              {d.done ? <Check className="w-4 h-4" strokeWidth={3} /> : d.isToday ? <Flame className="w-3.5 h-3.5" fill="currentColor" /> : null}
-            </span>
-            {d.label}
-          </li>
-        ))}
-      </ol>
+      <div className="mt-5 pt-4 border-t border-slate-100">
+        <div className="flex items-baseline justify-between mb-3">
+          <span className="text-[13px] font-bold text-slate-900">
+            {stats.streakDays > 0 ? `${stats.streakDays} day streak` : 'No streak yet'}
+          </span>
+          <span className="text-[11.5px] text-slate-500">A stamp for every day you study</span>
+        </div>
+        <ol className="flex justify-between" aria-label="Last 7 days">
+          {week.map((d, i) => (
+            <li key={d.key} className="flex flex-col items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+              <Seal size={34} state={d.done ? 'on' : d.isToday ? 'today' : 'off'} style={d.done ? { animationDelay: `${0.15 + i * 0.07}s` } : undefined}>
+                {d.hanzi}
+              </Seal>
+              {d.label}
+            </li>
+          ))}
+        </ol>
+      </div>
     </Card>
   );
 
@@ -238,27 +241,23 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
       <div className="mb-5 sm:mb-7 flex items-end justify-between gap-4">
         <div>
           <p className="text-[13px] font-medium text-slate-500">{dateLabel}</p>
-          <h1 className="text-[28px] sm:text-[36px] leading-tight font-extrabold tracking-tight text-slate-900 mt-0.5">{greeting(now)}</h1>
+          <h1 className="text-[28px] sm:text-[36px] leading-tight font-extrabold tracking-tight text-slate-900 mt-0.5">{greeting(now)}
+            {name ? <span className="text-indigo-600">, {name}</span> : null}
+          </h1>
         </div>
-        <div className="hidden md:flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white border border-[var(--card-border)] shadow-xs text-[13px] font-bold text-slate-800">
-            <Flame className="w-4 h-4 text-[#e0662a]" fill="currentColor" />
-            <span className="font-mono">{stats.streakDays}</span>
+        {stats.streakDays > 0 && (
+          <span className="hidden md:inline-flex items-center gap-2 h-11 pl-1.5 pr-4 rounded-full surface text-[14px] font-bold text-slate-800">
+            <Seal size={32}>印</Seal>
+            <span>
+              <span className="font-mono">{stats.streakDays}</span> day streak
+            </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white border border-[var(--card-border)] shadow-xs text-[13px] font-bold text-slate-800">
-            <Sparkles className="w-4 h-4 text-[#d98a1c]" />
-            <span className="font-mono">{stats.xp.toLocaleString()}</span> XP
-          </span>
-          <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white border border-[var(--card-border)] shadow-xs text-[13px] font-bold text-slate-800">
-            <span className="font-hanzi text-emerald-600">字</span>
-            <span className="font-mono">{levelProgress.started}</span> words
-          </span>
-        </div>
+        )}
       </div>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_330px] gap-4 sm:gap-6">
         {/* Main column */}
-        <div className="flex flex-col gap-4 sm:gap-6 min-w-0">
+        <div className="flex flex-col gap-4 sm:gap-6 min-w-0 stagger">
           {/* The one thing to do today */}
           {total > 0 ? (
             <section className="hero-card pop-in relative overflow-hidden rounded-[28px] p-5 sm:p-8">
@@ -267,8 +266,9 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
               <span aria-hidden="true" className="absolute right-24 -bottom-32 w-72 h-72 rounded-full bg-black/[0.08]" />
               <div className="relative flex items-center justify-between gap-6">
                 <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-white/[0.17] text-[12.5px] font-bold">
-                    <Flame className="w-3.5 h-3.5" fill="currentColor" /> Day {stats.streakDays + (stats.lastActiveDate === todayKey ? 0 : 1)}
+                  <span className="glass-chip inline-flex items-center gap-2 h-8 px-3 rounded-full text-[12.5px] font-bold">
+                    Day {stats.streakDays + (stats.lastActiveDate === todayKey ? 0 : 1)}
+                    <span className="font-hanzi opacity-80 font-semibold">第{stats.streakDays + (stats.lastActiveDate === todayKey ? 0 : 1)}天</span>
                   </span>
                   <p className="text-[13px] font-semibold opacity-85 mt-4">{config.name} · Today&apos;s session</p>
                   <h2 className="text-[25px] sm:text-[32px] font-extrabold tracking-tight leading-[1.12] mt-1">{heroTitle}</h2>
@@ -279,7 +279,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
                   <button
                     type="button"
                     onClick={() => onNavigate('review')}
-                    className="mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-2xl bg-white text-indigo-800 text-[16px] font-bold shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)] hover:bg-[#fff8f5] active:scale-[0.98] transition-transform"
+                    className="hero-btn sheen mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-2xl text-[16px] font-bold shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)] active:scale-[0.98] transition-transform"
                   >
                     {doneToday > 0 ? 'Continue session' : 'Start session'}
                     <ArrowRight className="w-[18px] h-[18px]" strokeWidth={2.5} />
@@ -288,7 +288,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
 
                 {/* A peek at the next cards */}
                 {nextWords.length > 0 && (
-                  <div className="hidden sm:block relative w-[200px] h-[210px] shrink-0 mr-2" aria-hidden="true">
+                  <div className="hidden sm:block relative w-[200px] h-[210px] shrink-0 mr-2 floaty" aria-hidden="true">
                     {nextWords
                       .slice(0, 3)
                       .reverse()
@@ -299,7 +299,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
                         return (
                           <div
                             key={w.id}
-                            className="absolute inset-x-6 top-2 h-[180px] rounded-[20px] bg-white text-slate-900 shadow-[0_14px_30px_-12px_rgb(60_15_5/0.6)] flex flex-col items-center justify-center gap-2"
+                            className="absolute inset-x-6 top-2 h-[180px] rounded-[20px] bg-[#fffdfa] text-[#1d1a17] shadow-[0_14px_30px_-12px_rgb(60_15_5/0.6)] flex flex-col items-center justify-center gap-2"
                             style={{ transform: `translateX(${shift}px) rotate(${rot}deg)`, opacity: depth === 0 ? 1 : 0.9 - depth * 0.08 }}
                           >
                             {depth === 0 ? (
@@ -311,11 +311,11 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
                                     </span>
                                   ))}
                                 </span>
-                                <span className="text-[14px] font-semibold text-slate-500">{w.pinyin}</span>
-                                <span className="absolute bottom-3 text-[10.5px] font-bold uppercase tracking-wider text-indigo-600">Up next</span>
+                                <span className="text-[14px] font-semibold text-[#7a7268]">{w.pinyin}</span>
+                                <span className="absolute bottom-3 text-[10.5px] font-bold uppercase tracking-wider text-[#a8452c]">Up next</span>
                               </>
                             ) : (
-                              <span className="font-hanzi text-[36px] leading-none text-slate-200">{w.hanzi}</span>
+                              <span className="font-hanzi text-[36px] leading-none text-[#e6e2db]">{w.hanzi}</span>
                             )}
                           </div>
                         );
@@ -342,7 +342,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
               <button
                 type="button"
                 onClick={() => onNavigate('practice/listening')}
-                className="relative mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-6 rounded-2xl bg-white text-emerald-800 text-[15px] font-bold active:scale-[0.98] transition-transform"
+                className="relative mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-6 rounded-2xl bg-[#fff] text-[#1f5a3b] text-[15px] font-bold active:scale-[0.98] transition-transform"
               >
                 Keep practising
                 <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
@@ -374,11 +374,11 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
                 return (
                   <li
                     key={u.index}
-                    className={`snap-start shrink-0 w-[180px] sm:w-auto rounded-[22px] p-4 flex flex-col gap-3 ${
+                    className={`lift snap-start shrink-0 w-[180px] sm:w-auto rounded-[22px] p-4 flex flex-col gap-3 ${
                       state === 'current'
-                        ? 'bg-white border-2 border-indigo-500 shadow-[0_10px_24px_-12px_rgb(168_69_44/0.45)]'
+                        ? 'surface !border-2 !border-indigo-500 shadow-[0_10px_24px_-12px_rgb(168_69_44/0.45)]'
                         : state === 'locked'
-                          ? 'bg-[#efe8de]/70 border border-transparent'
+                          ? 'bg-[var(--muted)] opacity-80 border border-transparent'
                           : 'surface'
                     }`}
                   >

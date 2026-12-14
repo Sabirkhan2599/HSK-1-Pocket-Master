@@ -339,7 +339,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               </div>
               <h3 className="text-2xl font-semibold text-slate-900">You Won Memory Match!</h3>
               <p className="text-xs text-slate-500">
-                Completed in {memoryMoves} moves. +40 XP earned!
+                Completed in {memoryMoves} moves.
               </p>
               <motion.button
                 onClick={initMemoryGame}
@@ -418,7 +418,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               </div>
               <h3 className="text-2xl font-semibold text-slate-900">Time Up! Final Score: {speedScore}</h3>
               <p className="text-xs text-slate-500">
-                You answered {speedScore} words correctly in 60 seconds. +{speedScore * 10} XP earned!
+                You answered {speedScore} words correctly in 60 seconds.
               </p>
               <button
                 onClick={startSpeedSprint}

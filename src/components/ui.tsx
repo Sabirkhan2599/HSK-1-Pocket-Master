@@ -98,12 +98,12 @@ export const ProgressBar: React.FC<{ value: number; max: number; className?: str
 export type Tone = 'blue' | 'green' | 'amber' | 'plum' | 'red' | 'teal';
 
 export const TONES: Record<Tone, { soft: string; chip: string; ring: string }> = {
-  blue: { soft: 'bg-[#e7f0fb]', chip: 'bg-[#3d74c4] text-white', ring: 'hover:ring-[#3d74c4]/30' },
-  green: { soft: 'bg-[#e4f3ea]', chip: 'bg-[#2f8a5a] text-white', ring: 'hover:ring-[#2f8a5a]/30' },
-  amber: { soft: 'bg-[#fdf0da]', chip: 'bg-[#d98a1c] text-white', ring: 'hover:ring-[#d98a1c]/30' },
-  plum: { soft: 'bg-[#f3e8f6]', chip: 'bg-[#8a4ea3] text-white', ring: 'hover:ring-[#8a4ea3]/30' },
-  red: { soft: 'bg-[#fbe9e3]', chip: 'bg-[#b84a30] text-white', ring: 'hover:ring-[#b84a30]/30' },
-  teal: { soft: 'bg-[#e1f2f1]', chip: 'bg-[#2a8582] text-white', ring: 'hover:ring-[#2a8582]/30' }
+  blue: { soft: 'bg-[var(--soft-blue)]', chip: 'bg-[#3d74c4] text-white', ring: 'hover:ring-[#3d74c4]/30' },
+  green: { soft: 'bg-[var(--soft-green)]', chip: 'bg-[#2f8a5a] text-white', ring: 'hover:ring-[#2f8a5a]/30' },
+  amber: { soft: 'bg-[var(--soft-amber)]', chip: 'bg-[#d98a1c] text-white', ring: 'hover:ring-[#d98a1c]/30' },
+  plum: { soft: 'bg-[var(--soft-plum)]', chip: 'bg-[#8a4ea3] text-white', ring: 'hover:ring-[#8a4ea3]/30' },
+  red: { soft: 'bg-[var(--soft-red)]', chip: 'bg-[#b84a30] text-white', ring: 'hover:ring-[#b84a30]/30' },
+  teal: { soft: 'bg-[var(--soft-teal)]', chip: 'bg-[#2a8582] text-white', ring: 'hover:ring-[#2a8582]/30' }
 };
 
 /** A tappable row that leads to another screen. */
@@ -179,4 +179,23 @@ export const SkillTile: React.FC<{
 
 export const SectionTitle: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
   <h2 className={`text-[17px] font-bold tracking-tight text-slate-900 mb-3 ${className}`}>{children}</h2>
+);
+
+/**
+ * A red seal stamp (印章), the mark Chinese artists press on finished work.
+ * Used for the streak: every day you study gets a stamp.
+ */
+export const Seal: React.FC<{
+  children: React.ReactNode;
+  state?: 'on' | 'off' | 'today';
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}> = ({ children, state = 'on', size = 32, className = '', style }) => (
+  <span
+    className={`seal seal-${state} ${className}`}
+    style={{ width: size, height: size, fontSize: Math.round(size * 0.45), borderRadius: Math.max(5, size * 0.22), ...style }}
+  >
+    {children}
+  </span>
 );

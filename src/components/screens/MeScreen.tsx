@@ -1,12 +1,14 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, Flame, Smartphone, Sparkles, Target, Trash2, Upload } from 'lucide-react';
+import { BookOpen, Check, Copy, Download, Monitor, Moon, Smartphone, Sun, Target, Trash2, Upload } from 'lucide-react';
 import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
 import { localDateKey } from '../../utils/date';
 import { playSound } from '../../utils/audio';
 import { Page, ScreenHeader } from '../shell/AppShell';
-import { Button, Card, Choices, SectionTitle } from '../ui';
+import { Button, Card, Choices, Seal, SectionTitle } from '../ui';
+import { ShareCard } from './ShareCard';
+import { ThemeChoice, useTheme } from '../../utils/theme';
 
 interface MeScreenProps {
   words: HSKWord[];
@@ -35,6 +37,8 @@ export const MeScreen: React.FC<MeScreenProps> = ({
   const [importMessage, setImportMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [theme, setTheme] = useTheme();
+  const [nameDraft, setNameDraft] = useState(settings.userName || '');
   const level = settings.currentLevel || 1;
   const config = getLevelConfig(level);
 
@@ -100,21 +104,60 @@ export const MeScreen: React.FC<MeScreenProps> = ({
     <Page>
       <ScreenHeader title="Me" subtitle="Your progress and settings." />
 
+      {/* Profile */}
+      <Card className="p-4 sm:p-5 mb-4 flex items-center gap-4">
+        <span className="w-14 h-14 shrink-0 rounded-full bg-gradient-to-br from-[#d4613f] to-[#982f1f] text-white flex items-center justify-center text-[22px] font-extrabold shadow-[0_8px_18px_-8px_rgb(150_45_25/0.7)]">
+          {(settings.userName || '学').slice(0, 1).toUpperCase()}
+        </span>
+        <div className="flex-1 min-w-0">
+          <label htmlFor="me-name" className="block text-[12px] font-semibold text-slate-500">
+            Your name
+          </label>
+          <input
+            id="me-name"
+            type="text"
+            value={nameDraft}
+            maxLength={30}
+            placeholder="Add your first name"
+            autoComplete="given-name"
+            onChange={(e) => setNameDraft(e.target.value)}
+            onBlur={() => onUpdateSettings({ userName: nameDraft.trim() || undefined })}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            className="w-full bg-transparent text-[19px] font-extrabold tracking-tight text-slate-900 placeholder:text-slate-400 placeholder:font-semibold outline-none"
+          />
+          <p className="text-[12.5px] text-slate-500">
+            {config.name} learner{stats.streakDays > 0 ? ` · ${stats.streakDays} day streak` : ''}
+          </p>
+        </div>
+      </Card>
+
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-3 mb-4">
-        {[
-          { icon: Flame, value: stats.streakDays, label: 'day streak', bg: 'streak-glow', chip: 'flame-fill text-white' },
-          { icon: Target, value: stats.todayReviewedCount, label: 'cards today', bg: 'bg-[#fbe9e3]', chip: 'bg-indigo-600 text-white' },
-          { icon: Sparkles, value: stats.xp.toLocaleString(), label: 'points', bg: 'bg-[#fdf0da]', chip: 'bg-[#d98a1c] text-white' }
-        ].map((s) => (
-          <div key={s.label} className={`rounded-[22px] p-4 sm:p-5 ${s.bg}`}>
-            <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${s.chip}`}>
-              <s.icon className="w-[18px] h-[18px]" />
-            </span>
-            <div className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-slate-900 font-mono mt-3 leading-none">{s.value}</div>
-            <div className="text-[12.5px] sm:text-[13px] text-slate-600 mt-1">{s.label}</div>
+      <div className="grid grid-cols-3 gap-3 mb-4 stagger">
+        <div className="rounded-[22px] p-4 sm:p-5 surface">
+          <Seal size={36}>印</Seal>
+          <div className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-slate-900 font-mono mt-3 leading-none">{stats.streakDays}</div>
+          <div className="text-[12.5px] sm:text-[13px] text-slate-600 mt-1">day streak</div>
+        </div>
+        <div className="rounded-[22px] p-4 sm:p-5 bg-[var(--soft-red)]">
+          <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-indigo-600 text-white">
+            <Target className="w-[18px] h-[18px]" />
+          </span>
+          <div className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-slate-900 font-mono mt-3 leading-none">{stats.todayReviewedCount}</div>
+          <div className="text-[12.5px] sm:text-[13px] text-slate-600 mt-1">cards today</div>
+        </div>
+        <div className="rounded-[22px] p-4 sm:p-5 bg-[var(--soft-green)]">
+          <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#2f8a5a] text-white">
+            <BookOpen className="w-[18px] h-[18px]" />
+          </span>
+          <div className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-slate-900 font-mono mt-3 leading-none">
+            {counts.mastered + counts.learning + counts.difficult}
           </div>
-        ))}
+          <div className="text-[12.5px] sm:text-[13px] text-slate-600 mt-1">words started</div>
+        </div>
+      </div>
+
+      <div className="mb-8">
+        <ShareCard />
       </div>
 
       {/* Level progress */}
@@ -127,8 +170,8 @@ export const MeScreen: React.FC<MeScreenProps> = ({
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[
-            { label: 'Known well', value: counts.mastered, dot: 'bg-emerald-500', bg: 'bg-[#e4f3ea]', hint: 'Remembered for 3+ weeks' },
-            { label: 'Learning', value: counts.learning, dot: 'bg-indigo-400', bg: 'bg-[#fbe9e3]', hint: 'In your review schedule' },
+            { label: 'Known well', value: counts.mastered, dot: 'bg-emerald-500', bg: 'bg-[var(--soft-green)]', hint: 'Remembered for 3+ weeks' },
+            { label: 'Learning', value: counts.learning, dot: 'bg-indigo-400', bg: 'bg-[var(--soft-red)]', hint: 'In your review schedule' },
             { label: 'Hard', value: counts.difficult, dot: 'bg-rose-400', bg: 'bg-rose-50', hint: 'Forgotten recently' },
             { label: 'Not started', value: counts.fresh, dot: 'bg-slate-300', bg: 'bg-slate-100', hint: 'Waiting in the queue' }
           ].map((s) => (
@@ -186,6 +229,33 @@ export const MeScreen: React.FC<MeScreenProps> = ({
               onUpdateSettings({ dailyGoalWords: n });
             }}
           />
+        </div>
+        <div>
+          <div className="text-[15px] font-medium text-slate-900">Appearance</div>
+          <p className="text-[13px] text-slate-500 mb-3">Auto follows your phone or computer.</p>
+          <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-2 max-w-sm">
+            {(
+              [
+                { value: 'light', label: 'Light', icon: Sun },
+                { value: 'dark', label: 'Dark', icon: Moon },
+                { value: 'system', label: 'Auto', icon: Monitor }
+              ] as Array<{ value: ThemeChoice; label: string; icon: typeof Sun }>
+            ).map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={theme === o.value}
+                onClick={() => setTheme(o.value)}
+                className={`h-11 rounded-2xl text-[13px] font-semibold flex items-center justify-center gap-2 border transition-colors ${
+                  theme === o.value ? 'bg-indigo-600 text-white border-indigo-600' : 'surface text-slate-700'
+                }`}
+              >
+                <o.icon className="w-4 h-4" />
+                {o.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div>
           <div className="text-[15px] font-medium text-slate-900">Voice speed</div>

@@ -11,7 +11,7 @@ interface LevelPickerProps {
 
 /** Four-part switch for wide screens (sidebar). */
 export const LevelSegments: React.FC<LevelPickerProps> = ({ level, onChange }) => (
-  <div role="radiogroup" aria-label="HSK level" className="grid grid-cols-4 gap-0.5 p-1 rounded-[14px] bg-[#efe8de]">
+  <div role="radiogroup" aria-label="HSK level" className="grid grid-cols-4 gap-0.5 p-1 rounded-[14px] bg-[var(--muted)]">
     {HSK_LEVELS.map((l) => {
       const selected = l.level === level;
       return (

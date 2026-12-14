@@ -8,13 +8,18 @@ import {
   BookOpen, 
   Eye, 
   EyeOff, 
-  Languages 
+  Languages,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { SituationDialogue, HSKWord, AppSettings } from '../types';
 import { SITUATIONAL_PACKS } from '../data/situations';
 import { getLevelStyle } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
-import { ScrollableRow } from './ScrollableRow';
+import { TONES, Tone } from './ui';
+
+const CARD_TONES: Tone[] = ['red', 'blue', 'green', 'amber', 'plum', 'teal'];
 
 interface SituationalPackProps {
   words: HSKWord[];
@@ -42,8 +47,9 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
 
   const displayPacks = relevantDialogues.length > 0 ? relevantDialogues : SITUATIONAL_PACKS;
 
-  const [selectedSituationId, setSelectedSituationId] = useState<string>(
-    initialDialogueId && displayPacks.some((p) => p.id === initialDialogueId) ? initialDialogueId : displayPacks[0].id
+  // null = show the list of dialogues; an id = show that dialogue
+  const [selectedSituationId, setSelectedSituationId] = useState<string | null>(
+    initialDialogueId && displayPacks.some((p) => p.id === initialDialogueId) ? initialDialogueId : null
   );
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
   const [isPlayingFull, setIsPlayingFull] = useState(false);
@@ -52,12 +58,13 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
 
   // When level changes, reset selected situation to match the current level
   useEffect(() => {
-    if (displayPacks.length > 0 && !displayPacks.some((p) => p.id === selectedSituationId)) {
-      setSelectedSituationId(displayPacks[0].id);
+    if (selectedSituationId && !displayPacks.some((p) => p.id === selectedSituationId)) {
+      setSelectedSituationId(null);
     }
   }, [currentLevel, displayPacks, selectedSituationId]);
 
-  const currentDialogue = SITUATIONAL_PACKS.find((s) => s.id === selectedSituationId) || displayPacks[0];
+  const currentIndex = displayPacks.findIndex((s) => s.id === selectedSituationId);
+  const currentDialogue = displayPacks[currentIndex] || displayPacks[0];
   // Dialogues without a level are HSK 1 dialogues.
   const dialogueLevel = currentDialogue.level || 1;
   const levelStyle = getLevelStyle(dialogueLevel);
@@ -95,48 +102,95 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
     }
   };
 
-  return (
-    <div className="w-full space-y-6">
-      {/* Category Horizontal Scroll Cards */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="text-xs font-semibold text-slate-400">
-            {showingReviewDialogues
-              ? `HSK ${currentLevel} dialogues are coming soon. Review these HSK 1-2 dialogues:`
-              : `Choose a dialogue`}
-          </div>
-          <span className="text-[12px] text-slate-500">
-            {displayPacks.length} at HSK {currentLevel}
-          </span>
-        </div>
-        <ScrollableRow idPrefix="scenarios-list" ariaLabel="Situational Dialogues" contentClassName="gap-2 py-0.5">
-          {displayPacks.map((sit) => {
-            const isSelected = sit.id === currentDialogue.id;
+  const open = (id: string | null) => {
+    window.speechSynthesis?.cancel();
+    setSelectedSituationId(id);
+    setActiveLineIndex(null);
+    setIsPlayingFull(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // The list: every dialogue at this level as a card
+  if (!selectedSituationId) {
+    return (
+      <div className="w-full">
+        <p className="text-[13px] text-slate-500 mb-4">
+          {showingReviewDialogues
+            ? `HSK ${currentLevel} dialogues are coming soon. Review these HSK 1-2 dialogues:`
+            : `${displayPacks.length} dialogues at HSK ${currentLevel}. Pick one to start.`}
+        </p>
+        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3 stagger">
+          {displayPacks.map((sit, i) => {
+            const tone = TONES[CARD_TONES[i % CARD_TONES.length]];
             return (
               <button
                 key={sit.id}
+                type="button"
                 onClick={() => {
-                  setSelectedSituationId(sit.id);
-                  setActiveLineIndex(null);
-                  setIsPlayingFull(false);
                   playSound('click');
+                  open(sit.id);
                 }}
-                className={`flex items-center gap-2 px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition shrink-0 cursor-pointer select-none ${
-                  isSelected
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
+                className="surface lift group text-left p-4 sm:p-5 flex items-start gap-4"
               >
-                <span>{sit.title}</span>
-                <span className="text-[12px] opacity-80">({sit.titleEn})</span>
+                <span className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center ${tone.chip}`}>
+                  <MessageSquareQuote className="w-[22px] h-[22px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-hanzi text-[17px] font-semibold text-slate-900">{sit.title}</span>
+                  <span className="block text-[14px] font-semibold text-slate-700 mt-0.5">{sit.titleEn}</span>
+                  <span className="block text-[12.5px] text-slate-500 mt-1 leading-snug line-clamp-2">{sit.description}</span>
+                  <span className="inline-block mt-2 text-[11.5px] font-semibold text-slate-500">{sit.lines.length} lines</span>
+                </span>
+                <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-slate-500 shrink-0 self-center" />
               </button>
             );
           })}
-        </ScrollableRow>
+        </div>
+      </div>
+    );
+  }
+
+  const prev = currentIndex > 0 ? displayPacks[currentIndex - 1] : undefined;
+  const next = currentIndex < displayPacks.length - 1 ? displayPacks[currentIndex + 1] : undefined;
+
+  return (
+    <div className="w-full space-y-4 page-enter">
+      {/* Back to the list, and previous / next */}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => open(null)}
+          className="inline-flex items-center gap-1.5 h-10 pl-3 pr-4 rounded-full surface text-[13px] font-semibold text-slate-700 hover:text-slate-900"
+        >
+          <ArrowLeft className="w-4 h-4" /> All dialogues
+        </button>
+        <div className="flex items-center gap-2">
+          <span className="text-[12px] font-mono text-slate-500 mr-1">
+            {currentIndex + 1} / {displayPacks.length}
+          </span>
+          <button
+            type="button"
+            disabled={!prev}
+            onClick={() => prev && open(prev.id)}
+            aria-label="Previous dialogue"
+            className="w-10 h-10 rounded-full surface flex items-center justify-center text-slate-600 disabled:opacity-40"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            disabled={!next}
+            onClick={() => next && open(next.id)}
+            aria-label="Next dialogue"
+            className="w-10 h-10 rounded-full surface flex items-center justify-center text-slate-600 disabled:opacity-40"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {/* Main Dialogue Box */}
-      <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <div className="surface p-5 sm:p-8 space-y-6">
         {/* Dialogue Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
