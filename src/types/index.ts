@@ -89,6 +89,10 @@ export interface UserStats {
     wordQuiz: number;
     listening: number;
   };
+  /** Longest streak ever reached. Missing in older saves (then the current streak counts). */
+  bestStreak?: number;
+  /** Titles and frames the learner has earned: award id -> local day (YYYY-MM-DD) it was earned. Kept even if a word is later forgotten. */
+  awards?: Record<string, string>;
 }
 
 export interface AppSettings {
@@ -103,6 +107,12 @@ export interface AppSettings {
   currentLevel: HSKLevel;
   /** First name, used in the greeting. Optional. */
   userName?: string;
+  /** The earned title shown under the learner's name (award id). Empty: show the level. */
+  profileTitle?: string;
+  /** The avatar frame the learner picked (frame id). */
+  profileFrame?: string;
+  /** When the profile photo last changed (ISO), and whether it was removed. Tells other devices to fetch the new photo. */
+  avatar?: { updatedAt: string; removed?: boolean };
   /** When the learner last changed a setting (ISO). Used to merge settings between devices. */
   updatedAt?: string;
 }

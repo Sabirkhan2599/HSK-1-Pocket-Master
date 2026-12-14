@@ -22,6 +22,15 @@ import {
   saveWordProgressMap
 } from './storage';
 import { CLOUD_DATA_VERSION, CloudData, compactProgress, mergeCloudData, parseCloudData, SyncBase } from './sync';
+import {
+  blobToDataUrl,
+  clearLocalAvatar,
+  clearPendingAvatar,
+  dataUrlToBlob,
+  getLocalAvatar,
+  pendingAvatarChange,
+  setLocalAvatar
+} from './avatar';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
 const SUPABASE_KEY = (
@@ -35,6 +44,9 @@ export const PASSWORD_RESET_ENABLED = import.meta.env.VITE_SUPABASE_EMAIL_ENABLE
 export const cloudConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 const TABLE = 'study_progress';
+/** Private Storage bucket for profile photos: one file per learner, at <user id>/avatar.jpg. */
+const AVATAR_BUCKET = 'avatars';
+const avatarPath = (uid: string) => `${uid}/avatar.jpg`;
 const OWNER_KEY = 'hsk_cloud_owner_v1';
 const BASE_KEY = 'hsk_cloud_base_v1';
 const PUSH_DELAY_MS = 4000;
@@ -268,6 +280,7 @@ export async function signOut(clearDevice: boolean): Promise<void> {
   if (clearDevice) {
     writeLocal(OWNER_KEY, null);
     clearAllProgress();
+    clearLocalAvatar({ pending: false });
     onRemoteApplied?.();
   }
   setState({ email: null, name: null, status: 'off', lastSyncedAt: null, message: null, recovering: false });
@@ -276,6 +289,8 @@ export async function signOut(clearDevice: boolean): Promise<void> {
 /** Delete the account and its cloud copy. Progress on this device stays. */
 export async function deleteAccount(): Promise<void> {
   const client = await getClient();
+  // Remove the profile photo first: deleting the account does not delete Storage files.
+  if (userId) await withTimeout(client.storage.from(AVATAR_BUCKET).remove([avatarPath(userId)])).catch(() => undefined);
   const { error } = await client.rpc('delete_my_account');
   if (error) throw error;
   await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
@@ -404,6 +419,8 @@ export function syncNow(options: SyncOptions = {}): Promise<void> {
         if (error) throw error;
         const remote = parseCloudData(data?.data);
         if (options.replaceLocal) {
+          // The photo on this device belongs to someone else too.
+          clearLocalAvatar({ pending: false });
           // Nothing in the cloud yet for this learner: start them fresh on this device.
           merged = remote ?? {
             version: CLOUD_DATA_VERSION,
@@ -416,8 +433,11 @@ export function syncNow(options: SyncOptions = {}): Promise<void> {
           merged = remote ? mergeCloudData(localSnapshot(), remote, readBase()) : localSnapshot();
         }
         if (uid !== userId) return; // Signed out meanwhile.
+        merged = await syncAvatar(client, uid, merged);
+        if (uid !== userId) return;
         applyLocally(merged);
       }
+      if (options.replaceRemote) merged = await syncAvatar(client, uid, merged);
 
       const { error: upsertError } = await withTimeout(
         client.from(TABLE).upsert({ user_id: uid, data: merged, updated_at: new Date().toISOString() })
@@ -458,6 +478,61 @@ export function syncNow(options: SyncOptions = {}): Promise<void> {
     if (syncing === next) syncing = null;
   });
   return next;
+}
+
+/** True for errors that mean "no connection", as opposed to a setup problem. */
+function isNetworkError(err: unknown): boolean {
+  const raw = err && typeof err === 'object' && 'message' in err ? String((err as { message: unknown }).message) : String(err);
+  const text = raw.toLowerCase();
+  return (typeof navigator !== 'undefined' && navigator.onLine === false) || text.includes('fetch') || text.includes('network') || text.includes('timeout');
+}
+
+/**
+ * Bring the profile photo in line between this device and the cloud. Runs inside each sync,
+ * before the progress row is saved, so another device never sees a new photo date before the
+ * photo itself is uploaded.
+ *
+ * - A change made on this device (new photo or removed photo) is uploaded, and its date wins.
+ * - Otherwise, if the synced settings name a newer photo than this device has, it is downloaded.
+ *
+ * Photo problems never block progress sync: if the Storage bucket isn't set up yet, the photo
+ * simply stays on this device. Only a lost connection stops the sync, so it is retried.
+ */
+async function syncAvatar(client: SupabaseClient, uid: string, data: CloudData): Promise<CloudData> {
+  const storage = client.storage.from(AVATAR_BUCKET);
+  const pending = pendingAvatarChange();
+  const local = getLocalAvatar();
+  try {
+    if (pending) {
+      if (local && local.updatedAt === pending) {
+        const blob = await dataUrlToBlob(local.dataUrl);
+        const { error } = await withTimeout(
+          storage.upload(avatarPath(uid), blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' })
+        );
+        if (error) throw error;
+      } else if (!local) {
+        const { error } = await withTimeout(storage.remove([avatarPath(uid)]));
+        if (error) throw error;
+      }
+      clearPendingAvatar(pending);
+      const avatar = local ? { updatedAt: local.updatedAt } : { updatedAt: pending, removed: true };
+      return { ...data, settings: { ...data.settings, avatar } };
+    }
+
+    const wanted = data.settings.avatar;
+    if (!wanted || wanted.updatedAt === local?.updatedAt) return data;
+    if (wanted.removed) {
+      if (local) clearLocalAvatar({ pending: false });
+      return data;
+    }
+    const { data: blob, error } = await withTimeout(storage.download(avatarPath(uid)));
+    if (error || !blob) throw error || new Error('Photo not found');
+    setLocalAvatar(await blobToDataUrl(blob), wanted.updatedAt, { pending: false });
+  } catch (err) {
+    if (isNetworkError(err)) throw err;
+    console.warn('Profile photo could not be synced; it stays on this device.', err);
+  }
+  return data;
 }
 
 /** After a reset or a restored backup: make the cloud copy match this device. */

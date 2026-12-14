@@ -25,6 +25,7 @@ import { AppShell, Page, ScreenHeader } from './components/shell/AppShell';
 import { TodayScreen } from './components/screens/TodayScreen';
 import { LearnHub, PracticeHub } from './components/screens/Hubs';
 import { MeScreen } from './components/screens/MeScreen';
+import { AwardWatcher } from './components/profile/AwardWatcher';
 import { Onboarding } from './components/screens/Onboarding';
 import { WordList } from './components/WordList';
 import { WordModal } from './components/WordModal';
@@ -294,6 +295,17 @@ export function App() {
           {renderScreen()}
         </div>
       </AppShell>
+
+      <AwardWatcher
+        allWords={allWords}
+        progressMap={progressMap}
+        stats={stats}
+        onUpdateStats={handleUpdateStats}
+        onOpenProfile={() => {
+          navigate('me');
+          setTimeout(() => document.getElementById('titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+        }}
+      />
 
       {selectedWord && (
         <WordModal

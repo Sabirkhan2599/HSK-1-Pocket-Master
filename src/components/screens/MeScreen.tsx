@@ -11,6 +11,10 @@ import { ShareCard } from './ShareCard';
 import { ThemeChoice, useTheme } from '../../utils/theme';
 import { AccountCard } from '../AccountCard';
 import { cloudConfigured } from '../../utils/cloud';
+import { getAllWords, getWordLevel } from '../../data/hskRegistry';
+import { activeFrame, activeTitle, measureProgress } from '../../utils/awards';
+import { ProfilePhotoButton } from '../profile/ProfilePhotoButton';
+import { AwardsCard } from '../profile/AwardsCard';
 
 interface MeScreenProps {
   words: HSKWord[];
@@ -45,6 +49,9 @@ export const MeScreen: React.FC<MeScreenProps> = ({
   useEffect(() => setNameDraft(settings.userName || ''), [settings.userName]);
   const level = settings.currentLevel || 1;
   const config = getLevelConfig(level);
+  const awardMeasure = useMemo(() => measureProgress(getAllWords(), progressMap, stats, getWordLevel), [progressMap, stats]);
+  const frame = activeFrame(settings.profileFrame, stats.awards);
+  const title = activeTitle(settings.profileTitle, stats.awards);
 
   const counts = useMemo(() => {
     const c = { mastered: 0, learning: 0, difficult: 0, fresh: 0 };
@@ -110,9 +117,7 @@ export const MeScreen: React.FC<MeScreenProps> = ({
 
       {/* Profile */}
       <Card className="p-4 sm:p-5 mb-4 flex items-center gap-4">
-        <span className="w-14 h-14 shrink-0 rounded-full bg-gradient-to-br from-[#d4613f] to-[#982f1f] text-white flex items-center justify-center text-[22px] font-extrabold shadow-[0_8px_18px_-8px_rgb(150_45_25/0.7)]">
-          {(settings.userName || '学').slice(0, 1).toUpperCase()}
-        </span>
+        <ProfilePhotoButton size={76} frame={frame} name={settings.userName} onUpdateSettings={onUpdateSettings} />
         <div className="flex-1 min-w-0">
           <label htmlFor="me-name" className="block text-[12px] font-semibold text-slate-500">
             Your name
@@ -129,6 +134,16 @@ export const MeScreen: React.FC<MeScreenProps> = ({
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
             className="w-full bg-transparent text-[19px] font-extrabold tracking-tight text-slate-900 placeholder:text-slate-400 placeholder:font-semibold outline-none"
           />
+          {title && (
+            <button
+              type="button"
+              onClick={() => document.getElementById('titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              className="flex items-baseline gap-1.5 mt-0.5 mb-0.5 text-[13px] font-semibold text-[#a07421] text-left"
+            >
+              <span lang="zh-CN" className="font-bold">{title.hanzi}</span>
+              <span>{title.title}</span>
+            </button>
+          )}
           <p className="text-[12.5px] text-slate-500">
             {config.name} learner{stats.streakDays > 0 ? ` · ${stats.streakDays} day streak` : ''}
           </p>
@@ -163,6 +178,12 @@ export const MeScreen: React.FC<MeScreenProps> = ({
       <div className="mb-8">
         <ShareCard />
       </div>
+
+      {/* Titles and frames */}
+      <div id="titles" className="scroll-mt-24">
+        <SectionTitle>Titles &amp; frames</SectionTitle>
+      </div>
+      <AwardsCard measure={awardMeasure} stats={stats} settings={settings} onUpdateSettings={onUpdateSettings} />
 
       {/* Level progress */}
       <Card className="p-5 sm:p-6 mb-8">
