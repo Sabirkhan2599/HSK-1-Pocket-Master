@@ -49,8 +49,8 @@ export const Footer: React.FC<FooterProps> = ({ currentLevel, onSelectLevel }) =
             <span className="font-extrabold text-slate-900 text-sm tracking-tight">
               HSK Pocket Master
             </span>
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white shadow-2xs">
-              2.0
+            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-900 text-white shadow-2xs" title="Word lists follow the HSK 3.0 syllabus (2025)">
+              HSK 3.0
             </span>
           </div>
         </div>

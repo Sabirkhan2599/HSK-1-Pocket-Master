@@ -48,6 +48,23 @@ export interface HSKWord {
   usageTip?: string;
 }
 
+/**
+ * Spaced-repetition schedule for one word, saved in localStorage.
+ * Mirrors the FSRS `Card` from ts-fsrs, with dates stored as ISO strings.
+ */
+export interface SrsCardData {
+  due: string;
+  stability: number;
+  difficulty: number;
+  scheduledDays: number;
+  learningSteps: number;
+  reps: number;
+  lapses: number;
+  /** 0 New, 1 Learning, 2 Review, 3 Relearning (ts-fsrs State) */
+  state: number;
+  lastReview?: string;
+}
+
 export interface WordProgress {
   wordId: number;
   status: LearningStatus;
@@ -55,7 +72,12 @@ export interface WordProgress {
   correctCount: number;
   incorrectCount: number;
   lastStudied?: string;
+  /** When the word is next due for review (ISO date-time). Same as srs.due. */
   nextReviewDate?: string;
+  /** Local day (YYYY-MM-DD) the word was first reviewed in flashcards. */
+  firstStudied?: string;
+  /** FSRS schedule. Missing until the word is first reviewed. */
+  srs?: SrsCardData;
   isFavorite: boolean;
   notes?: string;
 }
@@ -82,6 +104,8 @@ export interface AppSettings {
   audioSpeed: number; // 0.75, 1.0, 1.25
   autoPlayAudio: boolean;
   dailyGoalWords: number;
+  /** How many never-seen words the daily review adds. */
+  newWordsPerDay: number;
   targetCategory: string;
   currentLevel: HSKLevel;
 }

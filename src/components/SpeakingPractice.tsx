@@ -85,7 +85,17 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
       },
       (err) => {
         console.warn('Speech err:', err);
-        setErrorMessage(err === 'not-allowed' ? 'Microphone permission denied. Please allow mic in browser.' : 'Could not hear clearly. Please speak closer to microphone.');
+        if (err === 'not-allowed') {
+          setErrorMessage('Microphone permission denied. Please allow the microphone in your browser.');
+        } else if (err === 'network' || err === 'service-not-allowed') {
+          // Chrome sends speech to an online Google service, which is blocked in mainland China.
+          setErrorMessage(
+            "Your browser's speech service could not be reached (this often happens in mainland China). Say the word aloud and mark it yourself."
+          );
+          setSpeechSupported(false);
+        } else {
+          setErrorMessage('Could not hear clearly. Please speak closer to the microphone.');
+        }
       },
       () => {
         setIsListening(false);
@@ -228,7 +238,7 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
                 className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-bold transition border border-slate-200 shadow-2xs"
               >
                 <Volume2 className="w-4 h-4 text-indigo-600" />
-                <span>Listen to Native Speed</span>
+                <span>Listen at normal speed</span>
               </button>
             </div>
           </div>
@@ -275,7 +285,7 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
                 <div className="flex items-center justify-between pt-2 border-t border-slate-200">
                   <div className="flex items-center gap-1.5">
                     <TrendingUp className="w-4 h-4 text-emerald-600" />
-                    <span className="text-xs font-bold text-slate-700">Pronunciation Match:</span>
+                    <span className="text-xs font-bold text-slate-700">Characters recognised:</span>
                   </div>
                   <span
                     className={`text-base font-bold px-3 py-0.5 rounded-full ${
@@ -290,6 +300,10 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
                   </span>
                 </div>
               )}
+              <p className="text-[11px] text-slate-500">
+                This compares the characters your browser&apos;s speech recogniser heard with the target. It
+                cannot judge your tones yet.
+              </p>
             </div>
           )}
 
@@ -300,7 +314,7 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
                 onClick={handleManualPass}
                 className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold text-xs transition"
               >
-                Speech Recognition unavailable — Mark as Pronounced (✓)
+                Speech check unavailable: I said it (✓)
               </button>
             )}
 

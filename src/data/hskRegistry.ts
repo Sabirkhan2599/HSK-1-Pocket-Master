@@ -23,7 +23,7 @@ export const HSK_LEVELS: HSKLevelConfig[] = [
     level: 1,
     name: 'HSK 1',
     badge: 'Foundation A1',
-    cefr: 'CEFR A1',
+    cefr: 'CEFR Pre-A1 to A1',
     totalWords: ALL_HSK1_WORDS.length,
     description: 'Basic daily survival Chinese, greetings, shopping, numbers, time, family & simple queries.',
     themeColor: {
@@ -37,8 +37,8 @@ export const HSK_LEVELS: HSKLevelConfig[] = [
   {
     level: 2,
     name: 'HSK 2',
-    badge: 'Elementary A2',
-    cefr: 'CEFR A2',
+    badge: 'Elementary A1',
+    cefr: 'CEFR A1',
     totalWords: ALL_HSK2_WORDS.length,
     description: 'Elementary conversational Chinese, travel, directions, opinions, health, routines & grammar.',
     themeColor: {

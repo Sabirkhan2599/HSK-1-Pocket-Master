@@ -761,7 +761,7 @@ export const hsk2WordsPart2: HSKWord[] = [
     english: 'to get up, stand up; upward movement',
     partOfSpeech: 'verb, auxiliary',
     category: 'Feelings & Actions',
-    tones: [3, 5],
+    tones: [3, 2],
     strokes: 15,
     example: {
       hanzi: '快站起来，老师来了。',
@@ -873,7 +873,7 @@ export const hsk2WordsPart2: HSKWord[] = [
     english: 'to come up, approach upward',
     partOfSpeech: 'verb',
     category: 'Places & Transport',
-    tones: [4, 5],
+    tones: [4, 2],
     strokes: 10,
     example: {
       hanzi: '我在二楼，你上来吧。',
@@ -905,7 +905,7 @@ export const hsk2WordsPart2: HSKWord[] = [
     english: 'to go up, ascend',
     partOfSpeech: 'verb',
     category: 'Places & Transport',
-    tones: [4, 5],
+    tones: [4, 4],
     strokes: 8,
     example: {
       hanzi: '电梯来了，我们快上去。',

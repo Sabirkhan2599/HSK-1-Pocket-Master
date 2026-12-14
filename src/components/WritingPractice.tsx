@@ -184,7 +184,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
-            <span>Stroke Canvas Trace</span>
+            <span>Practice canvas</span>
           </button>
         </div>
 
@@ -297,7 +297,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
               )}
             </div>
           ) : (
-            /* Drawing Canvas Trace Area */
+            /* Free drawing canvas (strokes are not checked yet) */
             <div className="flex flex-col items-center space-y-3">
               <div className="relative w-64 h-64 border-2 border-indigo-200 bg-white rounded-2xl overflow-hidden shadow-inner">
                 {/* Tianzige grid */}
@@ -328,6 +328,9 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                   className="w-full h-full cursor-crosshair touch-none relative z-10"
                 />
               </div>
+              <p className="text-[11px] text-slate-500 text-center max-w-64">
+                Stroke order is not checked yet. Draw the character, then compare it with the guide.
+              </p>
 
               <div className="flex items-center gap-2">
                 <button

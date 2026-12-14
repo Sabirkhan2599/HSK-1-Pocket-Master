@@ -281,7 +281,7 @@ export const hsk2WordsPart3: HSKWord[] = [
     english: 'to come down, descend towards',
     partOfSpeech: 'verb',
     category: 'Places & Transport',
-    tones: [4, 5],
+    tones: [4, 2],
     strokes: 10,
     example: {
       hanzi: '你快从楼上下来吧。',
@@ -313,7 +313,7 @@ export const hsk2WordsPart3: HSKWord[] = [
     english: 'to go down, descend away; continue',
     partOfSpeech: 'verb',
     category: 'Places & Transport',
-    tones: [4, 5],
+    tones: [4, 4],
     strokes: 8,
     example: {
       hanzi: '我们走楼梯下去吧。',

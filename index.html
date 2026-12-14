@@ -4,47 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HSK Pocket Master</title>
-    <meta name="description" content="HSK Pocket Master - Comprehensive Mandarin Chinese learning platform for HSK 1 and HSK 2 vocabulary mastery." />
+    <meta name="description" content="Free HSK 1 and HSK 2 vocabulary practice for the HSK 3.0 syllabus: spaced-repetition flashcards, listening, reading and dialogues." />
     <meta property="og:title" content="HSK Pocket Master" />
-    <meta property="og:description" content="HSK Pocket Master - Comprehensive Mandarin Chinese learning platform for HSK 1 and HSK 2 vocabulary mastery." />
+    <meta property="og:description" content="Free HSK 1 and HSK 2 vocabulary practice for the HSK 3.0 syllabus: spaced-repetition flashcards, listening, reading and dialogues." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800;900&family=Noto+Serif+SC:wght@500;600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-      // Compatibility shim for iframe environments where window.fetch is a getter-only property
-      (function() {
-        try {
-          var win = window;
-          var origFetch = (typeof win.fetch === 'function') ? win.fetch.bind(win) : null;
-          var activeFetch = origFetch;
-          
-          var desc = Object.getOwnPropertyDescriptor(win, 'fetch') ||
-                     (win.__proto__ ? Object.getOwnPropertyDescriptor(win.__proto__, 'fetch') : null) ||
-                     (win.__proto__ && win.__proto__.__proto__ ? Object.getOwnPropertyDescriptor(win.__proto__.__proto__, 'fetch') : null);
-                     
-          if (!desc || !desc.set || !desc.writable) {
-            try {
-              Object.defineProperty(win, 'fetch', {
-                get: function() {
-                  return activeFetch || (desc && desc.get ? desc.get.call(win) : origFetch);
-                },
-                set: function(fn) {
-                  activeFetch = fn;
-                },
-                configurable: true,
-                enumerable: true
-              });
-            } catch (e) {
-              // fallback if defineProperty on window fails
-            }
-          }
-        } catch (err) {
-          // ignore
-        }
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

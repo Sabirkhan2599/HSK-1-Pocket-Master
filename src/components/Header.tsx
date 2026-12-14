@@ -162,11 +162,11 @@ export const Header: React.FC<HeaderProps> = ({
     badge?: number;
   }> = [
     { id: 'words', label: 'Vocabulary', cnLabel: '词汇', desc: 'Full word dictionary & flash cards', icon: BookOpen },
-    { id: 'flashcards', label: 'Flashcards', cnLabel: '卡片', desc: 'SRS spaced repetition memorization', icon: Layers, badge: reviewDueCount > 0 ? reviewDueCount : undefined },
+    { id: 'flashcards', label: 'Flashcards', cnLabel: '卡片', desc: 'Spaced repetition: words return before you forget', icon: Layers, badge: reviewDueCount > 0 ? reviewDueCount : undefined },
     { id: 'listening', label: 'Listening Lab', cnLabel: '听力', desc: 'Tone discrimination & audio quizzes', icon: Headphones },
     { id: 'reading', label: 'Reading Passages', cnLabel: '阅读', desc: 'Graded sentences & comprehension', icon: BookMarked },
-    { id: 'writing', label: 'Writing & Canvas', cnLabel: '书写', desc: 'Stroke tracing & pinyin tone typing', icon: PenTool },
-    { id: 'speaking', label: 'Speech Coach', cnLabel: '口语', desc: 'Pronunciation accuracy practice', icon: Mic },
+    { id: 'writing', label: 'Writing & Canvas', cnLabel: '书写', desc: 'Pinyin typing & free drawing practice', icon: PenTool },
+    { id: 'speaking', label: 'Speech Coach', cnLabel: '口语', desc: 'Say words aloud (browser speech check, beta)', icon: Mic },
     { id: 'situations', label: 'Scenarios', cnLabel: '场景', desc: 'Real-world practical dialogues', icon: MessageSquareQuote },
     { id: 'games', label: 'Arcade Games', cnLabel: '游戏', desc: 'Speed match & character challenges', icon: Gamepad2 },
     { id: 'progress', label: 'Analytics & Stats', cnLabel: '统计', desc: 'Review progress & achievements', icon: BarChart3 },
@@ -197,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="xs:hidden">HSK Master</span>
               </h1>
               <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/60 shrink-0">
-                PRO
+                Free
               </span>
             </div>
           </div>
