@@ -125,7 +125,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
               onClick={() => setMode(m.id as ReadingMode)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition shrink-0 cursor-pointer ${
                 mode === m.id
-                  ? 'bg-slate-900 text-white border-slate-900'
+                  ? 'bg-indigo-600 text-white border-indigo-600'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -257,7 +257,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
 
               <button
                 onClick={handleNext}
-                className="w-full mt-3 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-xs transition"
+                className="w-full mt-3 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-sm shadow-xs transition"
               >
                 {questionIdx + 1 < TOTAL_QUESTIONS ? 'Next Reading →' : 'View Results'}
               </button>
@@ -282,10 +282,6 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
               <span>Reading Comprehension:</span>
               <strong className="text-slate-900">{Math.round((score / TOTAL_QUESTIONS) * 100)}%</strong>
             </div>
-            <div className="flex justify-between">
-              <span>Earned XP:</span>
-              <strong className="text-emerald-700 font-semibold">+{score * 15} XP</strong>
-            </div>
           </div>
 
           <button
@@ -295,7 +291,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
               setIsFinished(false);
               generateQuestion();
             }}
-            className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-sm transition"
+            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-sm shadow-sm transition"
           >
             Practice Again
           </button>

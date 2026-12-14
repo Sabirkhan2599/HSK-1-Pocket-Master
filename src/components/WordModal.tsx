@@ -134,7 +134,7 @@ export const WordModal: React.FC<WordModalProps> = ({
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
         transition={{ duration: 0.2 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-[20px] shadow-2xl border border-slate-200/90 w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden my-auto"
+        className="bg-white rounded-[20px] shadow-2xl surface w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden my-auto"
       >
         {/* Header */}
         <div className="bg-slate-50/80 border-b border-slate-200/80 px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between shrink-0">
@@ -197,7 +197,7 @@ export const WordModal: React.FC<WordModalProps> = ({
                 <button
                   onClick={() => handleSpeakWord(false)}
                   disabled={isPlayingAudio}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                 >
                   <Volume2 className="w-3.5 h-3.5" />
                   <span>Normal</span>
@@ -325,7 +325,7 @@ export const WordModal: React.FC<WordModalProps> = ({
                           ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                           : s === 'difficult'
                           ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                          : 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                          : 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -345,7 +345,7 @@ export const WordModal: React.FC<WordModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold transition-colors shadow-xs cursor-pointer"
+            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold transition-colors shadow-xs cursor-pointer"
           >
             Done
           </button>

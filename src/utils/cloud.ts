@@ -191,6 +191,11 @@ async function handleSession(event: string, session: Session | null) {
     } else {
       await syncNow();
     }
+    // Greet the student by the name on their account if the app doesn't have one yet.
+    if (name && !loadSettings().userName) {
+      saveSettings({ ...loadSettings(), userName: name.split(/\s+/)[0].slice(0, 30) });
+      onRemoteApplied?.();
+    }
   }
 }
 

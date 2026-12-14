@@ -15,12 +15,13 @@ import {
   subscribeAccount,
   syncNow
 } from '../utils/cloud';
+import { loadSettings } from '../utils/storage';
 import { Button, Card } from './ui';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
 const inputClass =
-  'w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400';
+  'w-full h-11 px-3.5 rounded-xl border border-[var(--card-border)] bg-[var(--surface-solid)] text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400';
 
 function timeAgo(iso: string | null): string {
   if (!iso) return '';
@@ -83,7 +84,7 @@ const SignedIn: React.FC = () => {
   return (
     <Card className="p-5 sm:p-6 mb-8">
       <div className="flex items-center gap-3">
-        <span className="w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+        <span className="w-11 h-11 rounded-full bg-[var(--soft-red)] text-indigo-600 flex items-center justify-center shrink-0">
           <UserRound className="w-5 h-5" />
         </span>
         <div className="min-w-0">
@@ -166,7 +167,8 @@ const SignedIn: React.FC = () => {
 const SignInForm: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>('signup');
-  const [name, setName] = useState('');
+  // Start with the name the learner already gave the app, if any.
+  const [name, setName] = useState(() => loadSettings().userName || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -177,7 +179,7 @@ const SignInForm: React.FC = () => {
     return (
       <Card className="p-5 sm:p-6 mb-8">
         <div className="flex items-start gap-3">
-          <span className="w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-full bg-[var(--soft-red)] text-indigo-600 flex items-center justify-center shrink-0">
             <Cloud className="w-5 h-5" />
           </span>
           <div>
