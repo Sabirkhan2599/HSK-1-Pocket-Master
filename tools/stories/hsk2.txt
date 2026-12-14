@@ -1,0 +1,331 @@
+# HSK 2 stories. Only HSK 1 and HSK 2 words (and the names listed for each story).
+
+@story hsk2-short-grandpas-gift
+level: 2
+kind: short
+title: 爷爷的生日
+titleEn: Grandpa's Birthday
+summary: Xiaolan wants to buy her grandpa a birthday present, but she only has fifty kuai.
+cover: 礼
+names: 小兰=Xiǎolán
+---
+下个星期是爷爷的生日，小兰想送爷爷一个东西。|| Next week is Grandpa's birthday, and Xiaolan wants to give him something.
+她问奶奶：“爷爷喜欢什么？”|| She asks Grandma, "What does Grandpa like?"
+奶奶说：“他每天早上都出去跑步，但是他的手表坏了。”|| Grandma says, "Every morning he goes out running, but his watch is broken."
+
+小兰去商场看手表。|| Xiaolan goes to the shopping mall to look at watches.
+手表都很贵，最便宜的也要两百块。|| The watches are all expensive. Even the cheapest one is two hundred kuai.
+小兰有五十块钱，太少了，她很不高兴。|| Xiaolan has fifty kuai. It's too little, and she is very unhappy.
+
+回家后，她画了一个很大的手表，上面写着：“爷爷，生日快乐！”|| After she gets home, she draws a big watch, and on it she writes: "Happy birthday, Grandpa!"
+爷爷看了，笑得非常高兴。|| When Grandpa sees it, he smiles very happily.
+他说：“这是我最喜欢的手表！”|| He says, "This is my favourite watch!"
+???
+Why does Xiaolan think of a watch? | *Grandpa's watch is broken | Grandpa asked for one | Grandma has a new watch
+How much money does Xiaolan have? | *Fifty kuai | Two hundred kuai | A hundred kuai
+What does she give Grandpa in the end? | *A drawing of a watch | A cheap watch | A cake
+@end
+
+@story hsk2-short-morning-run
+level: 2
+kind: short
+title: 跑步
+titleEn: The Morning Run
+summary: Chen Hao decides to run every morning. How long will it last?
+cover: 跑
+names: 陈浩=Chén Hào
+---
+陈浩在公司工作，每天坐着，很少运动。|| Chen Hao works at a company. He sits all day and rarely exercises.
+医生告诉他：“你要多运动，这样身体会好。”|| The doctor tells him, "You need to exercise more if you want to be healthy."
+所以他准备每天早上跑步。|| So he plans to go running every morning.
+
+第一天，他六点起床，跑了二十分钟。|| On the first day he gets up at six and runs for twenty minutes.
+他觉得很累，但是很快乐。|| He feels very tired, but happy.
+第二天，下雨了，他没有去。|| On the second day it rains, and he doesn't go.
+第三天，他太累了，八点起床。|| On the third day he is too tired and gets up at eight.
+
+第四天早上，他看见楼下有一个七十多岁的爷爷正在跑步。|| On the morning of the fourth day, he sees a grandpa in his seventies running downstairs.
+爷爷跑得比他快！|| The grandpa runs faster than him!
+陈浩笑了，他穿上衣服，跑出门了。|| Chen Hao laughs, puts on his clothes and runs out the door.
+???
+Why does Chen Hao start running? | *A doctor told him to exercise | His friend asked him to | He wants to win a race
+What happens on the second day? | *It rains | He runs for an hour | He meets the grandpa
+What makes him go running again? | *A grandpa in his seventies running faster than him | His wife | The good weather
+@end
+
+@story hsk2-short-where-is-my-phone
+level: 2
+kind: short
+title: 我的手机呢？
+titleEn: Where's My Phone?
+summary: Mrs Zhou is about to leave for work, but she can't find her phone anywhere.
+cover: 机
+names: 周=Zhōu
+---
+周女士要去上班了，但是她找不到手机了。|| Mrs Zhou is about to go to work, but she can't find her phone.
+她看了看桌子上面，没有。|| She looks on top of the table. It's not there.
+她看了看床下面，也没有。|| She looks under the bed. Not there either.
+她还去了洗手间，还是没有。|| She goes to the bathroom too. Still nothing.
+
+已经八点了，她快要晚了。|| It's already eight o'clock, and she is about to be late.
+她对丈夫说：“你能给我打个电话吗？”|| She says to her husband, "Can you give me a call?"
+丈夫打了电话，大家都在听。|| Her husband makes the call, and everyone listens.
+
+这个时候，周女士的手动了一下。|| Just then, Mrs Zhou's hand moves.
+手机就在她的手里！|| The phone is right there in her hand!
+丈夫和孩子都笑了。|| Her husband and children all laugh.
+???
+Where does Mrs Zhou look first? | *On the table | Under the bed | In the bathroom
+Who calls her phone? | *Her husband | Her child | Her boss
+Where was the phone? | *In her hand | In the bathroom | In her bag
+@end
+
+@story hsk2-short-on-the-bus
+level: 2
+kind: short
+title: 公交车上
+titleEn: On the Bus
+summary: A tired student gets a seat on the bus. Then an old woman gets on.
+cover: 车
+names: 小林=Xiǎo Lín
+---
+小林是高中的学生，每天坐公交车去学校。|| Xiao Lin is a high school student and takes the bus to school every day.
+今天考试，他昨天晚上准备到两点，非常累。|| Today there is an exam. Last night he studied until two o'clock, and he is very tired.
+
+公交车上人很多，但是他坐下来了。|| There are many people on the bus, but he gets a seat.
+到了下一站，一位奶奶上车了，她手里拿着很多东西。|| At the next stop, an old woman gets on carrying lots of things.
+小林想：“我太累了。”|| Xiao Lin thinks, "I'm so tired."
+但是他还是站了起来，说：“奶奶，您坐这儿吧。”|| But he still stands up and says, "Granny, please sit here."
+
+奶奶说：“谢谢你！你是哪个学校的？”|| The old woman says, "Thank you! Which school are you from?"
+小林告诉了她。|| Xiao Lin tells her.
+奶奶笑了：“我是那个学校的老师，今天你们考试，是我写的题！”|| She smiles: "I'm a teacher at that school. I wrote the questions for your exam today!"
+???
+Why is Xiao Lin so tired? | *He studied until two in the morning | He ran to the bus | He worked late
+What is the old woman carrying? | *Lots of things | A dog | Flowers
+Who is the old woman? | *A teacher at his school who wrote the exam | His grandmother | The bus driver's mother
+@end
+
+@story hsk2-short-the-test
+level: 2
+kind: short
+title: 汉语考试
+titleEn: The Chinese Test
+summary: Mark has studied Chinese for a year. Today is his first Chinese test.
+cover: 考
+names: 马克=Mǎkè
+---
+马克是外国人，在中国学习汉语已经一年了。|| Mark is a foreigner who has been studying Chinese in China for a year.
+今天上午九点，他有一个汉语考试。|| At nine this morning he has a Chinese test.
+
+八点半，他到了教室门口。|| At half past eight, he arrives at the classroom door.
+教室里没有人说话。|| Nobody in the classroom is talking.
+
+考试开始了。|| The test starts.
+第一题、第二题他都会，第五题他不太懂。|| He can do the first and second questions, but he doesn't really understand the fifth.
+有一个字马克不认识，他想了很长时间。|| There is a character Mark doesn't recognise, and he thinks about it for a long time.
+
+一个星期后，老师告诉他：“你考得很好，错了一个题。”|| A week later, the teacher tells him, "You did very well. You only got one question wrong."
+马克笑着问：“是第五题吧？”|| Mark smiles and asks, "It was question five, right?"
+老师也笑了：“对！”|| The teacher laughs too: "Right!"
+???
+How long has Mark studied Chinese? | *One year | Two years | Six months
+Which question was hard? | *The fifth | The first | The second
+How many questions did Mark get wrong? | *One | None | Five
+@end
+
+@story hsk2-long-first-trip-alone
+level: 2
+kind: long
+title: 一个人去旅游
+titleEn: Travelling Alone
+summary: Wang Fang takes her first trip on her own. A missed plane turns into the best part of the holiday.
+cover: 旅
+names: 王芳=Wáng Fāng, 北京=Běijīng, 云南=Yúnnán, 大理=Dàlǐ, 小雪=Xiǎoxuě
+---
+王芳二十五岁，在北京的一家公司工作。|| Wang Fang is twenty-five and works for a company in Beijing.
+她工作很忙，还没有一个人出去旅游过。|| Her work is very busy, and she has never travelled on her own.
+今年五月，她准备去云南旅游一个星期。|| This May she plans to travel to Yunnan for a week.
+
+她很早就买好了机票，还在网上找了一家漂亮的酒店。|| She bought her plane ticket early and also found a pretty hotel online.
+走的前一天晚上，她非常高兴，十二点还没有睡觉。|| The night before she left, she was so excited that she was still awake at twelve.
+
+第二天早上，她起床的时候已经七点半了！|| The next morning, when she got up, it was already half past seven!
+飞机九点开，她就打车去机场。|| The plane was leaving at nine, so she took a taxi straight to the airport.
+但是路上车太多了，到机场的时候，飞机已经走了。|| But there was too much traffic, and when she reached the airport, the plane had already gone.
+
+王芳很不高兴，她坐在机场里，不知道怎么做。|| Wang Fang was very upset. She sat in the airport, not knowing what to do.
+这个时候，旁边的一个女孩儿问她：“你也是去云南的吗？”|| Just then, a girl next to her asked, "Are you going to Yunnan too?"
+女孩儿叫小雪，她的飞机也走了。|| The girl was called Xiaoxue. She had missed her plane too.
+她们一起买了下午的机票。|| Together they bought tickets for the afternoon.
+
+在云南，她们一起去了大理，每天一起吃饭、走路、笑。|| In Yunnan they went to Dali together, and every day they ate, walked and laughed together.
+天气很好，每天都是晴天。|| The weather was great. Every day was sunny.
+
+一个星期很快就过去了。|| The week passed quickly.
+回北京的时候，王芳说：“这次旅游，我最高兴的不是看到了云南，是认识了你。”|| When they returned to Beijing, Wang Fang said, "On this trip, what made me happiest wasn't seeing Yunnan. It was meeting you."
+小雪说：“我也是！明年我们再一起去旅游吧！”|| Xiaoxue said, "Me too! Let's travel together again next year!"
+???
+Why did Wang Fang miss her plane? | *She got up late and there was a lot of traffic | She forgot her ticket | The plane left early
+Who did she meet at the airport? | *A girl who also missed her plane | An old classmate | Her boss
+What did Wang Fang enjoy most about the trip? | *Meeting Xiaoxue | The hotel | The weather
+@end
+
+@story hsk2-long-dancing-grandma
+level: 2
+kind: long
+title: 爱跳舞的奶奶
+titleEn: Grandma Loves to Dance
+summary: Grandma dances downstairs every evening. Her grandson thinks it's embarrassing, until he sees her dance.
+cover: 舞
+names: 小东=Xiǎodōng
+---
+我叫小东，今年十五岁。|| My name is Xiaodong, and I'm fifteen this year.
+我的奶奶六十八岁了，她最大的爱好是跳舞。|| My grandma is sixty-eight. Her biggest hobby is dancing.
+每天晚上七点，她都和很多奶奶一起在楼下跳舞。|| Every evening at seven she dances downstairs with lots of other grannies.
+
+我觉得这个爱好没意思。|| I thought this hobby was boring.
+她们的歌我都没有听过，我一点儿也不喜欢。|| I'd never heard any of their songs, and I didn't like them at all.
+我的同学看见了，还会笑我：“小东，那是你奶奶吗？”|| When my classmates saw it, they'd laugh at me: "Xiaodong, is that your grandma?"
+所以每次奶奶跳舞的时候，我都不出门。|| So every time Grandma danced, I didn't go out.
+
+一天，奶奶对我说：“小东，下个星期六，我们去商场门口跳舞，很多人会来看，你也来吧。”|| One day Grandma said to me, "Xiaodong, next Saturday we're dancing in front of the shopping mall. Lots of people will come to watch. You come too."
+我说：“我要准备考试，没有时间。”|| I said, "I have to prepare for exams. I don't have time."
+奶奶没有说什么，但是我看得出来，她有点儿不高兴。|| Grandma didn't say anything, but I could tell she was a little unhappy.
+
+星期六下午，我的考试准备完了。|| On Saturday afternoon, I finished preparing for my exams.
+我想了想，还是去了商场。|| I thought about it and went to the mall after all.
+商场门口有很多人。|| There were lots of people in front of the mall.
+奶奶穿着红色的衣服，站在最前面。|| Grandma was wearing red clothes and standing at the very front.
+
+歌开始了，奶奶开始跳舞。她跳舞非常好看。|| The song started, and Grandma began to dance. She danced beautifully.
+旁边的人都说：“这个奶奶跳舞真好看！”|| The people around all said, "That granny dances really well!"
+歌完了，很多人都来问奶奶：“您学跳舞多长时间了？”|| When the song ended, lots of people came to ask Grandma, "How long have you been learning to dance?"
+奶奶笑着说：“十年了。我六十岁的时候开始学的。”|| Grandma smiled and said, "Ten years. I started learning when I was sixty."
+
+那天晚上，我对奶奶说：“奶奶，对不起。您跳舞真好看！”|| That evening I said to Grandma, "Grandma, I'm sorry. You dance beautifully!"
+奶奶说：“没关系。你想学吗？我教你！”|| Grandma said, "That's all right. Do you want to learn? I'll teach you!"
+???
+Why didn't Xiaodong go out when Grandma danced? | *His classmates laughed at him | He was always studying | He was ill
+What was Grandma wearing at the mall? | *Red clothes | A white dress | Her grandson's coat
+When did Grandma start dancing? | *At sixty | At fifteen | Last year
+@end
+
+@story hsk2-long-wifes-birthday
+level: 2
+kind: long
+title: 妻子的生日
+titleEn: My Wife's Birthday
+summary: Mr Liu has forgotten his wife's birthday every year. This year he has a plan.
+cover: 日
+names: 刘=Liú, 美美=Měiměi
+---
+刘先生是一个好丈夫，但是他有一个问题：他每年都忘了妻子的生日。|| Mr Liu is a good husband, but he has one problem: every year he forgets his wife's birthday.
+去年，他的妻子美美很不高兴，一个星期都没有跟他说话。|| Last year his wife, Meimei, was so upset that she didn't speak to him for a whole week.
+
+今年，刘先生在手机上写了：“三月八号，美美的生日！”|| This year, Mr Liu wrote on his phone: "March 8th, Meimei's birthday!"
+三月七号晚上，美美问他：“明天是几号？”|| On the evening of March 7th, Meimei asked him, "What's the date tomorrow?"
+刘先生说：“明天？明天是星期四。”|| Mr Liu said, "Tomorrow? Tomorrow is Thursday."
+美美没有说话，去睡觉了。|| Meimei said nothing and went to bed.
+
+三月八号早上，美美很早就出门上班了。|| On the morning of March 8th, Meimei left for work very early.
+刘先生没有去公司，他给公司打电话：“我今天身体不舒服。”|| Mr Liu didn't go to the office. He called work: "I don't feel well today."
+他去商场买了一件白色的衣服，还去花店买了很多红色的花。|| He went to the mall and bought a white top, and he also went to the florist and bought lots of red flowers.
+回家后，他开始做饭。|| After he got home, he started cooking.
+他做了鱼、肉和美美最喜欢的面条儿。|| He made fish, meat and Meimei's favourite noodles.
+
+晚上六点，美美回来了。|| At six in the evening, Meimei came home.
+她打开门，看见桌子上有花，有菜，还有一件新衣服。|| She opened the door and saw flowers on the table, food, and a new top.
+刘先生站在门口，笑着说：“生日快乐！”|| Mr Liu was standing by the door. He smiled and said, "Happy birthday!"
+
+美美说：“你没有忘？昨天晚上你不知道明天是几号！”|| Meimei said, "You didn't forget? Last night you didn't even know what the date was tomorrow!"
+刘先生说：“昨天晚上我知道，但是我想让你今天快乐一点儿。”|| Mr Liu said, "I knew last night, but I wanted to make you a bit happier today."
+美美笑了，她说：“这是我最快乐的生日！”|| Meimei laughed and said, "This is my happiest birthday!"
+???
+What did Meimei do last year when he forgot? | *She didn't speak to him for a week | She went to her mother's home | She cooked her own dinner
+Why didn't Mr Liu go to work? | *To prepare a surprise | He was really ill | It was a holiday
+What did he cook? | *Fish, meat and noodles | Dumplings | A birthday cake
+@end
+
+@story hsk2-long-little-bird
+level: 2
+kind: long
+title: 小鸟
+titleEn: The Little Bird
+summary: Mingming finds a hurt bird under a tree and wants to keep it forever.
+cover: 鸟
+names: 明明=Míngming, 飞飞=Fēifei
+---
+一天下午，明明从学校回家，路上看见一个小鸟。|| One afternoon, on his way home from school, Mingming saw a little bird.
+小鸟在路边，不能飞了。|| The bird was at the side of the road and couldn't fly.
+明明拿着小鸟，回家了。|| Mingming carried the bird home.
+
+妈妈看了看，说：“它右边有点儿问题，所以不能飞。”|| Mum looked at it and said, "There's something wrong with its right side, so it can't fly."
+明明问：“它还能飞吗？”|| Mingming asked, "Will it be able to fly again?"
+妈妈说：“可能会。我们帮帮它，好吗？”|| Mum said, "Maybe. Let's help it, OK?"
+
+明明给小鸟准备了一个小家，还给它水和米饭。|| Mingming made a little home for the bird and gave it water and rice.
+每天早上，他起床后第一件事是看小鸟。|| Every morning after he got up, the first thing he did was look at the bird.
+每天下午，他从学校回来，第一件事也是看小鸟。|| Every afternoon when he came back from school, he looked at the bird first too.
+他还给小鸟写了一个名字：“飞飞”。|| He even wrote a name for the bird: "Feifei" (Flier).
+
+两个星期过去了，飞飞好了。|| Two weeks passed, and Feifei got better.
+它在房间里飞来飞去，非常快乐。|| It flew around the room and was very happy.
+明明也很快乐，他说：“妈妈，飞飞是我的好朋友，它可以每天在我们家吗？”|| Mingming was happy too. He said, "Mum, Feifei is my good friend. Can it stay at our home every day?"
+
+妈妈问他：“你喜欢在学校，还是喜欢在家？”|| Mum asked him, "Do you like being at school, or at home?"
+明明说：“在家！”|| Mingming said, "At home!"
+妈妈说：“飞飞的家在哪儿？”|| Mum said, "And where is Feifei's home?"
+明明想了很长时间，说：“在外面。”|| Mingming thought for a long time and said, "Outside."
+
+星期天上午，天气很好。|| On Sunday morning, the weather was lovely.
+明明和妈妈一起到了楼下。|| Mingming and Mum went downstairs together.
+明明打开手，飞飞飞走了。|| Mingming opened his hands, and Feifei flew away.
+明明有点儿不高兴，但是他笑着说：“再见，飞飞！”|| Mingming was a little sad, but he smiled and said, "Goodbye, Feifei!"
+???
+Why couldn't the bird fly? | *Something was wrong with its right side | It was too young | It was too cold
+What name did Mingming give the bird? | *Feifei | Xiaoniao | Mingming
+Where does Mingming decide the bird's home is? | *Outside | In his room | At school
+@end
+
+@story hsk2-long-headache
+level: 2
+kind: long
+title: 头疼
+titleEn: A Headache
+summary: Zhao Lei ignores a headache to keep working. His body has other ideas.
+cover: 药
+names: 赵雷=Zhào Léi
+---
+赵雷在一家大公司工作，每天都很忙。|| Zhao Lei works at a big company and is busy every day.
+他早上八点上班，晚上九点下班。|| He starts work at eight in the morning and finishes at nine at night.
+他的妻子说：“你太累了，要多休息。”|| His wife says, "You're too tired. You need to rest more."
+赵雷说：“没事，我身体很好。”|| Zhao Lei says, "I'm fine. I'm very healthy."
+
+星期一早上，赵雷起床的时候，觉得头有点儿疼。|| On Monday morning, when Zhao Lei got up, his head hurt a little.
+他想：“没事，喝一点儿热水就好了。”|| He thought, "It's nothing. Some hot water will fix it."
+他还是去上班了。|| He still went to work.
+
+在公司，他的头还是很疼，眼睛也有点儿疼。|| At the office, his head still hurt a lot, and his eyes hurt a bit too.
+电脑上的字，他看了很长时间也看不懂。|| He looked at the words on his computer for a long time and still couldn't understand them.
+中午，他什么也不想吃。|| At noon, he didn't want to eat anything.
+下午，他的头太疼了，他给妻子打电话：“我想去医院。”|| In the afternoon, his head hurt so much that he called his wife: "I want to go to the hospital."
+
+妻子很快就来了，他们一起打车去了医院。|| His wife came right away, and they took a taxi to the hospital together.
+医生问他：“你每天睡几个小时？”|| The doctor asked him, "How many hours do you sleep a day?"
+赵雷说：“五个小时，有时四个小时。”|| Zhao Lei said, "Five hours. Sometimes four."
+医生还问：“你每天运动吗？”|| The doctor asked again, "Do you exercise every day?"
+赵雷说：“我没有时间运动。”|| Zhao Lei said, "I don't have time to exercise."
+
+医生说：“你的身体没有大问题，但是你太累了。|| The doctor said, "There's nothing seriously wrong with you, but you're too tired.
+你要每天睡八个小时，还要多运动。|| You need to sleep eight hours a day and exercise more.
+这个药，一天吃两次，吃三天。”|| Take this medicine twice a day for three days."
+
+从那天开始，赵雷每天晚上十点就睡觉，早上和妻子一起去跑步。|| From that day on, Zhao Lei went to bed at ten every night and went running with his wife in the morning.
+一个月后，他的头不疼了，工作也做得比过去好了。|| A month later, his headaches had gone, and he was doing his job better than before.
+他说：“我的妻子说得对！”|| He said, "My wife was right!"
+???
+How many hours did Zhao Lei usually sleep? | *Four or five | Eight | Ten
+What did the doctor say was the problem? | *He was too tired | He had a fever | His eyes were bad
+What does Zhao Lei do every morning now? | *Goes running with his wife | Drinks hot water | Goes to the hospital
+@end

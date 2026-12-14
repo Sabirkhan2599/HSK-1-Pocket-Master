@@ -1,0 +1,340 @@
+# HSK 1 stories. Only HSK 1 words (and the names listed for each story).
+
+@story hsk1-short-my-cat
+level: 1
+kind: short
+title: 我的猫
+titleEn: My Cat
+summary: Wang An's cat sleeps all day. So what does it do at night?
+cover: 猫
+names: 王安=Wáng Ān, 白白=Báibái
+---
+我叫王安，我家有一只小猫。|| My name is Wang An, and my family has a little cat.
+它叫白白，今年两岁。|| Its name is Baibai, and it is two years old this year.
+
+白白非常喜欢睡觉。|| Baibai really loves to sleep.
+上午它在椅子上睡，下午它在桌子上睡。|| In the morning it sleeps on a chair, and in the afternoon it sleeps on the table.
+白天它都在睡觉。|| It sleeps all day long.
+
+晚上我要睡觉了，白白起床了。|| In the evening, when I want to go to sleep, Baibai gets up.
+它想吃东西，想喝水，还想玩儿。|| It wants to eat, wants to drink water, and also wants to play.
+我说：“白白，现在是晚上，我们睡觉吧！”|| I say, "Baibai, it's night now. Let's go to sleep!"
+???
+How old is Baibai? | *Two years old | Three years old | One year old
+When does Baibai sleep? | *During the day | At night | Only in the afternoon
+What does Baibai want to do at night? | *Eat, drink and play | Sleep on the table | Watch TV
+@end
+
+@story hsk1-short-rainy-day
+level: 1
+kind: short
+title: 下雨天
+titleEn: A Rainy Day
+summary: It is raining and Lin Lin cannot go out. What will she do at home?
+cover: 雨
+names: 林林=Lín Lín
+---
+今天是星期六，下雨了。|| Today is Saturday, and it is raining.
+林林想去外边玩儿，妈妈说：“下雨了，不要去外边。”|| Lin Lin wants to go outside to play. Mum says, "It's raining. Don't go outside."
+
+林林有点儿不高兴。|| Lin Lin is a little unhappy.
+她坐在家里看书，看了一个小时。|| She sits at home reading a book. She reads for an hour.
+她还写了二十个汉字。|| She also writes twenty Chinese characters.
+
+下午，爸爸回家了。|| In the afternoon, Dad comes home.
+他说：“我们去看电影吧！电影院里不下雨。”|| He says, "Let's go and watch a film! It doesn't rain in the cinema."
+林林非常高兴。|| Lin Lin is very happy.
+???
+What day is it? | *Saturday | Sunday | Friday
+How many characters does Lin Lin write? | *Twenty | Ten | Two
+What does Dad want to do? | *Go to the cinema | Read a book | Cook dinner
+@end
+
+@story hsk1-short-at-the-shop
+level: 1
+kind: short
+title: 买水果
+titleEn: Buying Fruit
+summary: Xiaoyu goes to the shop for apples. Are they too expensive?
+cover: 果
+names: 小雨=Xiǎoyǔ
+---
+小雨去商店买水果。|| Xiaoyu goes to the shop to buy fruit.
+她问：“请问，苹果多少钱？”|| She asks, "Excuse me, how much are the apples?"
+卖东西的先生说：“十块钱三个。”|| The man selling things says, "Ten kuai for three."
+
+小雨觉得有点儿贵。|| Xiaoyu thinks it's a little expensive.
+她说：“太贵了！五块钱三个，可以吗？”|| She says, "That's too expensive! Five kuai for three, is that OK?"
+先生说：“不可以。八块钱三个吧。”|| The man says, "No. Let's say eight kuai for three."
+
+小雨买了六个苹果，给了先生十六块钱。|| Xiaoyu buys six apples and gives the man sixteen kuai.
+回家后，她和妈妈都吃了一个。|| After she gets home, she and her mum each eat one.
+苹果非常好吃！|| The apples are delicious!
+???
+What price did the man ask for first? | *Ten kuai for three | Five kuai for three | Eight kuai for six
+How many apples does Xiaoyu buy? | *Six | Three | Eight
+How much does she pay? | *Sixteen kuai | Ten kuai | Eight kuai
+@end
+
+@story hsk1-short-new-friend
+level: 1
+kind: short
+title: 新同学
+titleEn: The New Classmate
+summary: A new student from another country sits in front of Dawei on her first day.
+cover: 友
+names: 大为=Dàwéi, 安娜=Ānnà
+---
+今天我们学校来了一个新同学。|| Today a new classmate came to our school.
+她叫安娜，不是中国人。|| Her name is Anna, and she isn't Chinese.
+老师说：“安娜，请坐在大为的前边。”|| The teacher says, "Anna, please sit in front of Dawei."
+
+下课的时候，大为问安娜：“你会说汉语吗？”|| After class, Dawei asks Anna, "Can you speak Chinese?"
+安娜说：“会一点儿。我在学习汉语。”|| Anna says, "A little. I'm studying Chinese."
+大为说：“你有不会写的汉字，可以问我。”|| Dawei says, "If there are characters you can't write, you can ask me."
+
+安娜说：“好！”|| Anna says, "OK!"
+现在，他们是好朋友了。|| Now they are good friends.
+???
+Where does Anna sit? | *In front of Dawei | Next to the teacher | Behind Dawei
+How much Chinese can Anna speak? | *A little | None at all | Very well
+What does Dawei offer to help with? | *Writing Chinese characters | Speaking English | Doing maths
+@end
+
+@story hsk1-short-sunday
+level: 1
+kind: short
+title: 星期天
+titleEn: Sunday
+summary: Nobody in the family has to work or go to school. How do they spend the day?
+cover: 天
+names: 小文=Xiǎowén
+---
+星期天，我们家的人都不上班，也不上学。|| On Sunday nobody in our family goes to work or to school.
+
+早上，爸爸八点起床，做了早饭。|| In the morning, Dad gets up at eight o'clock and makes breakfast.
+我们吃面包，喝牛奶。|| We eat bread and drink milk.
+上午，哥哥在房间里看书，妈妈在打电话。|| In the morning, my older brother reads in his room, and Mum is on the phone.
+
+中午，我们去饭店吃午饭。|| At noon we go to a restaurant for lunch.
+饭店的饺子很好吃，也很便宜。|| The restaurant's dumplings are tasty and cheap.
+下午，我们都在家休息。|| In the afternoon we all rest at home.
+
+我爱星期天！|| I love Sundays!
+???
+What time does Dad get up? | *Eight o'clock | Seven o'clock | Nine o'clock
+What do they have for breakfast? | *Bread and milk | Dumplings and tea | Rice and eggs
+Where do they eat lunch? | *At a restaurant | At home | At school
+@end
+
+@story hsk1-long-lost-dog
+level: 1
+kind: long
+title: 小狗回家了
+titleEn: The Puppy Comes Home
+summary: Doudou's puppy is missing. She and her mum search the town in the rain.
+cover: 狗
+names: 豆豆=Dòudou, 黑黑=Hēihēi, 李=Lǐ
+---
+豆豆今年七岁，是小学生。|| Doudou is seven this year and is a primary school pupil.
+她家有一只小狗，叫黑黑。|| Her family has a puppy called Heihei.
+豆豆非常爱黑黑，下午都和它玩儿。|| Doudou loves Heihei very much and plays with it in the afternoons.
+
+星期三下午，豆豆回家的时候，黑黑不在家。|| On Wednesday afternoon, when Doudou came home, Heihei wasn't there.
+她问妈妈：“妈妈，黑黑呢？”|| She asked her mum, "Mum, where's Heihei?"
+妈妈说：“我不知道。上午它还在家里。”|| Mum said, "I don't know. It was still at home this morning."
+
+豆豆很不高兴。|| Doudou was very upset.
+她和妈妈去外边找黑黑。|| She and her mum went outside to look for Heihei.
+她们去了商店，去了学校，还去了医院前边。|| They went to the shop, to the school, and even to the front of the hospital.
+黑黑都不在。|| Heihei wasn't anywhere.
+
+下雨了，天也有点儿冷。|| It started to rain, and it was a little cold too.
+妈妈说：“豆豆，我们回家吧。”|| Mum said, "Doudou, let's go home."
+豆豆说：“不要！黑黑在外边，它也很冷。”|| Doudou said, "No! Heihei is outside. It's cold too."
+
+这个时候，李先生给妈妈打电话。|| Just then, Mr Li called Mum.
+李先生说：“你好！我在饭店里看见了一只小狗，是你们家的吗？”|| Mr Li said, "Hello! I've seen a little dog in the restaurant. Is it yours?"
+
+豆豆和妈妈去了饭店。|| Doudou and her mum went to the restaurant.
+黑黑坐在桌子下边，正在吃米饭！|| Heihei was sitting under a table, eating rice!
+豆豆说：“黑黑！”|| Doudou said, "Heihei!"
+黑黑看见了豆豆，非常高兴。|| Heihei saw Doudou and was very happy.
+
+回家后，妈妈说：“豆豆，你看，黑黑不是不爱家，它是想吃饭了。”|| After they got home, Mum said, "Look, Doudou. It's not that Heihei doesn't love home. It just wanted to eat."
+豆豆说：“明天我给它买很多好吃的！”|| Doudou said, "Tomorrow I'll buy it lots of tasty food!"
+???
+When did Heihei go missing? | *On Wednesday | On Sunday | On Monday
+Who called Mum's phone? | *Mr Li | Doudou's dad | A teacher
+What was Heihei doing in the restaurant? | *Eating rice | Sleeping on a chair | Playing with children
+@end
+
+@story hsk1-long-first-day-at-work
+level: 1
+kind: long
+title: 第一天上班
+titleEn: First Day at Work
+summary: Zhang Ming starts his first job in a big company, and nothing goes as planned.
+cover: 班
+names: 张明=Zhāng Míng, 王=Wáng
+---
+张明今年二十二岁。|| Zhang Ming is twenty-two this year.
+今年他找到了工作，在一个大公司。|| This year he found a job at a big company.
+星期一是他第一天上班。|| Monday is his first day at work.
+
+星期一早上，张明六点起床。|| On Monday morning, Zhang Ming got up at six.
+他穿了新衣服，吃了两个包子，喝了一些茶。|| He put on new clothes, ate two steamed buns and drank some tea.
+他想：“我不能晚了。”|| He thought, "I mustn't be late."
+
+他坐出租车去公司。|| He took a taxi to the company.
+车开了十分钟，下雨了，车很多。|| The car drove for ten minutes, then it started raining, and there was a lot of traffic.
+出租车开了一个小时，八点半到了公司。|| The taxi drove for an hour and reached the company at half past eight.
+
+张明有点儿不高兴。|| Zhang Ming was a little unhappy.
+他问前边的女士：“请问，王先生在哪儿？”|| He asked the woman in front, "Excuse me, where is Mr Wang?"
+女士说：“王先生在那边的房间里。你是新来的吗？”|| The woman said, "Mr Wang is in the room over there. Are you new here?"
+张明说：“是，我叫张明。对不起，我来晚了。”|| Zhang Ming said, "Yes, my name is Zhang Ming. Sorry I'm late."
+
+女士说：“没关系。今天下雨，王先生也是八点半到的。”|| The woman said, "That's all right. It's raining today. Mr Wang also arrived at half past eight."
+张明听了，很高兴。|| Hearing this, Zhang Ming was very happy.
+
+王先生是一个很好的人。|| Mr Wang was a very nice man.
+他给了张明一个电脑和一个桌子。|| He gave Zhang Ming a computer and a desk.
+上午，张明在电脑上/学习公司的工作。|| In the morning, Zhang Ming learned about the company's work on the computer.
+中午，他和公司的新朋友去吃饭。|| At noon he went to eat with his new friends from the company.
+
+下午五点半，张明下班了。|| At half past five in the afternoon, Zhang Ming finished work.
+他给妈妈打电话：“妈妈，今天我很忙，也很高兴！”|| He called his mum: "Mum, I was very busy today, and very happy too!"
+???
+How did Zhang Ming go to work? | *By taxi | By train | On foot
+What time did he arrive? | *Half past eight | Six o'clock | Five thirty
+Why was it all right that he was late? | *Mr Wang was also late because of the rain | The company opens at nine | It was a holiday
+@end
+
+@story hsk1-long-dad-cooks
+level: 1
+kind: long
+title: 爸爸做饭
+titleEn: Dad Cooks Dinner
+summary: Mum is ill, so Dad has to make dinner for the first time. Can he make dumplings?
+cover: 饭
+names: 小天=Xiǎotiān
+---
+我叫小天，是中学生。|| My name is Xiaotian, and I'm a secondary school student.
+我家有四口人：爸爸、妈妈、姐姐和我。|| There are four people in my family: Dad, Mum, my older sister and me.
+在我家，妈妈做饭，爸爸不会做饭。|| In my family, Mum cooks. Dad can't cook.
+
+星期五，妈妈生病了。|| On Friday, Mum got ill.
+医生说：“你要多喝水，多休息。”|| The doctor said, "You need to drink lots of water and rest a lot."
+妈妈在房间里睡觉，不能做饭。|| Mum was sleeping in her room and couldn't cook.
+
+晚上六点，我和姐姐都想吃饭了。|| At six in the evening, my sister and I were both hungry.
+爸爸说：“今天我做饭！你们想吃什么？”|| Dad said, "Today I'll cook! What would you like to eat?"
+姐姐说：“我想吃饺子。”|| My sister said, "I want dumplings."
+我说：“爸爸，你会做饺子吗？”|| I said, "Dad, can you make dumplings?"
+爸爸说：“我可以学！”|| Dad said, "I can learn!"
+
+爸爸去超市买了很多东西。|| Dad went to the supermarket and bought lots of things.
+他看了一下手机，学习怎么做饺子。|| He looked at his phone for a bit to learn how to make dumplings.
+一个小时后，饺子做好了。|| An hour later the dumplings were ready.
+
+饺子有的大，有的小，也不漂亮。|| Some dumplings were big, some were small, and they weren't pretty.
+姐姐看了看，说：“这是饺子吗？”|| My sister looked at them and said, "Are these dumplings?"
+爸爸说：“请吃吧！”|| Dad said, "Please, eat!"
+
+我吃了一个……非常好吃！|| I ate one... It was delicious!
+姐姐也吃了很多。|| My sister ate a lot too.
+我们给了妈妈一些。|| We gave some to Mum.
+妈妈吃了，说：“真好吃！你爸爸会做饭了！”|| Mum ate them and said, "Really tasty! Your dad can cook now!"
+
+现在，星期五晚上都是爸爸做饭。|| Now Dad always cooks on Friday evenings.
+???
+Why couldn't Mum cook? | *She was ill | She was at work | She was in another city
+How did Dad learn to make dumplings? | *He looked at his phone | Mum taught him | He asked a neighbour
+What happens every Friday evening now? | *Dad cooks | They eat at a restaurant | Mum makes dumplings
+@end
+
+@story hsk1-long-train-to-beijing
+level: 1
+kind: long
+title: 坐火车去北京
+titleEn: By Train to Beijing
+summary: Lili and her mum take a long train ride to visit her brother, and make a new little friend on the way.
+cover: 车
+names: 丽丽=Lìlì, 月月=Yuèyue, 北京=Běijīng, 上海=Shànghǎi
+---
+丽丽的家在上海。|| Lili's home is in Shanghai.
+她的哥哥在北京上大学。|| Her older brother goes to university in Beijing.
+今年一月，丽丽和妈妈去北京看哥哥。|| This January, Lili and her mum went to Beijing to see her brother.
+
+她们没有坐飞机，她们坐火车。|| They didn't fly. They took the train.
+火车上午九点开，下午三点到北京。|| The train left at nine in the morning and arrived in Beijing at three in the afternoon.
+
+火车上人很多。|| There were lots of people on the train.
+丽丽的前边是一个女士和她的女儿。|| In front of Lili were a woman and her daughter.
+那个小朋友五岁，很漂亮。|| The little girl was five and very pretty.
+她问丽丽：“你叫什么名字？”|| She asked Lili, "What's your name?"
+丽丽说：“我叫丽丽。你呢？”|| Lili said, "I'm Lili. And you?"
+小朋友说：“我叫月月。我们去北京看爸爸！”|| The child said, "I'm Yueyue. We're going to Beijing to see my dad!"
+
+中午，火车上有饭卖。|| At noon, food was sold on the train.
+米饭和菜三十五块钱，有点儿贵。|| Rice and a dish cost thirty-five kuai, which was a little expensive.
+丽丽的妈妈买了面包和水果。|| Lili's mum bought bread and fruit.
+她给了月月一个苹果。|| She gave Yueyue an apple.
+月月的妈妈说：“谢谢您！”|| Yueyue's mum said, "Thank you!"
+丽丽的妈妈说：“不客气。”|| Lili's mum said, "You're welcome."
+
+下午，丽丽和月月看电视、听歌。|| In the afternoon, Lili and Yueyue watched TV and listened to songs.
+三点，火车到北京了。|| At three, the train arrived in Beijing.
+北京很冷，还下雪了！|| Beijing was very cold, and it was even snowing!
+
+哥哥在外边。|| Her brother was outside.
+丽丽说：“哥哥！”|| Lili said, "Brother!"
+月月说：“爸爸！”|| Yueyue said, "Dad!"
+月月的爸爸和丽丽的哥哥是同学！|| Yueyue's dad and Lili's brother were classmates!
+大家都很高兴。|| Everyone was very happy.
+???
+How long was the train ride? | *Six hours | Three hours | Nine hours
+What did Lili's mum give Yueyue? | *An apple | Some bread | A book
+What surprise happened at the station? | *Yueyue's dad and Lili's brother were classmates | Lili's dad was there too | The train was late
+@end
+
+@story hsk1-long-first-snow
+level: 1
+kind: long
+title: 下雪了
+titleEn: The First Snow
+summary: It snows for the first time this winter. Xiaohai wants to go out and play all day.
+cover: 雪
+names: 小海=Xiǎohǎi
+---
+十二月的一天，小海早上七点起床。|| One day in December, Xiaohai got up at seven in the morning.
+他看了看外边：“下雪了！”|| He looked outside: "It's snowing!"
+这是今年第一天下雪。|| It was the first snowy day of the year.
+
+小海非常高兴，他想去外边玩儿。|| Xiaohai was very happy. He wanted to go outside to play.
+妈妈说：“外边太冷了，你要多穿衣服。”|| Mum said, "It's too cold outside. You need to wear more clothes."
+小海穿了三件衣服。|| Xiaohai put on three layers of clothes.
+妈妈说：“不对，四件！”|| Mum said, "No, four!"
+
+外边真冷，也真漂亮。|| Outside it was really cold, and really beautiful.
+很多小朋友都在外边玩儿。|| Lots of children were playing outside.
+小海和他们玩儿了两个小时。|| Xiaohai played with them for two hours.
+
+十一点，小海回家了。|| At eleven, Xiaohai went home.
+他说：“妈妈，我太冷了！”|| He said, "Mum, I'm so cold!"
+妈妈给了他热茶。|| Mum gave him a cup of hot tea.
+小海喝了茶，坐在电视前边休息。|| Xiaohai drank the tea and rested in front of the TV.
+
+下午，雪还在下。|| In the afternoon, it was still snowing.
+小海问爸爸：“爸爸，你是小学生的时候喜欢雪吗？”|| Xiaohai asked his dad, "Dad, did you like snow when you were at primary school?"
+爸爸说：“喜欢。那个时候，我们那里的雪很大，我们没有电脑，没有手机，下雪的时候都在外边玩儿。”|| Dad said, "Yes. In those days the snow where we lived was heavy. We didn't have computers or phones. When it snowed, we were all outside playing."
+
+晚上，爸爸、妈妈和小海都去了外边。|| In the evening, Dad, Mum and Xiaohai all went outside.
+他们做了一个很大的雪人。|| They made a very big snowman.
+小海说：“这是我们家的第四个人！”|| Xiaohai said, "This is the fourth person in our family!"
+???
+How many layers did Mum want Xiaohai to wear? | *Four | Three | Two
+What did Mum give him when he came home? | *Hot tea | Hot milk | Dumplings
+What did the family make in the evening? | *A snowman | Dumplings | A cake
+@end

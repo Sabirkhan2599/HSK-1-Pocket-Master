@@ -1,0 +1,372 @@
+# HSK 4 stories. Only HSK 1-4 words (and the names listed for each story).
+
+@story hsk4-short-the-key
+level: 4
+kind: short
+title: 钥匙
+titleEn: The Key
+summary: Late at night, Xu Jie realises she is locked out. A neighbour she has never spoken to changes her evening.
+cover: 钥
+names: 徐洁=Xú Jié
+---
+徐洁加班到晚上十一点，又累又饿。|| Xu Jie worked overtime until eleven at night and was tired and hungry.
+走到家门口，她才发现钥匙不见了。|| When she got to her front door, she realised her key was gone.
+她找遍了包里的每个地方，却什么也没有找到。|| She searched every corner of her bag but found nothing.
+
+这么晚了，房东不接电话，修门的师傅也要一个小时以后才能来。|| It was so late that the landlord didn't answer the phone, and the repairman couldn't come for another hour.
+徐洁只好坐在楼梯上，心情很差。|| Xu Jie had no choice but to sit on the stairs, feeling miserable.
+
+这时，对面的门开了。|| Just then, the door opposite opened.
+一位老奶奶看了看她，问：“姑娘，忘带钥匙了吧？进来等吧，外面冷。”|| An old woman looked at her and asked, "Forgot your key, young lady? Come in and wait. It's cold out here."
+徐洁住在这里两年了，却从来没有跟这位邻居打招呼。|| Xu Jie had lived there for two years but had never even said hello to this neighbour.
+
+老奶奶给她做了一碗面，还跟她聊起了自己年轻时的故事。|| The old woman made her a bowl of noodles and told her stories about when she was young.
+一个小时很快就过去了。|| The hour flew by.
+师傅来了，门打开了。|| The repairman came, and the door was opened.
+可是徐洁觉得，今天晚上她打开的不只是一个门。|| But Xu Jie felt that tonight she had opened more than just a door.
+???
+Why couldn't Xu Jie get into her flat? | *She couldn't find her key | The lock was broken | Her landlord changed the lock
+How long had she lived there? | *Two years | Two months | Ten years
+What did the neighbour make for her? | *A bowl of noodles | Tea | Dumplings
+@end
+
+@story hsk4-short-delivery
+level: 4
+kind: short
+title: 快递员
+titleEn: The Courier
+summary: A courier is always in a hurry, until one customer asks him to slow down.
+cover: 递
+names: 小高=Xiǎo Gāo
+---
+小高是一名快递员，每天要送两百多个快递。|| Xiao Gao is a courier who delivers more than two hundred parcels a day.
+为了按时送到，他总是跑来跑去，连吃午饭的时间都没有。|| To deliver on time, he is always rushing around and doesn't even have time for lunch.
+有些顾客等得着急了，还会批评他速度太慢。|| Some customers get impatient waiting and even criticise him for being too slow.
+
+有一天，他给一位老先生送快递，因为堵车，晚到了二十/分钟。|| One day he was delivering to an elderly man and arrived twenty minutes late because of a traffic jam.
+小高一边道歉，一边准备马上离开。|| Xiao Gao apologised while getting ready to leave right away.
+老先生却拉住他说：“小伙子，别着急，先喝一点儿茶吧。”|| But the old man held him back and said, "Young man, don't rush. Have some tea first."
+
+小高本来想拒绝，可是看到老人那么热情，就坐了下来。|| Xiao Gao meant to say no, but seeing how warm the old man was, he sat down.
+老先生说：“我年轻的时候也跟你一样，每天都很忙，觉得时间永远不够。|| The old man said, "When I was young I was just like you. Busy every day, always feeling there was never enough time.
+后来才明白，再忙也要好好照顾自己。”|| Only later did I understand that however busy you are, you have to look after yourself."
+
+那次喝茶只用了五/分钟，可是小高记了很久。|| The tea took only five minutes, but Xiao Gao remembered it for a long time.
+从那以后，不管多忙，他都会给自己留出吃午饭的时间。|| From then on, no matter how busy he was, he always left himself time for lunch.
+???
+Why was Xiao Gao late that day? | *There was a traffic jam | He got lost | His bike broke down
+What did the old man offer him? | *A cup of tea | Some money | Lunch
+What did Xiao Gao change afterwards? | *He always makes time for lunch | He changed jobs | He bought a car
+@end
+
+@story hsk4-short-second-hand-piano
+level: 4
+kind: short
+title: 旧钢琴
+titleEn: The Old Piano
+summary: Fangfang buys a cheap second-hand piano online. Inside it, she finds a letter.
+cover: 琴
+names: 方方=Fāngfang
+---
+方方从小就梦想有一台自己的钢琴，可是新钢琴太贵了。|| Ever since she was little, Fangfang had dreamed of having her own piano, but new pianos were too expensive.
+上个月，她在网上看到一台旧钢琴，价格只有三千块。|| Last month she saw an old piano online for only three thousand kuai.
+她马上联系了卖家，第二天就把钢琴搬回了家。|| She contacted the seller at once, and the next day she brought the piano home.
+
+钢琴虽然有点儿旧，声音却很好听。|| Although the piano was a little old, it sounded lovely.
+在打扫的时候，方方在钢琴里面发现了一个信封。|| While cleaning it, Fangfang found an envelope inside the piano.
+信是一位父亲写给女儿的：“孩子，这台琴陪了你十年。|| The letter was from a father to his daughter: "My child, this piano has been with you for ten years.
+不管你将来做什么，爸爸都希望你永远快乐。”|| Whatever you do in the future, Dad hopes you will always be happy."
+
+方方想了很久，决定把信还{huán}给卖家。|| Fangfang thought about it for a long time and decided to give the letter back to the seller.
+卖家是一个年轻的女孩儿，她收到信以后，给方方发了一条很长的消息。|| The seller was a young woman. After receiving the letter, she sent Fangfang a long message.
+她说，这封信是她父亲十年前写的，她以为早就丢了。|| She said her father had written the letter ten years ago, and she thought it had been lost long ago.
+她出国留学，家里没有人弹琴，只好把钢琴卖了。|| She was going abroad to study, and nobody at home played the piano, so she had no choice but to sell it.
+最后她写道：“谢谢你。请好好弹它，它会给你带来快乐。”|| At the end she wrote, "Thank you. Please play it well. It will bring you happiness."
+
+现在，方方每天晚上都会弹一会儿琴。|| Now Fangfang plays the piano for a while every evening.
+她觉得，这台旧钢琴里不只有声音，还有一个家庭的爱。|| She feels that this old piano holds not just music, but a family's love.
+???
+How much did the piano cost? | *Three thousand kuai | Thirty thousand kuai | Three hundred kuai
+Who wrote the letter? | *The seller's father | The seller | A piano teacher
+Why did the seller sell the piano? | *She was going abroad to study | She needed money for a new one | She didn't like music
+@end
+
+@story hsk4-short-the-interview-question
+level: 4
+kind: short
+title: 最难的问题
+titleEn: The Hardest Question
+summary: In a job interview, Zhou Qiang is asked a question he cannot answer. His reply surprises everyone.
+cover: 问
+names: 周强=Zhōu Qiáng
+---
+周强去一家科技公司面试。|| Zhou Qiang went for an interview at a technology company.
+前面的问题他都回答得很好，面试的经理看起来也很满意。|| He answered the earlier questions well, and the interviewing manager seemed satisfied.
+最后，经理问了一个很专业的技术问题。|| Finally, the manager asked a very specialised technical question.
+
+周强想了很久，还是不知道答案。|| Zhou Qiang thought for a long time but still didn't know the answer.
+他知道，很多人在这个时候会随便说一个答案。|| He knew that at this point many people would just give any answer.
+可是他抬起头，诚实地说：“对不起，这个问题我不会。|| But he raised his head and said honestly, "I'm sorry, I don't know the answer to this question.
+不过，我今天回家以后会好好研究，明天给您发邮件。”|| But I'll study it carefully when I get home today and send you an email tomorrow."
+
+经理笑了，没有说什么。|| The manager smiled and said nothing.
+那天晚上，周强查了很多资料，把答案仔细地写好，第二天一早就发了过去。|| That evening, Zhou Qiang looked up lots of material, carefully wrote out the answer, and sent it first thing the next morning.
+
+一个星期以后，公司通知他：下个月可以来上班了。|| A week later, the company told him he could start work the next month.
+经理后来告诉他：“那个问题，其实没有人能回答出来。|| The manager later told him, "Actually, nobody could answer that question.
+我们想找的，是一个诚实、愿意学习的人。”|| What we were looking for was someone honest and willing to learn."
+???
+What kind of company was the interview at? | *A technology company | A bank | A restaurant
+What did Zhou Qiang do when he didn't know the answer? | *Admitted it and promised to study it | Made up an answer | Asked to leave
+Why did the company hire him? | *He was honest and willing to learn | He answered every question correctly | He had the most experience
+@end
+
+@story hsk4-short-mum-shops-online
+level: 4
+kind: short
+title: 妈妈学网购
+titleEn: Mum Learns to Shop Online
+summary: Xiaoya teaches her mother to shop on her phone. A few days later, the parcels start arriving.
+cover: 购
+names: 小雅=Xiǎoyǎ, 北京=Běijīng, 春节=Chūnjié
+---
+小雅的妈妈今年五十八岁，以前从来不用手机买东西。|| Xiaoya's mum is fifty-eight and had never bought anything on her phone before.
+春节回家的时候，小雅决定教妈妈网购。|| When Xiaoya went home for Spring Festival, she decided to teach her mum to shop online.
+她耐心地告诉妈妈怎么查找商品、怎么比较价格、怎么付钱。|| She patiently showed her mum how to search for products, compare prices and pay.
+妈妈学得很快，还说：“原来这么简单！”|| Her mum learned quickly and even said, "So it's this simple!"
+
+小雅回到北京以后的第三天，妈妈打来电话。|| On the third day after Xiaoya got back to Beijing, her mum called.
+她的声音听起来有点儿紧张：“小雅，家里来了十几个快递，门口都放不下了！”|| Her voice sounded a little nervous: "Xiaoya, a dozen parcels have arrived. There's no room left by the door!"
+原来，妈妈发现网上的东西又便宜又方便，就买了很多：毛巾、袜子、葡萄、饼干……|| It turned out her mum had found that things online were cheap and convenient, so she had bought loads: towels, socks, grapes, biscuits...
+有些东西家里早就有了。|| Some of the things they already had at home.
+
+小雅听了，笑得停不下来。|| Xiaoya laughed so hard she couldn't stop.
+她说：“妈妈，网购是很方便，但是买以前要先想一想，自己是不是真的需要。”|| She said, "Mum, online shopping is convenient, but before you buy, think about whether you really need it."
+妈妈说：“知道了，知道了。|| Her mum said, "I know, I know.
+不过，我给你也买了一件毛衣，明天就寄给你！”|| But I bought you a sweater too. I'll post it to you tomorrow!"
+???
+When did Xiaoya teach her mum to shop online? | *At Spring Festival | On her mum's birthday | During the summer holiday
+How many parcels arrived at her mum's home? | *More than ten | Two or three | A hundred
+What is her mum sending Xiaoya? | *A sweater | Some grapes | Biscuits
+@end
+
+@story hsk4-long-hometown
+level: 4
+kind: long
+title: 回老家
+titleEn: Going Home
+summary: After eight years in the big city, Lin Tao goes back to his home village for his grandmother's eightieth birthday.
+cover: 乡
+names: 林涛=Lín Tāo, 上海=Shànghǎi
+---
+林涛在上海工作已经八年了。|| Lin Tao has been working in Shanghai for eight years.
+他在一家很大的广告公司上班，工资不低，可是压力也很大。|| He works at a big advertising company. The pay isn't bad, but the pressure is high too.
+每天早上，他坐很满的地铁去公司；每天晚上，他常常加班到十点以后。|| Every morning he takes a packed subway to work; every evening he often works overtime until after ten.
+这几年，他很少回老家。|| Over the last few years, he has rarely gone back to his hometown.
+
+今年十月，奶奶要过{guò}八十岁生日了。|| This October, his grandmother was going to celebrate her eightieth birthday.
+妈妈在电话里说：“奶奶最想见的就是你。”|| His mum said on the phone, "The person Grandma most wants to see is you."
+林涛考虑了很久，最后还是请了一个星期的假。|| Lin Tao thought about it for a long time, but in the end he took a week off.
+
+他先坐高铁，又换乘大巴，最后坐了一辆小车，一共用了九个小时才到村子里。|| First he took the high-speed train, then changed to a coach, and finally rode in a small car. It took nine hours altogether to reach the village.
+村子比他印象里的漂亮多了：路修好了，很多家都有了新房子，路边种{zhòng}满了花。|| The village was much prettier than he remembered: the roads had been repaired, many families had new houses, and flowers were planted all along the roadside.
+
+奶奶站在门口等他。|| His grandmother was standing at the door waiting for him.
+她的头发比以前少了，可是看到林涛，她笑得像个孩子。|| Her hair was thinner than before, but when she saw Lin Tao, she laughed like a child.
+她拉着林涛的手，说：“瘦了，瘦了，在外面一定很辛苦吧？”|| She took Lin Tao's hand and said, "You've lost weight. It must be hard out there, isn't it?"
+林涛突然觉得鼻子有点儿酸。|| Suddenly Lin Tao felt a lump in his throat.
+
+在老家的那几天，林涛每天早上六点就醒了。|| During those days at home, Lin Tao woke up at six every morning.
+他没有看手机，也没有回复工作的邮件。|| He didn't look at his phone or reply to work emails.
+他陪奶奶去地{dì}里看菜，帮妈妈做饭，晚上和爸爸坐在院子里看星星。|| He went with his grandmother to look at the vegetables in the fields, helped his mum cook, and in the evenings sat in the yard with his dad looking at the stars.
+他发现，在城市里很久没有看到这么多星星了。|| He realised he hadn't seen so many stars in a long time in the city.
+
+奶奶生日那天，家里来了很多亲戚。|| On his grandmother's birthday, many relatives came to the house.
+大家一起包饺子、聊天，热闹极了。|| Everyone made dumplings and chatted together. It was very lively.
+吃饭的时候，奶奶举起杯子说：“我这一生，最大的幸福就是一家人能坐在一起。”|| During the meal, his grandmother raised her glass and said, "In my whole life, the greatest happiness is when the family can sit together."
+
+回上海的那天，奶奶送他到村口，一直没有回去。|| On the day he went back to Shanghai, his grandmother saw him off at the entrance to the village and didn't go home for a long time.
+在车上，林涛在手机上写下了一个新的计划：|| On the bus, Lin Tao wrote a new plan on his phone:
+“以后每三个月回一次家。工作很重要，可是家人更重要。”|| "From now on, go home once every three months. Work is important, but family is more important."
+???
+How long had Lin Tao worked in Shanghai? | *Eight years | Three years | Ten years
+How had the village changed? | *The roads were repaired and there were new houses | It was emptier | It had a new airport
+What was Lin Tao's new plan? | *To go home every three months | To move back to the village | To change jobs
+@end
+
+@story hsk4-long-last-place
+level: 4
+kind: long
+title: 最后一名
+titleEn: Last Place
+summary: At sixty-two, Aunt Song signs up for a ten-kilometre race. Everyone thinks she is joking.
+cover: 跑
+names: 宋=Sòng, 宋阿姨=Sòng āyí
+---
+宋阿姨今年六十二岁，以前是一名小学老师，现在每天在家照顾孙子。|| Aunt Song is sixty-two. She used to be a primary school teacher and now looks after her grandson at home every day.
+去年体检的时候，医生说她的体重有点儿高，建议她多运动。|| At her check-up last year, the doctor said her weight was a bit high and advised her to exercise more.
+于是，她开始每天早上在小区里散步。|| So she started walking around the neighbourhood every morning.
+后来，散步变成了慢跑，一公里、两公里、五公里……|| Later, walking turned into jogging: one kilometre, two kilometres, five kilometres...
+
+今年春天，城市要举办一场十公里的跑步比赛。|| This spring, the city was holding a ten-kilometre running race.
+宋阿姨在网上报名了。|| Aunt Song signed up online.
+她的儿子知道以后，吃惊地说：“妈妈，您别开玩笑了！|| When her son found out, he said in surprise, "Mum, stop joking!
+参加比赛的都是年轻人，您跑不完怎么办？”|| Everyone in the race is young. What if you can't finish?"
+宋阿姨说：“跑不完就走，走不完就慢慢走。|| Aunt Song said, "If I can't run it, I'll walk. If I can't walk it, I'll walk slowly.
+我又不是去拿第一名的。”|| It's not as if I'm going there to win."
+
+比赛那天早上，天气有点儿冷。|| On the morning of the race, it was a little cold.
+宋阿姨穿着运动的衣服，站在几千名年轻人中间，看起来很特别。|| Aunt Song stood in her sports clothes among thousands of young people, looking quite unusual.
+比赛开始了，大家都跑得很快，很快她就看不见前面的人了。|| The race began. Everyone ran very fast, and soon she couldn't see the people ahead.
+她没有着急，按照自己平时的速度，一步一步地往前跑。|| She didn't panic. At her usual pace, she kept running forward step by step.
+
+跑到第七公里的时候，她的腿开始疼了，汗也流个不停。|| By the seventh kilometre, her legs started to hurt, and sweat kept pouring down.
+她想过放弃，可是想到每天早上的练习，她还是坚持了下来。|| She thought about giving up, but thinking of her practice every morning, she kept going.
+路边有几个工作人员一直在给她加油：“阿姨，加油！您太棒了！”|| A few staff members by the road kept cheering her on: "Come on, Auntie! You're amazing!"
+
+两个小时以后，宋阿姨终于跑完了。|| Two hours later, Aunt Song finally finished.
+她是最后一名。|| She came last.
+可是让她没有想到的是，最后的地方还站着很多人。|| But what she hadn't expected was that lots of people were still standing at the finish.
+他们早就跑完了，却没有离开，一直在等最后一个人。|| They had finished long ago, but they hadn't left. They had been waiting for the last runner.
+看到宋阿姨，大家一起为她加油，有人还给她送了鲜花。|| When they saw Aunt Song, everyone cheered for her together, and someone even gave her flowers.
+
+她的儿子也在里面，他非常感动。|| Her son was among them too, deeply moved.
+他说：“妈妈，对不起，我不应该说您跑不完。”|| He said, "Mum, I'm sorry. I shouldn't have said you couldn't finish."
+宋阿姨笑着说：“最后一名也是一名。|| Aunt Song smiled and said, "Last place is still a place.
+明年，我要比今年快十/分钟！”|| Next year, I'll be ten minutes faster than this year!"
+???
+Why did Aunt Song start exercising? | *A doctor advised her to | Her grandson asked her to | She wanted to win a prize
+What did her son think when she signed up? | *That she was joking and couldn't finish | That she would win | That it was a good idea
+What did the runners at the finish do? | *Waited for her and cheered | Went home | Gave her a medal
+@end
+
+@story hsk4-long-little-restaurant
+level: 4
+kind: long
+title: 小饭馆
+titleEn: The Little Restaurant
+summary: Her parents' noodle shop is losing customers to the new shopping centre. Xiaoqing has an idea.
+cover: 馆
+names: 小晴=Xiǎoqíng
+---
+小晴的父母在一条老街上开了一家饭馆，已经开了二十年。|| Xiaoqing's parents have run a noodle shop on an old street for twenty years.
+饭馆不大，只有八张桌子，可是父亲做的牛肉面特别有名。|| The shop isn't big, with only eight tables, but her father's beef noodles are especially famous.
+小晴小时候，每天放学都在饭馆里写作业，闻着牛肉汤的香味长{zhǎng}大。|| When Xiaoqing was small, she did her homework in the shop every day after school and grew up with the smell of beef soup.
+
+去年，街对面开了一个大商场，里面有几十家餐厅，又新又漂亮。|| Last year, a big shopping centre opened across the street with dozens of new, attractive restaurants inside.
+从那以后，来饭馆吃饭的顾客越来越少。|| Since then, fewer and fewer customers have come to the noodle shop.
+有时一个中午只卖出去十几碗面。|| Sometimes they sell only a dozen bowls in a whole lunchtime.
+父亲虽然不说，可是小晴知道，他心里很着急。|| Her father doesn't say anything, but Xiaoqing knows he is very worried.
+
+小晴大学学的是新闻，平时喜欢拍视频。|| Xiaoqing studied journalism at university and likes making videos in her free time.
+暑假回家，她想出了一个主意：把父亲做面的过程拍下来，放到网上。|| Home for the summer holiday, she came up with an idea: film her father making noodles and put it online.
+父亲一开始不/同意：“做面有什么好看的？”|| At first her father didn't agree: "What's interesting about making noodles?"
+小晴说：“爸爸，您每天早上四点起床做汤，这就是一个故事。”|| Xiaoqing said, "Dad, you get up at four every morning to make the soup. That is a story."
+
+第一个视频，小晴拍了父亲早上四点在厨房里忙的样子：|| In the first video, Xiaoqing filmed her father busy in the kitchen at four in the morning:
+准备牛肉，看着汤慢慢变香……|| preparing the beef, watching the soup slowly become fragrant...
+她只在最后写了几个字：“二十年，每天四点。”|| At the end she added just a few words: "Twenty years. Four o'clock every day."
+
+谁也没有想到，这个视频第二天就有了几十万人观看。|| Unexpectedly, the next day the video had been watched by hundreds of thousands of people.
+很多网友在下面写：“看哭了”“这才是真正的美食”“明天就去吃！”|| Many people left comments: "This made me cry", "This is real food", "Going tomorrow!"
+
+一个星期以后，饭馆门口排起了长队。|| A week later, there was a long queue outside the noodle shop.
+有些人从别的城市专门来吃，还有人带着父母、孩子一起来。|| Some people came specially from other cities, and some brought their parents and children.
+父亲忙得连说话的时间都没有，可是他笑得比以前多了。|| Her father was so busy he didn't even have time to talk, but he smiled much more than before.
+
+一天晚上，关门以后，父亲给小晴做了一碗面。|| One evening, after closing, her father made Xiaoqing a bowl of noodles.
+他说：“我做了二十年的面，从来没有想过，这么普通的事情也会有人感动。”|| He said, "I've made noodles for twenty years. I never thought something so ordinary could move people."
+小晴说：“爸爸，普通的事情坚持二十年，就不普通了。”|| Xiaoqing said, "Dad, when you keep doing an ordinary thing for twenty years, it isn't ordinary anymore."
+???
+Why did the restaurant lose customers? | *A big shopping centre opened across the street | The noodles got worse | The rent went up
+What did Xiaoqing film? | *Her father making soup at four in the morning | Customers eating | The shopping centre
+What happened after the video? | *A long queue formed outside the shop | The shop closed | Her father stopped making noodles
+@end
+
+@story hsk4-long-roommate
+level: 4
+kind: long
+title: 误会
+titleEn: A Misunderstanding
+summary: Ella's new Chinese roommate seems cold and keeps throwing away her food. Ella is about to complain, until she learns why.
+cover: 误
+names: 艾拉=Àilā, 杨静=Yáng Jìng, 英国=Yīngguó, 英语=Yīngyǔ
+---
+艾拉是英国人，今年九月来中国读研究生。|| Ella is British and came to China this September to do a master's degree.
+学校安排她和一个中国女孩儿住在一起，那个女孩儿叫杨静。|| The university arranged for her to live with a Chinese girl called Yang Jing.
+杨静也是研究生，以后想当大夫。她每天很早出门，很晚回来，也很少说话。|| Yang Jing is also a graduate student and wants to be a doctor. She leaves early every day, comes back late, and rarely speaks.
+艾拉跟她打招呼，她只是点点头。|| When Ella says hello, she just nods.
+艾拉觉得，杨静好像不太喜欢她。|| Ella feels that Yang Jing doesn't seem to like her very much.
+
+更让艾拉不高兴的是，她放在冰箱里的东西常常不见了。|| What upset Ella even more was that the food she kept in the fridge often disappeared.
+第一次是牛奶，第二次是几个鸡蛋，第三次是她刚买的一大块肉。|| The first time it was milk, the second time a few eggs, and the third time a big piece of meat she had just bought.
+艾拉问杨静，杨静说：“我扔了。”|| Ella asked Yang Jing, and Yang Jing said, "I threw it away."
+艾拉很生气，可是她的中文还不够好，不知道应该怎么说，只好回房间给妈妈打电话。|| Ella was very angry, but her Chinese wasn't good enough yet. She didn't know what to say, so she went back to her room and called her mum.
+
+第二天，艾拉决定去找楼里的管理员。|| The next day, Ella decided to go to the building manager.
+管理员是一位五十多岁的阿姨，她听完以后，没有马上说话，而是打开了冰箱。|| The manager was a woman in her fifties. After listening, she didn't say anything at first, but opened the fridge.
+她拿出一些新的牛奶，指着上面的日期说：“你看，这是什么？”|| She took out some new milk, pointed at the date on it and said, "Look, what's this?"
+艾拉看了看，那是牛奶最后能喝的日期。|| Ella looked: it was the last date the milk could be drunk.
+管理员说：“你买的那些东西，可能都过{guò}期了。|| The manager said, "The things you bought had probably all gone past their date.
+杨静以后要当大夫，她最怕大家吃坏肚子。”|| Yang Jing is going to be a doctor. She's terrified of people getting a bad stomach."
+
+艾拉这才明白，原来是自己误会了杨静。|| Only then did Ella understand that she had misunderstood Yang Jing.
+那些东西都是她在超市打折的时候买的，她没有注意日期。|| She had bought all those things when they were on sale at the supermarket, and she hadn't noticed the dates.
+
+那天晚上，杨静回来的时候，桌子上放着一张小纸条，旁边还有一些巧克力。|| That evening, when Yang Jing came back, there was a small note on the table, with some chocolates beside it.
+纸条上用中文写着：“对不起，谢谢你。我们可以做朋友吗？”|| The note said in Chinese: "Sorry, and thank you. Can we be friends?"
+杨静看了，第一次在艾拉面前笑了。|| Yang Jing read it and smiled in front of Ella for the first time.
+她说：“其实我不是不喜欢你，我是害羞，英语也说得不好，怕你听不懂。”|| She said, "Actually it's not that I don't like you. I'm shy, and my English isn't good. I was afraid you wouldn't understand me."
+
+从那以后，两个人常常一起去超市。|| From then on, the two of them often went to the supermarket together.
+杨静教艾拉看日期，艾拉教杨静说英语。|| Yang Jing taught Ella to check dates, and Ella taught Yang Jing English.
+艾拉说：“我来中国学到的第一个词，就是“误会”。”|| Ella said, "The first word I learned in China was 'misunderstanding'."
+???
+What does Yang Jing want to be? | *A doctor | An English teacher | A lawyer
+Why did Yang Jing throw away Ella's food? | *It was past its date | She didn't like the smell | She needed space in the fridge
+What did Ella leave on the table? | *A note and some chocolates | Some milk | A letter to her mum
+@end
+
+@story hsk4-long-letter-to-myself
+level: 4
+kind: long
+title: 写给十年后的自己
+titleEn: A Letter to Myself in Ten Years
+summary: At fifteen, Zheng Yi writes a letter to her future self. Ten years later, it arrives, and it is not what she expected.
+cover: 信
+names: 郑怡=Zhèng Yí, 王=Wáng
+---
+郑怡十五岁那年，她的老师王老师给全班同学留了一个特别的作业：给十年后的自己写一封信。|| When Zheng Yi was fifteen, her teacher, Mr Wang, gave the whole class a special assignment: write a letter to yourself ten years from now.
+王老师说，他会把这些信放在学校里，十年以后再寄给大家。|| Mr Wang said he would keep the letters at the school and post them to everyone ten years later.
+同学们都觉得很好玩儿，有人写自己的理想，有人写喜欢的歌手，有人只写了一句“你结婚了吗？”|| Everyone thought it was fun. Some wrote about their dreams, some about their favourite singers, and one person only wrote, "Are you married?"
+
+郑怡写了整整三页。|| Zheng Yi wrote three full pages.
+她在信里说，她将来要当一名作家，要写一本让很多人感动的小说。|| In the letter she said she would become a writer and write a novel that would move lots of people.
+她还说，希望十年以后的自己勇敢、自信，不要因为别人的看法放弃自己的梦想。|| She also said she hoped her future self would be brave and confident, and not give up her dream because of what others thought.
+
+十年很快就过去了。|| Ten years passed quickly.
+二十五岁的郑怡没有成为作家，而是在一家银行工作。|| At twenty-five, Zheng Yi hadn't become a writer. She worked at a bank instead.
+这份工作收入不错，也很轻松，父母都很满意。|| The job paid well and was easy, and her parents were very pleased.
+可是她常常觉得，每一天都差不多，生活里好像少了一点儿什么。|| But she often felt that every day was much the same, as if something was missing from her life.
+她已经很久没有写过东西了。|| She hadn't written anything for a long time.
+
+这年九月，她突然收到了一封信。|| That September, she suddenly received a letter.
+信封上的字她很熟悉，那是她自己十五岁时的字。|| She knew the handwriting on the envelope well. It was her own, from when she was fifteen.
+她坐在沙发上，慢慢地打开了信。|| She sat on the sofa and slowly opened the letter.
+
+读到“不要因为别人的看法放弃自己的梦想”这一句的时候，她哭了。|| When she read the line "don't give up your dream because of what others think," she cried.
+她想起了那个每天晚上在房间里写小说的女孩儿，想起了她当时对将来的那么多希望。|| She remembered the girl who wrote stories in her room every night, and all the hopes she had had for the future.
+
+在信的最后，十五岁的郑怡写道：|| At the end of the letter, fifteen-year-old Zheng Yi had written:
+“如果你还没有成为作家，也没关系。|| "If you haven't become a writer yet, that's OK.
+只要你还在写，你就没有放弃。”|| As long as you're still writing, you haven't given up."
+
+那天晚上，郑怡打开电脑，开始写她的第一篇小说。|| That night, Zheng Yi turned on her computer and started writing her first story.
+她还是每天去银行上班，可是每天下班以后，她都会写一个小时。|| She still went to work at the bank every day, but every day after work she wrote for an hour.
+一年以后，她的一篇小说在一本杂志上出现了。|| A year later, one of her stories appeared in a magazine.
+她给王老师寄了一本杂志，在里面写了一句：“谢谢您，让我记得自己是谁。”|| She sent a copy of the magazine to Mr Wang, and inside she wrote: "Thank you for helping me remember who I am."
+???
+What did Zheng Yi want to be at fifteen? | *A writer | A banker | A teacher
+What job did she have at twenty-five? | *She worked at a bank | She was a journalist | She was a teacher
+What did she start doing after reading the letter? | *Writing for an hour every day after work | Looking for a new job | Studying abroad
+@end
