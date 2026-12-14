@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { getWordsByLevel, getAllWords, getLevelConfig } from './data/hskRegistry';
 import { HSKWord, WordProgress, LearningStatus, UserStats, AppSettings, HSKLevel } from './types';
 import {
@@ -36,10 +36,14 @@ import { SpeakingPractice } from './components/SpeakingPractice';
 import { SituationalPack } from './components/SituationalPack';
 import { GamesHub } from './components/GamesHub';
 
+// The grammar guide is large, so it loads only when opened.
+const GrammarGuide = lazy(() => import('./components/GrammarGuide'));
+
 /** Titles for screens inside Learn and Practice. */
 const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
   'learn/words': { title: 'Words', back: 'learn' },
   'learn/dialogues': { title: 'Dialogues', subtitle: 'Tap a line to hear it. Tap a highlighted word to look it up.', back: 'learn' },
+  'learn/grammar': { title: 'Grammar', subtitle: 'How Chinese sentences work, level by level.', back: 'learn' },
   'practice/flashcards': { title: 'Flashcards', back: 'practice' },
   'practice/listening': { title: 'Listening', back: 'practice' },
   'practice/reading': { title: 'Reading', back: 'practice' },
@@ -229,7 +233,7 @@ export function App() {
     }
 
     if (!sub) return null;
-    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'practice/games';
+    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'learn/grammar' || screen === 'practice/games';
     return (
       <Page wide={wide}>
         <ScreenHeader
@@ -256,6 +260,11 @@ export function App() {
             onRewardXP={handleRewardXP}
             initialDialogueId={dialogueId}
           />
+        )}
+        {screen === 'learn/grammar' && (
+          <Suspense fallback={<div className="surface h-48 animate-pulse" aria-label="Loading grammar" />}>
+            <GrammarGuide level={level} settings={settings} />
+          </Suspense>
         )}
         {screen === 'practice/flashcards' && (
           <Flashcards

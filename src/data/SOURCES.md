@@ -57,3 +57,19 @@ at or below the dialogue's level.
 | HSK 4 | 1,000 | 4001-5000 |
 
 Ids never change once published, because saved progress is stored by id.
+
+## Grammar guide (`src/data/grammar/`, `src/data/grammarSyllabus.ts`)
+
+- The list of grammar points follows the official HSK 3.0 standard,
+  国际中文教育中文水平等级标准 (GF0025-2021), as published for the 2025 syllabus on
+  chinesetest.cn. The item list was taken from github.com/chelsea6502/hsk-2025-data
+  (`grammar.tsv`): 70 / 78 / 96 / 95 points for HSK 1 / 2 / 3 / 4. Only the item names and
+  categories are stored, in `grammarSyllabus.ts`.
+- All 234 lessons (explanations, patterns, examples, mistakes and quizzes) are original.
+  Each lesson lists the official points it teaches (`covers`); a test checks that every
+  official point is taught at its own level.
+- Example sentences use words from the lesson's level and below (checked word by word
+  against the HSK 3.0 word list; a few split verbs such as 睡…觉 and names aside). Pinyin
+  was checked against pinyin-pro, with polyphones (得 děi, 了 liǎo, 教 jiāo…) reviewed by hand.
+- The "Time & tense" map is a teaching aid for English speakers. Chinese has no grammatical
+  tense; the map shows which aspect markers and time words express each English tense.

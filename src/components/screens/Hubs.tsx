@@ -1,11 +1,18 @@
 import React from 'react';
-import { BookMarked, BookOpen, Gamepad2, Headphones, Layers, MessageSquareQuote, Mic, PenTool } from 'lucide-react';
+import { BookMarked, BookOpen, Gamepad2, Headphones, Layers, MessageSquareQuote, Mic, PenTool, Blocks } from 'lucide-react';
 import { HSKLevel } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { SITUATIONAL_PACKS } from '../../data/situations';
+import { GRAMMAR_SYLLABUS } from '../../data/grammarSyllabus';
 import { Screen } from '../../utils/router';
 import { Page, ScreenHeader } from '../shell/AppShell';
 import { NavRow, SectionTitle, SkillTile } from '../ui';
+
+// Official grammar points per level (the lessons themselves load with the Grammar screen)
+const GRAMMAR_COUNTS = GRAMMAR_SYLLABUS.reduce<Record<number, number>>((acc, g) => {
+  acc[g.level] = (acc[g.level] ?? 0) + 1;
+  return acc;
+}, {});
 
 interface HubProps {
   level: HSKLevel;
@@ -34,6 +41,14 @@ export const LearnHub: React.FC<HubProps> = ({ level, onNavigate }) => {
           meta={`${dialogueCount} at ${config.name}`}
           description="Short real-life conversations: shops, taxis, doctors, work. Tap any line to hear it."
           onClick={() => onNavigate('learn/dialogues')}
+        />
+        <NavRow
+          icon={Blocks}
+          tone="plum"
+          title="Grammar"
+          meta={`${GRAMMAR_COUNTS[level]} points at ${config.name}`}
+          description="Every official grammar point, explained simply, with a Time & tense map for English speakers."
+          onClick={() => onNavigate('learn/grammar')}
         />
       </div>
     </Page>
