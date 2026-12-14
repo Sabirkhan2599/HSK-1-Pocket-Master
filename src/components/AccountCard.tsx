@@ -97,7 +97,7 @@ const SignedIn: React.FC = () => {
         {statusLine.text}
       </p>
       <p className="text-[13px] text-slate-500 mt-2 leading-relaxed">
-        Sign in with the same email on your phone and computer and your words, streak and points follow you.
+        Sign in with the same email on your phone and computer and your words, streak and settings follow you.
       </p>
 
       {confirm === 'none' && (
@@ -185,7 +185,7 @@ const SignInForm: React.FC = () => {
           <div>
             <div className="text-[15px] font-semibold text-slate-900">Save your progress to the cloud</div>
             <p className="text-[13px] text-slate-500 mt-1 leading-relaxed">
-              Free and optional. Create an account to keep your words, streak and points safe and use them on your phone
+              Free and optional. Create an account to keep your words and streak safe and use them on your phone
               and computer. The app works the same without one.
             </p>
           </div>
