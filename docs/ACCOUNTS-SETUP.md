@@ -27,7 +27,7 @@ Supabase gives you two kinds of key:
 2. Open [`supabase/setup.sql`](../supabase/setup.sql) in this repository, copy all of it, and paste it in.
 3. Click **Run**. You should see "Success. No rows returned".
 
-This makes one table, `study_progress`, with rules so each student can only see their own row, and a function that lets a student delete their own account.
+This makes one table, `study_progress`, with rules so each student can only see their own row, and a function that lets a student delete their own account. It also gives signed-in students permission to use the table, which matters if "Grant API access to new tables automatically" was unticked when you created the project.
 
 ## Step 3: Set up email sign-in
 
@@ -72,11 +72,22 @@ Then set where the app lives:
 Password-reset emails need your own email sender, because Supabase's built-in one only emails your team. Free options include [Brevo](https://www.brevo.com) (300 emails a day) and [Resend](https://resend.com) (3,000 a month, needs your own domain).
 
 1. Create an account with the email service and get its SMTP settings.
-2. In Supabase: **Authentication** → **Emails** → **SMTP Settings** → turn on custom SMTP and paste them in.
+2. In Supabase: **Authentication** → **Emails** → **SMTP Settings** → turn on custom SMTP and paste them in. For Brevo: host `smtp-relay.brevo.com`, port `587`, username = the **Login** shown in Brevo under **Settings → SMTP & API → SMTP** (copy it exactly), password = an **SMTP key** generated on that same page (not your Brevo password and not an API key). The sender email must exactly match a sender you verified in Brevo, ideally on your own domain; Gmail or QQ addresses as the sender are often rejected or land in spam. If Brevo's **Authorized IPs** protection is on for SMTP keys, turn it off, because Supabase's sending addresses can change.
 3. In Vercel, add `VITE_SUPABASE_EMAIL_ENABLED` = `true` and redeploy. The sign-in form then shows "Forgot your password?".
 4. You can then turn "Confirm email" back on if you want to check that students own their email address.
 
 Tip for China: QQ Mail and 163 Mail sometimes put emails from new senders in spam. Mention "check your spam folder" to students.
+
+## If something goes wrong
+
+Supabase shows what happened under **Logs** (left menu) → **API** or **Postgres**.
+
+| What you see | Cause | Fix |
+|---|---|---|
+| Signing in works, but the app says "Sync failed", and the Postgres log says `permission denied for table study_progress` (code 42501) | The table has no permissions for signed-in students (the project was made with automatic API access turned off). | Run `supabase/setup.sql` again (the latest version). It is safe to re-run. |
+| Creating an account fails, and the API log shows `POST /auth/v1/signup` with status **500** | Supabase couldn't send the confirmation email: "Confirm email" is on and the custom SMTP settings are wrong, or no custom SMTP is set. | Either turn **off** "Confirm email" (Step 3), or fix the SMTP settings (see below) and send yourself a test sign-up. |
+| Status **422** on sign-up | The email already has an account, or the password is too short. | The app shows a message; sign in instead. |
+| Status **429** | Too many tries in a short time (rate limit). | Wait a few minutes. |
 
 ## Free plan limits to know
 
