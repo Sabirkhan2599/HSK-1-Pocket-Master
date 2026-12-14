@@ -169,7 +169,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
           <button
             onClick={() => setDrawingMode(false)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition ${
-              !drawingMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              !drawingMode ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
             <Keyboard className="w-3.5 h-3.5" />
@@ -178,7 +178,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
           <button
             onClick={() => setDrawingMode(true)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition ${
-              drawingMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              drawingMode ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
@@ -264,7 +264,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                   {!isAnswered && (
                     <button
                       onClick={handleCheckAnswer}
-                      className="px-5 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-semibold text-sm shadow-xs transition"
+                      className="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-semibold text-sm shadow-xs transition"
                     >
                       Check
                     </button>
@@ -406,7 +406,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
 
               <button
                 onClick={handleNext}
-                className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-xs transition"
+                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-sm shadow-xs transition"
               >
                 {questionIdx + 1 < TOTAL_QUESTIONS ? 'Next Word →' : 'View Results'}
               </button>
@@ -431,10 +431,6 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
               <span>Writing Accuracy:</span>
               <strong className="text-slate-900">{Math.round((score / TOTAL_QUESTIONS) * 100)}%</strong>
             </div>
-            <div className="flex justify-between">
-              <span>Earned XP:</span>
-              <strong className="text-emerald-700 font-semibold">+{score * 20} XP</strong>
-            </div>
           </div>
 
           <button
@@ -444,7 +440,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
               setIsFinished(false);
               generateQuestion();
             }}
-            className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-sm transition"
+            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-sm shadow-sm transition"
           >
             Practice Again
           </button>

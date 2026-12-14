@@ -99,6 +99,8 @@ export interface AppSettings {
   newWordsPerDay: number;
   targetCategory: string;
   currentLevel: HSKLevel;
+  /** First name, used in the greeting. Optional. */
+  userName?: string;
 }
 
 export interface DialogueLine {

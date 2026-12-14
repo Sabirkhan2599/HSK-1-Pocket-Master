@@ -136,7 +136,7 @@ export function App() {
       progressMap,
       settings.newWordsPerDay ?? 10
     );
-    return { due: q.due.length, fresh: q.fresh.length };
+    return { due: q.due.length, fresh: q.fresh.length, nextIds: [...q.due, ...q.fresh].slice(0, 3) };
   }, [words, progressMap, settings.newWordsPerDay]);
 
   if (showOnboarding) {
@@ -144,7 +144,7 @@ export function App() {
       <Onboarding
         initialLevel={level}
         onFinish={(r) => {
-          handleUpdateSettings({ currentLevel: r.level, newWordsPerDay: r.newWordsPerDay, dailyGoalWords: r.dailyGoal });
+          handleUpdateSettings({ currentLevel: r.level, newWordsPerDay: r.newWordsPerDay, dailyGoalWords: r.dailyGoal, userName: r.name || undefined });
           handleUpdateStats({ dailyGoal: r.dailyGoal });
           setOnboarded();
           setShowOnboarding(false);
@@ -163,6 +163,7 @@ export function App() {
         return (
           <TodayScreen
             level={level}
+            name={settings.userName}
             words={words}
             progressMap={progressMap}
             stats={stats}

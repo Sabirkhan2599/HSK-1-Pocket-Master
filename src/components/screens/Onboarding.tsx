@@ -9,6 +9,7 @@ export interface OnboardingResult {
   level: HSKLevel;
   newWordsPerDay: number;
   dailyGoal: number;
+  name: string;
 }
 
 const PACES = [
@@ -25,10 +26,12 @@ export const Onboarding: React.FC<{ initialLevel: HSKLevel; onFinish: (r: Onboar
   const [step, setStep] = useState(0);
   const [level, setLevel] = useState<HSKLevel>(initialLevel);
   const [pace, setPace] = useState<(typeof PACES)[number]['id']>('steady');
+  const [name, setName] = useState('');
+  const LAST = 3;
 
   const finish = () => {
     const p = PACES.find((x) => x.id === pace)!;
-    onFinish({ level, newWordsPerDay: p.newWords, dailyGoal: p.goal });
+    onFinish({ level, newWordsPerDay: p.newWords, dailyGoal: p.goal, name: name.trim().slice(0, 30) });
   };
 
   return (
@@ -45,18 +48,18 @@ export const Onboarding: React.FC<{ initialLevel: HSKLevel; onFinish: (r: Onboar
         ) : (
           <span />
         )}
-        <div className="flex gap-1.5" aria-label={`Step ${step + 1} of 3`}>
-          {[0, 1, 2].map((i) => (
-            <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-slate-900' : 'w-1.5 bg-slate-300'}`} />
+        <div className="flex gap-1.5" aria-label={`Step ${step + 1} of 4`}>
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-indigo-600' : 'w-1.5 bg-slate-300'}`} />
           ))}
         </div>
       </div>
 
       <div className="flex-1 w-full max-w-lg mx-auto px-5 pb-8 flex flex-col sm:justify-center">
         {step === 0 && (
-          <div className="flex-1 sm:flex-none flex flex-col justify-center py-10">
+          <div className="flex-1 sm:flex-none flex flex-col justify-center py-10 stagger">
             <LogoMark className="w-14 h-14 mb-8" />
-            <h1 className="text-[32px] sm:text-[38px] leading-[1.1] font-semibold tracking-tight text-slate-900">
+            <h1 className="text-[32px] sm:text-[38px] leading-[1.1] font-extrabold tracking-tight text-slate-900">
               Learn the HSK words,
               <br />a few minutes a day.
             </h1>
@@ -78,16 +81,34 @@ export const Onboarding: React.FC<{ initialLevel: HSKLevel; onFinish: (r: Onboar
         )}
 
         {step === 1 && (
-          <div className="flex-1 sm:flex-none py-6">
-            <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">Which level are you studying?</h1>
+          <div className="flex-1 sm:flex-none py-6 page-enter">
+            <h1 className="text-[26px] font-bold tracking-tight text-slate-900">What should we call you?</h1>
+            <p className="text-[15px] text-slate-500 mt-2 mb-6">Your first name, for your daily greeting. You can skip this.</p>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && setStep(2)}
+              placeholder="First name"
+              autoComplete="given-name"
+              maxLength={30}
+              autoFocus
+              className="w-full h-14 px-5 rounded-2xl surface text-[17px] font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-medium outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="flex-1 sm:flex-none py-6 page-enter">
+            <h1 className="text-[26px] font-bold tracking-tight text-slate-900">Which level are you studying?</h1>
             <p className="text-[15px] text-slate-500 mt-2 mb-6">New to Chinese? Start with HSK 1. You can change this any time.</p>
             <LevelList level={level} onChange={setLevel} />
           </div>
         )}
 
-        {step === 2 && (
-          <div className="flex-1 sm:flex-none py-6">
-            <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">How much time do you have?</h1>
+        {step === 3 && (
+          <div className="flex-1 sm:flex-none py-6 page-enter">
+            <h1 className="text-[26px] font-bold tracking-tight text-slate-900">How much time do you have?</h1>
             <p className="text-[15px] text-slate-500 mt-2 mb-6">A little every day works better than a lot once a week.</p>
             <div className="space-y-2" role="radiogroup" aria-label="Daily pace">
               {PACES.map((p) => {
@@ -100,7 +121,7 @@ export const Onboarding: React.FC<{ initialLevel: HSKLevel; onFinish: (r: Onboar
                     aria-checked={selected}
                     onClick={() => setPace(p.id)}
                     className={`w-full text-left flex items-center gap-3 p-4 rounded-2xl border transition-colors ${
-                      selected ? 'border-indigo-600 bg-indigo-50/60' : 'border-slate-200 bg-white hover:border-slate-300'
+                      selected ? 'border-indigo-600 bg-indigo-50/60' : 'border-[var(--card-border)] surface hover:border-slate-300'
                     }`}
                   >
                     <div className="flex-1">
@@ -124,8 +145,8 @@ export const Onboarding: React.FC<{ initialLevel: HSKLevel; onFinish: (r: Onboar
           </div>
         )}
 
-        <Button size="lg" className="w-full mt-6" onClick={() => (step < 2 ? setStep(step + 1) : finish())}>
-          {step === 0 ? 'Get started' : step === 1 ? 'Continue' : 'Start learning'}
+        <Button size="lg" className="w-full mt-6" onClick={() => (step < LAST ? setStep(step + 1) : finish())}>
+          {step === 0 ? 'Get started' : step === 1 && !name.trim() ? 'Skip' : step < LAST ? 'Continue' : 'Start learning'}
           <ArrowRight className="w-4 h-4" />
         </Button>
       </div>
