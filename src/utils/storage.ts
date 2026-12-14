@@ -273,3 +273,37 @@ export function clearAllProgress() {
     localStorage.removeItem(key)
   );
 }
+
+// ---------- First visit ----------
+
+const ONBOARDED_KEY = 'hsk_onboarded_v1';
+
+export function isOnboarded(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDED_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+export function setOnboarded() {
+  try {
+    localStorage.setItem(ONBOARDED_KEY, '1');
+  } catch {
+    // Private mode or storage full: onboarding may show again, which is harmless.
+  }
+}
+
+/** True if this browser already holds study progress (an existing learner). */
+export function hasAnyProgress(): boolean {
+  try {
+    const stats = localStorage.getItem(STATS_STORAGE_KEY);
+    if (stats && (JSON.parse(stats) as Partial<UserStats>).xp) return true;
+    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY) ?? localStorage.getItem(LEGACY_PROGRESS_STORAGE_KEY);
+    if (!raw) return false;
+    const map = JSON.parse(raw) as Record<string, WordProgress>;
+    return Object.values(map).some((p) => p && (p.srs || p.reviewCount > 0 || p.status !== 'new' || p.isFavorite));
+  } catch {
+    return false;
+  }
+}

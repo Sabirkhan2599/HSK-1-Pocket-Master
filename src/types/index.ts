@@ -1,16 +1,5 @@
 export type LearningStatus = 'new' | 'learning' | 'mastered' | 'difficult';
 
-export type TabType = 
-  | 'words'
-  | 'flashcards'
-  | 'listening'
-  | 'reading'
-  | 'writing'
-  | 'speaking'
-  | 'situations'
-  | 'games'
-  | 'progress';
-
 export type HSKLevel = 1 | 2 | 3 | 4;
 
 export type WordCategory =

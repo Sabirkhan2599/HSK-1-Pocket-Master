@@ -11,7 +11,6 @@ import {
   Headphones,
   Sliders
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { HSKWord, AppSettings } from '../types';
 import { speakChinese, playSound } from '../utils/audio';
 import { ScrollableRow } from './ScrollableRow';
@@ -144,7 +143,6 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
     } else {
       setIsFinished(true);
       if (score >= 7) {
-        confetti({ particleCount: 70, spread: 60 });
         playSound('win');
       }
     }
@@ -161,7 +159,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
   if (!currentWord) return null;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
+    <div className="w-full space-y-5">
       {/* Modes Navigation with small scroll arrows */}
       <div className="bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2">
         <ScrollableRow idPrefix="listening-modes" ariaLabel="Listening Modes" contentClassName="gap-1.5 py-0.5">
@@ -177,7 +175,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
               onClick={() => setMode(m.id as ListeningMode)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition shrink-0 cursor-pointer ${
                 mode === m.id
-                  ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+                  ? 'bg-slate-900 text-white border-slate-900'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -186,14 +184,14 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
           ))}
         </ScrollableRow>
 
-        <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/90 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 ml-1">
+        <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/90 px-2.5 py-1 rounded-xl text-xs font-semibold shrink-0 ml-1">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
           <span>Correct: {score}</span>
         </div>
       </div>
 
       {!isFinished ? (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span>
@@ -212,21 +210,21 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
 
           {/* Audio Prompt Card */}
           <div className="text-center py-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
-            <div className="text-xs font-bold uppercase tracking-widest text-indigo-500">
+            <div className="text-xs font-semibold text-indigo-500">
               {mode === 'sentence-fill' ? 'Listen to the full sentence:' : 'Listen carefully to pronunciation:'}
             </div>
 
             <div className="flex items-center justify-center gap-3">
               <button
                 onClick={() => handlePlayAudio(false)}
-                className="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition"
+                className="w-16 h-16 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition"
                 title="Play Audio"
               >
                 <Volume2 className="w-8 h-8" />
               </button>
               <button
                 onClick={() => handlePlayAudio(true)}
-                className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1"
+                className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold transition flex items-center gap-1"
                 title="Play Slow (0.65x)"
               >
                 <Volume2 className="w-3.5 h-3.5" />
@@ -252,9 +250,9 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
               let btnClass = 'bg-slate-50 hover:bg-indigo-50/40 text-slate-800 border-slate-200';
               if (isAnswered) {
                 if (isThisCorrect) {
-                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
                 } else if (isSelected) {
-                  btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-bold';
+                  btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold';
                 } else {
                   btnClass = 'bg-slate-50 text-slate-400 border-slate-200 opacity-60';
                 }
@@ -284,7 +282,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xl font-bold text-slate-900 mr-2">{currentWord.hanzi}</span>
+                  <span className="text-xl font-semibold text-slate-900 mr-2">{currentWord.hanzi}</span>
                   <span className="text-sm font-medium text-slate-400 mr-2">{currentWord.pinyin}</span>
                   <span className="text-xs text-slate-600">({currentWord.english})</span>
                 </div>
@@ -302,7 +300,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
 
               <button
                 onClick={handleNext}
-                className="w-full mt-3 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-xs transition"
+                className="w-full mt-3 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-xs transition"
               >
                 {questionIdx + 1 < TOTAL_QUESTIONS ? 'Next Question →' : 'View Results'}
               </button>
@@ -311,12 +309,12 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
         </div>
       ) : (
         /* Results Screen */
-        <div className="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-lg max-w-lg mx-auto space-y-6">
+        <div className="bg-white rounded-[20px] p-8 text-center border border-slate-200 shadow-sm max-w-lg mx-auto space-y-6">
           <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto border border-indigo-100 shadow-xs">
             <Award className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Listening Practice Complete!</h2>
+            <h2 className="text-2xl font-semibold text-slate-900">Listening Practice Complete!</h2>
             <p className="text-sm text-slate-500 mt-1">
               You scored <strong className="text-slate-900">{score}</strong> / {TOTAL_QUESTIONS}
             </p>
@@ -329,13 +327,13 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
             </div>
             <div className="flex justify-between">
               <span>Earned XP:</span>
-              <strong className="text-emerald-700 font-bold">+{score * 15} XP</strong>
+              <strong className="text-emerald-700 font-semibold">+{score * 15} XP</strong>
             </div>
           </div>
 
           <button
             onClick={handleRestart}
-            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-md transition"
+            className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-sm transition"
           >
             Practice Again
           </button>

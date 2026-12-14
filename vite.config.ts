@@ -2,10 +2,40 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      // Makes the app installable ("Add to Home Screen") and usable offline.
+      // New versions are picked up automatically the next time the app opens.
+      VitePWA({
+        registerType: 'autoUpdate',
+        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        manifest: {
+          name: 'HSK Pocket',
+          short_name: 'HSK Pocket',
+          description: 'Learn the HSK 3.0 words for levels 1 to 4, a few minutes a day.',
+          start_url: '/#/today',
+          scope: '/',
+          display: 'standalone',
+          background_color: '#f7f5f1',
+          theme_color: '#f7f5f1',
+          icons: [
+            {src: 'icon-192.png', sizes: '192x192', type: 'image/png'},
+            {src: 'icon-512.png', sizes: '512x512', type: 'image/png'},
+            {src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+          // The word lists make the main file large; allow it to be cached.
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        },
+      }),
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

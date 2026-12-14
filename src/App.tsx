@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { getWordsByLevel, getAllWords } from './data/hskRegistry';
-import { HSKWord, WordProgress, LearningStatus, UserStats, AppSettings } from './types';
+import { getWordsByLevel, getAllWords, getLevelConfig } from './data/hskRegistry';
+import { HSKWord, WordProgress, LearningStatus, UserStats, AppSettings, HSKLevel } from './types';
 import {
   loadWordProgressMap,
   loadUserStats,
@@ -14,10 +13,18 @@ import {
   markActiveToday,
   clearAllProgress,
   createDefaultStats,
+  hasAnyProgress,
+  isOnboarded,
+  setOnboarded,
   DEFAULT_SETTINGS
 } from './utils/storage';
-import { isDue, ReviewRating } from './utils/srs';
-import { Header } from './components/Header';
+import { buildDailyQueue, ReviewRating } from './utils/srs';
+import { Screen, useScreen } from './utils/router';
+import { AppShell, Page, ScreenHeader } from './components/shell/AppShell';
+import { TodayScreen } from './components/screens/TodayScreen';
+import { LearnHub, PracticeHub } from './components/screens/Hubs';
+import { MeScreen } from './components/screens/MeScreen';
+import { Onboarding } from './components/screens/Onboarding';
 import { WordList } from './components/WordList';
 import { WordModal } from './components/WordModal';
 import { Flashcards } from './components/Flashcards';
@@ -27,35 +34,44 @@ import { WritingPractice } from './components/WritingPractice';
 import { SpeakingPractice } from './components/SpeakingPractice';
 import { SituationalPack } from './components/SituationalPack';
 import { GamesHub } from './components/GamesHub';
-import { ProgressDashboard } from './components/ProgressDashboard';
-import { Navigation } from './components/Navigation';
-import { Footer } from './components/Footer';
-import { playSound } from './utils/audio';
-import { TabType } from './types';
+
+/** Titles for screens inside Learn and Practice. */
+const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
+  'learn/words': { title: 'Words', back: 'learn' },
+  'learn/dialogues': { title: 'Dialogues', subtitle: 'Tap a line to hear it. Tap a highlighted word to look it up.', back: 'learn' },
+  'practice/flashcards': { title: 'Flashcards', back: 'practice' },
+  'practice/listening': { title: 'Listening', back: 'practice' },
+  'practice/reading': { title: 'Reading', back: 'practice' },
+  'practice/writing': { title: 'Writing', back: 'practice' },
+  'practice/speaking': { title: 'Speaking', subtitle: 'Beta: uses your browser’s speech recognition.', back: 'practice' },
+  'practice/games': { title: 'Games', back: 'practice' }
+};
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabType>('words');
-  const [progressMap, setProgressMap] = useState<Record<number, WordProgress>>({});
-  const [stats, setStats] = useState<UserStats>(() => createDefaultStats());
-  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [screen, navigate] = useScreen();
+  const [progressMap, setProgressMap] = useState<Record<number, WordProgress>>(() => loadWordProgressMap());
+  const [stats, setStats] = useState<UserStats>(() => loadUserStats());
+  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [selectedWord, setSelectedWord] = useState<HSKWord | null>(null);
+  const [dialogueId, setDialogueId] = useState<string | undefined>(undefined);
+  // First visit: show the short welcome. People who already studied skip it.
+  const [showOnboarding, setShowOnboarding] = useState(() => !isOnboarded() && !hasAnyProgress());
 
-  // Words for the selected HSK 3.0 level (300 / 200 / 500 / 1,000 new words for levels 1-4)
-  const words = useMemo(() => {
-    return getWordsByLevel(settings.currentLevel || 1);
-  }, [settings.currentLevel]);
-
-  // Combined word lookup to find any word by ID regardless of level (e.g. For dialogues or cross-level links)
-  const allWords = useMemo(() => {
-    return getAllWords();
-  }, []);
-
-  // Initialize data on mount
   useEffect(() => {
-    setProgressMap(loadWordProgressMap());
-    setStats(loadUserStats());
-    setSettings(loadSettings());
-  }, []);
+    if (!showOnboarding && !isOnboarded()) setOnboarded();
+  }, [showOnboarding]);
+
+  const level: HSKLevel = settings.currentLevel || 1;
+  const words = useMemo(() => getWordsByLevel(level), [level]);
+  const allWords = useMemo(() => getAllWords(), []);
+
+  // Browser tab title follows the screen; a word window closes when the screen changes
+  useEffect(() => {
+    setSelectedWord(null);
+    const sub = SUB_SCREENS[screen]?.title;
+    const section = screen === 'review' ? 'Review' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
+    document.title = `${section} · HSK Pocket`;
+  }, [screen]);
 
   const handleUpdateSettings = (newSettings: Partial<AppSettings>) => {
     setSettings((prev) => {
@@ -73,12 +89,10 @@ export function App() {
     });
   };
 
-  // Manual label change from the word details window or word list
   const handleUpdateStatus = (wordId: number, status: LearningStatus) => {
     setProgressMap({ ...setWordStatus(wordId, status) });
   };
 
-  // Flashcard rating: updates the spaced-repetition schedule
   const handleReview = (wordId: number, rating: ReviewRating) => {
     const result = reviewWord(wordId, rating);
     setProgressMap({ ...result.progressMap });
@@ -96,8 +110,8 @@ export function App() {
     setProgressMap(loadWordProgressMap());
   };
 
-  // Practice and games give XP and keep the streak alive, but do not count
-  // as flashcard reviews toward the daily goal.
+  // Practice and games give points and keep the streak alive, but do not
+  // count as flashcard reviews toward the daily goal.
   const handleRewardXP = (amount: number) => {
     setStats((prev) => {
       const active = markActiveToday(prev);
@@ -109,135 +123,160 @@ export function App() {
 
   const handleResetAllProgress = () => {
     clearAllProgress();
+    setOnboarded();
     setProgressMap(loadWordProgressMap());
     setStats(createDefaultStats());
     setSettings({ ...DEFAULT_SETTINGS });
-    playSound('click');
   };
 
-  // Words due for spaced-repetition review today in the active level
-  const reviewDueCount = useMemo(() => {
-    const now = new Date();
-    return words.filter((w) => isDue(progressMap[w.id], now)).length;
-  }, [progressMap, words]);
+  // Today's session for the active level: due reviews plus a few new words
+  const queue = useMemo(() => {
+    const q = buildDailyQueue(
+      words.map((w) => w.id),
+      progressMap,
+      settings.newWordsPerDay ?? 10
+    );
+    return { due: q.due.length, fresh: q.fresh.length };
+  }, [words, progressMap, settings.newWordsPerDay]);
+
+  if (showOnboarding) {
+    return (
+      <Onboarding
+        initialLevel={level}
+        onFinish={(r) => {
+          handleUpdateSettings({ currentLevel: r.level, newWordsPerDay: r.newWordsPerDay, dailyGoalWords: r.dailyGoal });
+          handleUpdateStats({ dailyGoal: r.dailyGoal });
+          setOnboarded();
+          setShowOnboarding(false);
+          navigate('today');
+        }}
+      />
+    );
+  }
+
+  const sub = SUB_SCREENS[screen];
+  const config = getLevelConfig(level);
+
+  const renderScreen = () => {
+    switch (screen) {
+      case 'today':
+        return (
+          <TodayScreen
+            level={level}
+            words={words}
+            progressMap={progressMap}
+            stats={stats}
+            queue={queue}
+            onNavigate={navigate}
+            onOpenDialogue={(id) => {
+              setDialogueId(id);
+              navigate('learn/dialogues');
+            }}
+          />
+        );
+      case 'review':
+        return (
+          <div className="px-4 sm:px-6 sm:pt-6">
+            <Flashcards
+              key={`session-${level}`}
+              variant="session"
+              words={words}
+              progressMap={progressMap}
+              settings={settings}
+              onReview={handleReview}
+              onToggleFavorite={handleToggleFavorite}
+              onExit={() => navigate('today')}
+            />
+          </div>
+        );
+      case 'learn':
+        return <LearnHub level={level} onNavigate={navigate} />;
+      case 'practice':
+        return <PracticeHub level={level} onNavigate={navigate} />;
+      case 'me':
+        return (
+          <MeScreen
+            words={words}
+            progressMap={progressMap}
+            stats={stats}
+            settings={settings}
+            onUpdateSettings={handleUpdateSettings}
+            onUpdateStats={handleUpdateStats}
+            onResetAllProgress={handleResetAllProgress}
+            onDataRestored={reloadAllData}
+          />
+        );
+      default:
+        break;
+    }
+
+    if (!sub) return null;
+    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'practice/games';
+    return (
+      <Page wide={wide}>
+        <ScreenHeader
+          title={sub.title}
+          subtitle={sub.subtitle ?? `${config.name} words`}
+          back={{ label: sub.back === 'learn' ? 'Learn' : 'Practice', onClick: () => navigate(sub.back) }}
+        />
+        {screen === 'learn/words' && (
+          <WordList
+            words={words}
+            progressMap={progressMap}
+            settings={settings}
+            onSelectWord={(w) => setSelectedWord(w)}
+            onToggleFavorite={handleToggleFavorite}
+            onUpdateStatus={handleUpdateStatus}
+          />
+        )}
+        {screen === 'learn/dialogues' && (
+          <SituationalPack
+            key={`${level}-${dialogueId ?? ''}`}
+            words={allWords}
+            settings={settings}
+            onSelectWord={(w) => setSelectedWord(w)}
+            onRewardXP={handleRewardXP}
+            initialDialogueId={dialogueId}
+          />
+        )}
+        {screen === 'practice/flashcards' && (
+          <Flashcards
+            key={`deck-${level}`}
+            variant="deck"
+            words={words}
+            progressMap={progressMap}
+            settings={settings}
+            onReview={handleReview}
+            onToggleFavorite={handleToggleFavorite}
+          />
+        )}
+        {screen === 'practice/listening' && <ListeningPractice words={words} settings={settings} onRewardXP={handleRewardXP} />}
+        {screen === 'practice/reading' && <ReadingPractice words={words} settings={settings} onRewardXP={handleRewardXP} />}
+        {screen === 'practice/writing' && <WritingPractice words={words} settings={settings} onRewardXP={handleRewardXP} />}
+        {screen === 'practice/speaking' && <SpeakingPractice words={words} settings={settings} onRewardXP={handleRewardXP} />}
+        {screen === 'practice/games' && (
+          <GamesHub words={words} settings={settings} stats={stats} onUpdateStats={handleUpdateStats} onRewardXP={handleRewardXP} />
+        )}
+      </Page>
+    );
+  };
 
   return (
-    <div className="min-h-screen saas-bg-canvas text-slate-900 flex flex-col font-sans selection:bg-[#4e38f5] selection:text-white relative">
-      {/* Top Fixed Header with Desktop Horizontal Nav and Mobile Hamburger Menu */}
-      <Header
-        settings={settings}
-        onUpdateSettings={handleUpdateSettings}
+    <>
+      <AppShell
+        screen={screen}
+        onNavigate={navigate}
+        level={level}
+        onChangeLevel={(l) => handleUpdateSettings({ currentLevel: l })}
         stats={stats}
-        onOpenStats={() => setActiveTab('progress')}
-        activeTab={activeTab}
-        onChangeTab={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        reviewDueCount={reviewDueCount}
-      />
+        sessionLeft={queue.due + queue.fresh}
+        focus={screen === 'review'}
+      >
+        <div key={screen} className="animate-[fadein_.18s_ease-out]">
+          {renderScreen()}
+        </div>
+      </AppShell>
 
-      {/* Main Viewport Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 pb-24 sm:pb-8">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="w-full"
-          >
-            {activeTab === 'words' && (
-              <WordList
-                words={words}
-                progressMap={progressMap}
-                settings={settings}
-                onSelectWord={(w) => setSelectedWord(w)}
-                onToggleFavorite={handleToggleFavorite}
-                onUpdateStatus={handleUpdateStatus}
-              />
-            )}
-
-            {activeTab === 'flashcards' && (
-              <Flashcards
-                words={words}
-                progressMap={progressMap}
-                settings={settings}
-                onReview={handleReview}
-                onToggleFavorite={handleToggleFavorite}
-              />
-            )}
-
-            {activeTab === 'listening' && (
-              <ListeningPractice
-                words={words}
-                settings={settings}
-                onRewardXP={handleRewardXP}
-              />
-            )}
-
-            {activeTab === 'reading' && (
-              <ReadingPractice
-                words={words}
-                settings={settings}
-                onRewardXP={handleRewardXP}
-              />
-            )}
-
-            {activeTab === 'writing' && (
-              <WritingPractice
-                words={words}
-                settings={settings}
-                onRewardXP={handleRewardXP}
-              />
-            )}
-
-            {activeTab === 'speaking' && (
-              <SpeakingPractice
-                words={words}
-                settings={settings}
-                onRewardXP={handleRewardXP}
-              />
-            )}
-
-            {activeTab === 'situations' && (
-              <SituationalPack
-                words={allWords}
-                settings={settings}
-                onSelectWord={(w) => setSelectedWord(w)}
-                onRewardXP={handleRewardXP}
-              />
-            )}
-
-            {activeTab === 'games' && (
-              <GamesHub
-                words={words}
-                settings={settings}
-                stats={stats}
-                onUpdateStats={handleUpdateStats}
-                onRewardXP={handleRewardXP}
-              />
-            )}
-
-            {activeTab === 'progress' && (
-              <ProgressDashboard
-                words={words}
-                progressMap={progressMap}
-                stats={stats}
-                settings={settings}
-                onUpdateSettings={handleUpdateSettings}
-                onUpdateStats={handleUpdateStats}
-                onStartReview={() => setActiveTab('flashcards')}
-                onResetAllProgress={handleResetAllProgress}
-                onDataRestored={reloadAllData}
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </main>
-
-      {/* Word Details Modal with practice canvas */}
       {selectedWord && (
         <WordModal
           word={selectedWord}
@@ -248,23 +287,7 @@ export function App() {
           onToggleFavorite={handleToggleFavorite}
         />
       )}
-
-      {/* Clean & Simple Footer */}
-      <Footer 
-        currentLevel={settings.currentLevel || 1}
-        onSelectLevel={(level) => handleUpdateSettings({ currentLevel: level })}
-      />
-
-      {/* Mobile Footer Bar Navigation Menu */}
-      <Navigation
-        activeTab={activeTab}
-        onChangeTab={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        reviewDueCount={reviewDueCount}
-      />
-    </div>
+    </>
   );
 }
 

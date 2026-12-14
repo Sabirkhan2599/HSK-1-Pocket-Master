@@ -1,24 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Search, 
-  Volume2, 
-  Star, 
-  Filter, 
-  SlidersHorizontal, 
-  LayoutGrid, 
-  List, 
-  CheckCircle2, 
-  Clock, 
-  AlertCircle,
-  HelpCircle,
-  Eye,
-  EyeOff,
-  Sparkles,
-  X,
-  Layers,
-  ChevronDown
-} from 'lucide-react';
+import { Search, Volume2, Star, LayoutGrid, List, X } from 'lucide-react';
 import { HSKWord, WordProgress, LearningStatus, AppSettings } from '../types';
 import { speakChinese, playSound } from '../utils/audio';
 
@@ -113,382 +94,239 @@ export const WordList: React.FC<WordListProps> = ({
     speakChinese(hanzi, settings.audioSpeed);
   };
 
-  const getStatusBadge = (status: LearningStatus) => {
-    switch (status) {
-      case 'mastered':
-        return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-            <CheckCircle2 className="w-2.5 h-2.5" />
-            Mastered
-          </span>
-        );
-      case 'learning':
-        return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-            <Clock className="w-2.5 h-2.5" />
-            Learning
-          </span>
-        );
-      case 'difficult':
-        return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200/80">
-            <AlertCircle className="w-2.5 h-2.5" />
-            Difficult
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/80">
-            New
-          </span>
-        );
-    }
+  const STATUS: Record<LearningStatus, { label: string; dot: string }> = {
+    mastered: { label: 'Known well', dot: 'bg-emerald-500' },
+    learning: { label: 'Learning', dot: 'bg-indigo-300' },
+    difficult: { label: 'Hard', dot: 'bg-rose-400' },
+    new: { label: 'Not started', dot: 'bg-slate-200' }
   };
 
+  const statusDot = (status: LearningStatus) => (
+    <span title={STATUS[status].label} className={`inline-block w-2 h-2 rounded-full ${STATUS[status].dot}`} />
+  );
+
+  const selectClass =
+    'h-9 pl-3 pr-8 bg-white border border-slate-200 rounded-full text-[13px] font-medium text-slate-700 hover:border-slate-300 min-w-0';
+
+  const hasFilters = selectedCategory !== 'all' || selectedStatus !== 'all' || selectedTone !== 'all' || searchQuery !== '';
+
   return (
-    <div className="space-y-4">
-      {/* SaaS Command & Control Filter Bar */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-3.5">
-        {/* Search Bar + Controls */}
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-          <div className="relative w-full sm:max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+    <div>
+      {/* Search and filters */}
+      <div className="mb-5 space-y-3">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               id="input-vocab-search"
-              type="text"
-              placeholder={`Search ${words.length} HSK ${currentLevel} words (e.g. 你好, nǐ hǎo, hello)...`}
+              type="search"
+              placeholder="Search in characters, pinyin or English"
+              aria-label={`Search ${words.length} HSK ${currentLevel} words`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-12 py-2 bg-slate-50/80 hover:bg-slate-50 border border-slate-200/90 rounded-xl text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-slate-900 focus:bg-white text-slate-900 transition-all font-medium"
+              className="w-full h-11 pl-10 pr-10 bg-white border border-slate-200 rounded-2xl text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400"
             />
-            {searchQuery ? (
+            {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-700 bg-slate-200 rounded-full w-4 h-4 flex items-center justify-center cursor-pointer"
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700"
               >
-                ×
+                <X className="w-4 h-4" />
               </button>
-            ) : (
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center">
-                <span className="kbd-shortcut text-[10px] py-0.5 px-1.5 font-mono text-slate-400 border-slate-200">/</span>
-              </div>
             )}
           </div>
-
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-            <div className="text-xs font-semibold text-slate-500">
-              Showing <span className="text-slate-900 font-mono font-bold">{filteredWords.length}</span> <span className="text-slate-400">/ {words.length}</span>
-            </div>
-
-            {/* View Mode Switcher */}
-            <div className="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
+          <div className="flex items-center h-11 p-1 bg-slate-100 rounded-2xl shrink-0" role="radiogroup" aria-label="View">
+            {(
+              [
+                ['grid', LayoutGrid, 'Tiles'],
+                ['table', List, 'List']
+              ] as const
+            ).map(([id, Icon, label]) => (
               <button
-                id="btn-view-grid"
-                onClick={() => setViewMode('grid')}
-                title="Grid View"
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                  viewMode === 'grid' ? 'bg-white text-slate-900 shadow-sm font-bold' : 'text-slate-500 hover:text-slate-900'
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={viewMode === id}
+                aria-label={label}
+                onClick={() => setViewMode(id)}
+                className={`w-10 h-9 rounded-xl flex items-center justify-center ${
+                  viewMode === id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
               </button>
-              <button
-                id="btn-view-table"
-                onClick={() => setViewMode('table')}
-                title="Table List View"
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                  viewMode === 'table' ? 'bg-white text-slate-900 shadow-sm font-bold' : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <List className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            ))}
           </div>
         </div>
 
-        {/* Filter Dropdowns Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 pt-0.5">
-          {/* Category Filter */}
-          <div className="min-w-0">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1 truncate">
-              Category
-            </label>
-            <select
-              id="select-category-filter"
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full py-1.5 px-2 bg-slate-50 hover:bg-slate-100/70 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-900 focus:outline-hidden cursor-pointer truncate"
-            >
-              <option value="all">All Categories ({words.length})</option>
-              {availableCategories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+          <select aria-label="Topic" value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className={selectClass}>
+            <option value="all">All topics</option>
+            {availableCategories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+          <select aria-label="Progress" value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className={selectClass}>
+            <option value="all">Any progress</option>
+            <option value="favorites">Favourites</option>
+            <option value="mastered">Known well</option>
+            <option value="learning">Learning</option>
+            <option value="difficult">Hard</option>
+            <option value="new">Not started</option>
+          </select>
+          <select aria-label="Tone" value={selectedTone} onChange={(e) => setSelectedTone(e.target.value)} className={selectClass}>
+            <option value="all">Any tone</option>
+            <option value="1">1st tone (ā)</option>
+            <option value="2">2nd tone (á)</option>
+            <option value="3">3rd tone (ǎ)</option>
+            <option value="4">4th tone (à)</option>
+          </select>
+          <select
+            aria-label="Sort"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as 'id' | 'pinyin' | 'strokes' | 'status')}
+            className={selectClass}
+          >
+            <option value="id">Syllabus order</option>
+            <option value="pinyin">Pinyin A to Z</option>
+            <option value="strokes">Fewest strokes</option>
+            <option value="status">Hardest first</option>
+          </select>
+        </div>
 
-          {/* Status Filter */}
-          <div className="min-w-0">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1 truncate">
-              Status
-            </label>
-            <select
-              id="select-status-filter"
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full py-1.5 px-2 bg-slate-50 hover:bg-slate-100/70 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-900 focus:outline-hidden cursor-pointer truncate"
+        <div className="flex items-center justify-between text-[13px] text-slate-500 px-0.5">
+          <span>
+            <span className="font-mono text-slate-800">{filteredWords.length}</span> of {words.length} words
+          </span>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('all');
+                setSelectedStatus('all');
+                setSelectedTone('all');
+              }}
+              className="font-medium text-slate-600 hover:text-slate-900"
             >
-              <option value="all">All Statuses</option>
-              <option value="favorites">★ Favorites Only</option>
-              <option value="mastered">✓ Mastered</option>
-              <option value="learning">● In Learning</option>
-              <option value="difficult">▲ Difficult / Due</option>
-              <option value="new">○ New Words</option>
-            </select>
-          </div>
-
-          {/* Tone Filter */}
-          <div className="min-w-0">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1 truncate">
-              Tone Filter
-            </label>
-            <select
-              id="select-tone-filter"
-              value={selectedTone}
-              onChange={(e) => setSelectedTone(e.target.value)}
-              className="w-full py-1.5 px-2 bg-slate-50 hover:bg-slate-100/70 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-900 focus:outline-hidden cursor-pointer truncate"
-            >
-              <option value="all">All 4 Tones</option>
-              <option value="1">1st Tone (ā ē ī)</option>
-              <option value="2">2nd Tone (á é í)</option>
-              <option value="3">3rd Tone (ǎ ě ǐ)</option>
-              <option value="4">4th Tone (à è ì)</option>
-            </select>
-          </div>
-
-          {/* Sort By */}
-          <div className="min-w-0">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1 truncate">
-              Sort Order
-            </label>
-            <select
-              id="select-sort-by"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'id' | 'pinyin' | 'strokes' | 'status')}
-              className="w-full py-1.5 px-2 bg-slate-50 hover:bg-slate-100/70 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-900 focus:outline-hidden cursor-pointer truncate"
-            >
-              <option value="id">Index (#1 → #{words.length})</option>
-              <option value="pinyin">Pinyin (A-Z)</option>
-              <option value="strokes">Stroke Count</option>
-              <option value="status">Status (difficult first)</option>
-            </select>
-          </div>
+              Clear filters
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Grid View */}
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
           {filteredWords.map((word) => {
             const prog = progressMap[word.id];
             const status = prog?.status || 'new';
             const isFav = prog?.isFavorite || false;
-
             return (
-              <motion.div
+              <div
                 key={word.id}
                 id={`word-card-${word.id}`}
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectWord(word)}
-                whileHover={{ y: -2, transition: { duration: 0.15 } }}
-                whileTap={{ scale: 0.98 }}
-                className="group saas-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative select-none touch-manipulation cursor-pointer"
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectWord(word))}
+                className="group relative bg-white border border-slate-200/90 rounded-[18px] p-3.5 pt-3 hover:border-slate-300 transition-colors cursor-pointer select-none"
               >
-                {/* Card Top Row */}
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono tracking-tight">
-                      #{word.id}
-                    </span>
-                    {getStatusBadge(status)}
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <motion.button
-                      whileHover={{ scale: 1.15 }}
-                      whileTap={{ scale: 0.9 }}
+                <div className="flex items-center justify-between h-7">
+                  {statusDot(status)}
+                  <div className="flex items-center -mr-1.5">
+                    <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onToggleFavorite(word.id);
-                        playSound('click');
                       }}
-                      title={isFav ? 'Favorited' : 'Favorite'}
-                      className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                        isFav ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'
+                      aria-label={isFav ? `Remove ${word.hanzi} from favourites` : `Add ${word.hanzi} to favourites`}
+                      aria-pressed={isFav}
+                      className={`w-7 h-7 rounded-full flex items-center justify-center ${
+                        isFav ? 'text-amber-500' : 'text-slate-300 hover:text-slate-500'
                       }`}
                     >
-                      <Star className={`w-4 h-4 ${isFav ? 'fill-amber-500' : ''}`} />
-                    </motion.button>
-                    
-                    <motion.button
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
+                      <Star className={`w-4 h-4 ${isFav ? 'fill-amber-400' : ''}`} />
+                    </button>
+                    <button
+                      type="button"
                       onClick={(e) => handlePlayAudio(e, word.hanzi)}
-                      title="Play Pronunciation"
-                      className="p-1.5 rounded-lg text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 active:bg-indigo-100 transition-colors cursor-pointer"
+                      aria-label={`Play ${word.hanzi}`}
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100"
                     >
-                      <Volume2 className="w-3.5 h-3.5" />
-                    </motion.button>
+                      <Volume2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-
-                {/* Card Center: Characters & Pronunciation */}
-                <div className="my-2.5 text-center py-1">
-                  <div className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight font-hanzi group-hover:text-indigo-600 transition-colors">
-                    {word.hanzi}
-                  </div>
-
-                  {settings.showPinyin ? (
-                    <div className="text-xs sm:text-sm font-semibold text-indigo-600 mt-1">
-                      {word.pinyin}
-                    </div>
-                  ) : (
-                    <div className="text-xs text-slate-300 mt-1 font-mono italic">
-                      [Pinyin hidden]
-                    </div>
-                  )}
-
-                  {settings.showEnglish ? (
-                    <div className="text-xs font-medium text-slate-600 mt-1 line-clamp-1">
-                      {word.english}
-                    </div>
-                  ) : (
-                    <div className="text-xs text-slate-300 mt-1 italic">
-                      [Meaning hidden]
-                    </div>
-                  )}
-                </div>
-
-                {/* Card Bottom: Category & Meta Info */}
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                  <span className="truncate max-w-[130px] font-medium text-slate-600">
-                    {word.category}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {word.strokes && (
-                      <span className="text-[10px] font-mono text-slate-400">
-                        {word.strokes}s
-                      </span>
-                    )}
-                    <span className="text-slate-400 capitalize">
-                      {word.partOfSpeech}
-                    </span>
+                <div className="text-center pt-1 pb-2">
+                  <div className="text-[30px] sm:text-[34px] leading-tight font-medium text-slate-900 font-hanzi">{word.hanzi}</div>
+                  <div className="text-[14px] text-indigo-700 mt-1">{word.pinyin}</div>
+                  <div className="text-[13px] text-slate-500 mt-0.5 line-clamp-1" title={word.english}>
+                    {word.english}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
       ) : (
-        /* Table / List View */
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-          <div className="w-full overflow-x-hidden">
-            <table className="w-full table-fixed sm:table-auto text-left text-xs text-slate-700">
-              <thead className="bg-slate-50/80 border-b border-slate-200/90 text-slate-400 font-bold uppercase text-[10px] tracking-wider">
-                <tr>
-                  <th className="py-3 px-2 sm:px-4 w-8 sm:w-12 text-center sm:text-left">#</th>
-                  <th className="py-3 px-2 sm:px-4 w-14 sm:w-28 font-semibold">Hanzi</th>
-                  <th className="py-3 px-1 sm:px-4 w-16 sm:w-28 font-semibold">Pinyin</th>
-                  <th className="py-3 px-2 sm:px-4 font-semibold">Meaning</th>
-                  <th className="py-3 px-4 hidden md:table-cell w-28 font-semibold">Category</th>
-                  <th className="py-3 px-4 hidden lg:table-cell w-28 font-semibold">Status</th>
-                  <th className="py-3 px-2 sm:px-4 w-16 sm:w-24 text-right font-semibold">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredWords.map((word) => {
-                  const prog = progressMap[word.id];
-                  const status = prog?.status || 'new';
-                  const isFav = prog?.isFavorite || false;
-
-                  return (
-                    <tr
-                      key={word.id}
-                      onClick={() => onSelectWord(word)}
-                      className="hover:bg-slate-50/80 transition-colors cursor-pointer active:bg-slate-100"
-                    >
-                      <td className="py-2.5 px-2 sm:px-4 font-mono text-[11px] text-slate-400 text-center sm:text-left">
-                        {word.id}
-                      </td>
-                      <td className="py-2.5 px-2 sm:px-4 font-bold text-slate-900 text-base sm:text-lg whitespace-nowrap font-hanzi">
-                        {word.hanzi}
-                      </td>
-                      <td className="py-2.5 px-1 sm:px-4 font-semibold text-indigo-600 text-xs sm:text-sm whitespace-nowrap">
-                        {settings.showPinyin ? word.pinyin : '••••'}
-                      </td>
-                      <td className="py-2.5 px-2 sm:px-4 font-medium text-slate-700 text-xs sm:text-sm truncate max-w-0">
-                        <span className="truncate block" title={word.english}>
-                          {settings.showEnglish ? word.english : '••••'}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-4 text-slate-500 hidden md:table-cell text-xs font-medium">
-                        {word.category}
-                      </td>
-                      <td className="py-2.5 px-4 hidden lg:table-cell">
-                        {getStatusBadge(status)}
-                      </td>
-                      <td className="py-2.5 px-2 sm:px-4 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={(e) => handlePlayAudio(e, word.hanzi)}
-                            title="Play Audio"
-                            className="p-1 sm:p-1.5 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onToggleFavorite(word.id);
-                              playSound('click');
-                            }}
-                            title={isFav ? 'Favorited' : 'Favorite'}
-                            className={`p-1 sm:p-1.5 rounded-lg transition-colors cursor-pointer ${
-                              isFav ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'
-                            }`}
-                          >
-                            <Star className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isFav ? 'fill-amber-500' : ''}`} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+        <div className="bg-white rounded-[20px] border border-slate-200/90 overflow-hidden divide-y divide-slate-100">
+          {filteredWords.map((word) => {
+            const prog = progressMap[word.id];
+            const status = prog?.status || 'new';
+            const isFav = prog?.isFavorite || false;
+            return (
+              <div
+                key={word.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelectWord(word)}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectWord(word))}
+                className="flex items-center gap-3 sm:gap-4 px-4 py-3 hover:bg-slate-50 cursor-pointer"
+              >
+                {statusDot(status)}
+                <span className="w-16 sm:w-24 shrink-0 text-[20px] font-medium text-slate-900 font-hanzi whitespace-nowrap">{word.hanzi}</span>
+                <span className="w-20 sm:w-28 shrink-0 text-[14px] text-indigo-700 truncate">{word.pinyin}</span>
+                <span className="flex-1 min-w-0 text-[14px] text-slate-600 truncate" title={word.english}>
+                  {word.english}
+                </span>
+                <span className="hidden md:block w-40 text-[13px] text-slate-400 truncate">{word.category}</span>
+                <button
+                  type="button"
+                  onClick={(e) => handlePlayAudio(e, word.hanzi)}
+                  aria-label={`Play ${word.hanzi}`}
+                  className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100"
+                >
+                  <Volume2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleFavorite(word.id);
+                  }}
+                  aria-label={isFav ? `Remove ${word.hanzi} from favourites` : `Add ${word.hanzi} to favourites`}
+                  aria-pressed={isFav}
+                  className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${
+                    isFav ? 'text-amber-500' : 'text-slate-300 hover:text-slate-500'
+                  }`}
+                >
+                  <Star className={`w-4 h-4 ${isFav ? 'fill-amber-400' : ''}`} />
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* Empty Search State */}
       {filteredWords.length === 0 && (
-        <div className="bg-white rounded-2xl p-10 text-center border border-slate-200/90 shadow-sm space-y-3">
-          <HelpCircle className="w-10 h-10 text-slate-300 mx-auto" />
-          <h3 className="text-base font-bold text-slate-800">No words match your filters</h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Try resetting your search query, tone selection, or category filters.
-          </p>
-          <button
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedCategory('all');
-              setSelectedStatus('all');
-              setSelectedTone('all');
-            }}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs cursor-pointer"
-          >
-            Clear All Filters
-          </button>
+        <div className="bg-white rounded-[20px] p-10 text-center border border-slate-200/90">
+          <h3 className="text-[17px] font-semibold text-slate-900">No words match</h3>
+          <p className="text-[14px] text-slate-500 mt-1">Try a different search, or clear the filters.</p>
         </div>
       )}
     </div>
