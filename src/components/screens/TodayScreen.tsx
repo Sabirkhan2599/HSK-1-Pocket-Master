@@ -20,6 +20,7 @@ import { speakChinese } from '../../utils/audio';
 import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
 import { Card, NavRow, Seal, SectionTitle, SkillTile } from '../ui';
+import { MapBackdrop, RouteMap, RouteStop } from './RouteMap';
 
 interface TodayScreenProps {
   level: HSKLevel;
@@ -198,6 +199,14 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
         : `Learn ${queue.fresh} new ${queue.fresh === 1 ? 'word' : 'words'}`;
 
   const cardsLeft = Math.max(0, goal - doneToday);
+  const dayCount = stats.streakDays + (stats.lastActiveDate === todayKey ? 0 : 1);
+
+  // Stops on the banner's goal map: up to 6 units around the current one
+  const mapStart = Math.max(0, Math.min(currentUnit - 2, units.length - 6));
+  const routeStops: RouteStop[] = units.slice(mapStart, mapStart + 6).map((u) => ({
+    label: `Unit ${u.index + 1}`,
+    state: u.started === u.total ? 'done' : u.index === currentUnit ? 'current' : 'next'
+  }));
   const streakAtRisk = stats.streakDays > 0 && stats.lastActiveDate !== todayKey;
 
   // Daily goal + streak, one card
@@ -211,7 +220,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
             {cardsLeft > 0 ? `${cardsLeft} more ${cardsLeft === 1 ? 'card' : 'cards'} to reach today's goal.` : 'Goal reached. Brilliant!'}
           </p>
           {streakAtRisk && (
-            <p className="text-[12.5px] font-semibold text-indigo-700 mt-1.5 leading-snug">Study today to keep your {stats.streakDays}-day streak.</p>
+            <p className="text-[12.5px] font-semibold text-indigo-700 mt-1.5 leading-snug">Study today to keep your {stats.streakDays}‑day streak.</p>
           )}
         </div>
       </div>
@@ -242,7 +251,12 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
         <div>
           <p className="text-[13px] font-medium text-slate-500">{dateLabel}</p>
           <h1 className="text-[28px] sm:text-[36px] leading-tight font-extrabold tracking-tight text-slate-900 mt-0.5">{greeting(now)}
-            {name ? <span className="text-indigo-600">, {name}</span> : null}
+            {name ? (
+              <>
+                ,{' '}
+                <span className="text-indigo-600">{name}</span>
+              </>
+            ) : null}
           </h1>
         </div>
         {stats.streakDays > 0 && (
@@ -255,73 +269,48 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
         )}
       </div>
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_330px] gap-4 sm:gap-6">
+      <div className="grid xl:grid-cols-[minmax(0,1fr)_330px] gap-4 sm:gap-6">
         {/* Main column */}
         <div className="flex flex-col gap-4 sm:gap-6 min-w-0 stagger">
           {/* The one thing to do today */}
           {total > 0 ? (
-            <section className="hero-card pop-in relative overflow-hidden rounded-[28px] p-5 sm:p-8">
-              {/* Soft light and seal-grid decoration */}
-              <span aria-hidden="true" className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-white/[0.07]" />
-              <span aria-hidden="true" className="absolute right-24 -bottom-32 w-72 h-72 rounded-full bg-black/[0.08]" />
-              <div className="relative flex items-center justify-between gap-6">
-                <div className="min-w-0 flex-1">
-                  <span className="glass-chip inline-flex items-center gap-2 h-8 px-3 rounded-full text-[12.5px] font-bold">
-                    Day {stats.streakDays + (stats.lastActiveDate === todayKey ? 0 : 1)}
-                    <span className="font-hanzi opacity-80 font-semibold">第{stats.streakDays + (stats.lastActiveDate === todayKey ? 0 : 1)}天</span>
-                  </span>
-                  <p className="text-[13px] font-semibold opacity-85 mt-4">{config.name} · Today&apos;s session</p>
-                  <h2 className="text-[25px] sm:text-[32px] font-extrabold tracking-tight leading-[1.12] mt-1">{heroTitle}</h2>
-                  <p className="text-[14px] opacity-80 mt-2.5">
-                    About {estimateMinutes(queue.due, queue.fresh)} min
-                    {queue.fresh > 0 && unitLabel ? ` · ${unitLabel}` : ''}
+            <section className="hero-card pop-in @container relative overflow-hidden rounded-[28px]">
+              <MapBackdrop />
+              {/* Goal map on the right of a wide banner */}
+              <div className="hidden @[560px]:block absolute right-3 top-3 bottom-3 w-[44%]">
+                <RouteMap stops={routeStops} goalLabel={config.name} className="w-full h-full" />
+              </div>
+
+              <div className="relative p-5 sm:p-8 @[560px]:max-w-[56%]">
+                <span className="glass-chip inline-flex items-center gap-2 h-8 px-3 rounded-full text-[12.5px] font-bold">
+                  Day {dayCount}
+                  <span className="font-hanzi opacity-80 font-semibold">第{dayCount}天</span>
+                </span>
+                <p className="text-[13px] font-semibold opacity-85 mt-4">{config.name} · Today&apos;s session</p>
+                <h2 className="text-[25px] sm:text-[30px] font-extrabold tracking-tight leading-[1.12] mt-1 text-balance">{heroTitle}</h2>
+                <p className="text-[14px] opacity-80 mt-2.5">
+                  About {estimateMinutes(queue.due, queue.fresh)} min
+                  {queue.fresh > 0 && unitLabel ? ` · ${unitLabel}` : ''}
+                </p>
+                {nextWords[0] && (
+                  <p className="mt-3 inline-flex items-center gap-2 h-9 pl-3 pr-3.5 rounded-xl glass-chip text-[13px]">
+                    <span className="opacity-75 font-semibold">Up next</span>
+                    <span className="font-hanzi text-[17px] font-bold">{nextWords[0].hanzi}</span>
+                    <span className="opacity-85">{nextWords[0].pinyin}</span>
                   </p>
+                )}
+                <div>
                   <button
                     type="button"
                     onClick={() => onNavigate('review')}
-                    className="hero-btn sheen mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-2xl text-[16px] font-bold shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)] active:scale-[0.98] transition-transform"
+                    className="hero-btn sheen mt-5 w-full @[560px]:w-auto inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-2xl text-[16px] font-bold whitespace-nowrap shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)] active:scale-[0.98] transition-transform"
                   >
                     {doneToday > 0 ? 'Continue session' : 'Start session'}
                     <ArrowRight className="w-[18px] h-[18px]" strokeWidth={2.5} />
                   </button>
                 </div>
-
-                {/* A peek at the next cards */}
-                {nextWords.length > 0 && (
-                  <div className="hidden sm:block relative w-[200px] h-[210px] shrink-0 mr-2 floaty" aria-hidden="true">
-                    {nextWords
-                      .slice(0, 3)
-                      .reverse()
-                      .map((w, i, arr) => {
-                        const depth = arr.length - 1 - i; // 0 = front card
-                        const rot = [3, -7, 11][depth];
-                        const shift = [0, -22, 22][depth];
-                        return (
-                          <div
-                            key={w.id}
-                            className="absolute inset-x-6 top-2 h-[180px] rounded-[20px] bg-[#fffdfa] text-[#1d1a17] shadow-[0_14px_30px_-12px_rgb(60_15_5/0.6)] flex flex-col items-center justify-center gap-2"
-                            style={{ transform: `translateX(${shift}px) rotate(${rot}deg)`, opacity: depth === 0 ? 1 : 0.9 - depth * 0.08 }}
-                          >
-                            {depth === 0 ? (
-                              <>
-                                <span className="font-hanzi text-[44px] leading-none">
-                                  {Array.from(w.hanzi).map((ch, j) => (
-                                    <span key={j} className={`tone-${w.tones[j] ?? 0}`}>
-                                      {ch}
-                                    </span>
-                                  ))}
-                                </span>
-                                <span className="text-[14px] font-semibold text-[#7a7268]">{w.pinyin}</span>
-                                <span className="absolute bottom-3 text-[10.5px] font-bold uppercase tracking-wider text-[#a8452c]">Up next</span>
-                              </>
-                            ) : (
-                              <span className="font-hanzi text-[36px] leading-none text-[#e6e2db]">{w.hanzi}</span>
-                            )}
-                          </div>
-                        );
-                      })}
-                  </div>
-                )}
+                {/* Goal map as a strip on narrow banners */}
+                <RouteMap stops={routeStops} goalLabel={config.name} variant="strip" className="@[560px]:hidden block w-full h-auto mt-5 -mb-1" />
               </div>
             </section>
           ) : (
@@ -350,7 +339,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
             </section>
           )}
 
-          <div className="lg:hidden">{goalCard}</div>
+          <div className="xl:hidden">{goalCard}</div>
 
           {/* Units of the level */}
           <section>
@@ -367,14 +356,14 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
                 See progress
               </button>
             </div>
-            <ol className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 snap-x" aria-label="Units">
+            <ol className="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="Units">
               {visibleUnits.map((u) => {
                 const state = u.started === u.total ? 'done' : u.index === currentUnit ? 'current' : u.started > 0 ? 'partial' : 'locked';
                 const pct = Math.round((u.started / u.total) * 100);
                 return (
                   <li
                     key={u.index}
-                    className={`lift snap-start shrink-0 w-[180px] sm:w-auto rounded-[22px] p-4 flex flex-col gap-3 ${
+                    className={`lift min-w-0 rounded-[22px] p-4 flex flex-col gap-3 ${
                       state === 'current'
                         ? 'surface !border-2 !border-indigo-500 shadow-[0_10px_24px_-12px_rgb(168_69_44/0.45)]'
                         : state === 'locked'
@@ -440,8 +429,8 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
         </div>
 
         {/* Side column */}
-        <div className="flex flex-col gap-4 sm:gap-6 min-w-0">
-          <div className="hidden lg:block">{goalCard}</div>
+        <div className="grid md:grid-cols-2 xl:flex xl:flex-col gap-4 sm:gap-6 min-w-0 content-start">
+          <div className="hidden xl:block">{goalCard}</div>
 
           {/* Word of the day */}
           {wordOfDay && (

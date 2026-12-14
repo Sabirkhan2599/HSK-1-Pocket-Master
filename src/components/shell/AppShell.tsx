@@ -107,7 +107,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </Seal>
           <div className="min-w-0">
             <div className="text-[15px] font-extrabold text-slate-900 leading-tight">
-              {stats.streakDays === 1 ? '1 day streak' : `${stats.streakDays} day streak`}
+              {stats.streakDays === 0 ? "No streak yet" : stats.streakDays === 1 ? "1 day streak" : `${stats.streakDays} day streak`}
             </div>
             <div className="text-[12px] text-slate-500 mt-0.5">
               {stats.streakDays > 0 ? 'Study today to add a stamp' : 'Study today to start one'}

@@ -483,3 +483,23 @@ html.dark .tone-1 { color: #ff7b70; }
 html.dark .tone-2 { color: #ffb257; }
 html.dark .tone-3 { color: #6fd49a; }
 html.dark .tone-4 { color: #7fb0ff; }
+
+/* Goal map in the session banner */
+@keyframes route-pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.9; }
+  50% { transform: scale(1.25); opacity: 0.35; }
+}
+.route-pulse { animation: route-pulse 2.4s ease-in-out infinite; }
+@keyframes route-draw {
+  from { stroke-dasharray: 0 2000; }
+  to { stroke-dasharray: 2000 0; }
+}
+.route-draw { animation: route-draw 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+
+/* Light cards keep light-mode tone colours in dark mode */
+html.dark .tones-light .tone-1 { color: #d64541; }
+html.dark .tones-light .tone-2 { color: #e08a1e; }
+html.dark .tones-light .tone-3 { color: #2f9a5e; }
+html.dark .tones-light .tone-4 { color: #3170c4; }
+html.dark .tones-light .tone-0,
+html.dark .tones-light .tone-5 { color: #8a8178; }

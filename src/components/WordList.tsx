@@ -106,7 +106,7 @@ export const WordList: React.FC<WordListProps> = ({
   );
 
   const selectClass =
-    'h-9 pl-3 pr-8 bg-white border border-slate-200 rounded-full text-[13px] font-medium text-slate-700 hover:border-slate-300 min-w-0';
+    'h-10 pl-3.5 pr-8 surface !rounded-full text-[13px] font-medium text-slate-700 hover:border-slate-300 min-w-0 w-full sm:w-auto';
 
   const hasFilters = selectedCategory !== 'all' || selectedStatus !== 'all' || selectedTone !== 'all' || searchQuery !== '';
 
@@ -161,7 +161,7 @@ export const WordList: React.FC<WordListProps> = ({
           </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
           <select aria-label="Topic" value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className={selectClass}>
             <option value="all">All topics</option>
             {availableCategories.map((cat) => (
