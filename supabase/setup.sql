@@ -11,6 +11,14 @@ create table if not exists public.study_progress (
   constraint study_progress_size check (pg_column_size(data) < 2000000)
 );
 
+-- Let signed-in students use the table through the app. Needed when "Grant API access to new
+-- tables automatically" was turned off when the project was created; harmless otherwise.
+-- Row Level Security below still limits each student to their own row. Visitors who are not
+-- signed in (the anon role) get no access at all.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.study_progress to authenticated;
+revoke all on table public.study_progress from anon;
+
 -- Row Level Security: each student can only see and change their own row.
 alter table public.study_progress enable row level security;
 
