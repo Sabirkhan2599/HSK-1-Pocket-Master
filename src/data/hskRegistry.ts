@@ -89,18 +89,18 @@ const STYLES: Record<HSKLevel, LevelStyle> = {
     bubble: 'bg-amber-50/40 border-amber-100 hover:border-amber-300 hover:bg-amber-50/70'
   },
   4: {
-    icon: 'text-rose-600',
-    strongText: 'text-rose-950',
-    badge: 'bg-rose-50 text-rose-700 border-rose-200',
-    softBadge: 'bg-rose-50 text-rose-700',
-    selectedPill: 'bg-white text-rose-900 shadow-xs border border-rose-100/80',
-    pillBorder: 'border-rose-100',
-    solid: 'bg-rose-600 text-white border-rose-600 shadow-sm',
-    solidStrong: 'bg-rose-600 text-white border-rose-700 shadow-xs font-bold',
-    dot: 'bg-rose-500',
-    avatar: 'bg-rose-100 text-rose-700 border border-rose-200',
-    bubbleActive: 'bg-rose-50 border-rose-400 shadow-sm ring-2 ring-rose-400',
-    bubble: 'bg-rose-50/40 border-rose-100 hover:border-rose-300 hover:bg-rose-50/70'
+    icon: 'text-sky-600',
+    strongText: 'text-sky-950',
+    badge: 'bg-sky-50 text-sky-700 border-sky-200',
+    softBadge: 'bg-sky-50 text-sky-700',
+    selectedPill: 'bg-white text-sky-900 shadow-xs border border-sky-100/80',
+    pillBorder: 'border-sky-100',
+    solid: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+    solidStrong: 'bg-sky-600 text-white border-sky-700 shadow-xs font-bold',
+    dot: 'bg-sky-500',
+    avatar: 'bg-sky-100 text-sky-700 border border-sky-200',
+    bubbleActive: 'bg-sky-50 border-sky-400 shadow-sm ring-2 ring-sky-400',
+    bubble: 'bg-sky-50/40 border-sky-100 hover:border-sky-300 hover:bg-sky-50/70'
   }
 };
 

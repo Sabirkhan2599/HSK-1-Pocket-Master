@@ -253,7 +253,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
   }, [activeGame]);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       {/* Game Tabs with small navigation arrows */}
       <div className="bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200 shadow-xs">
         <ScrollableRow idPrefix="arcade-games-tab" ariaLabel="Arcade Game Modes" contentClassName="gap-1.5 py-0.5">
@@ -264,15 +264,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           ].map((g) => (
             <motion.button
               key={g.id}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.96 }}
               onClick={() => {
                 setActiveGame(g.id as GameType);
                 playSound('click');
               }}
-              className={`px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition shrink-0 cursor-pointer ${
+              className={`px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition shrink-0 cursor-pointer ${
                 activeGame === g.id
-                  ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+                  ? 'bg-slate-900 text-white border-slate-900'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -284,10 +282,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
       {/* ===================== GAME 1: MEMORY MATCH ===================== */}
       {activeGame === 'memory' && (
-        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="bg-white rounded-[20px] p-5 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Memory Match</h2>
+              <h2 className="text-xl font-semibold text-slate-900">Memory Match</h2>
               <p className="text-xs text-slate-500">Pair Chinese characters with their English translations</p>
             </div>
             <div className="flex items-center gap-3">
@@ -295,8 +293,6 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                 Moves: <strong className="text-slate-900">{memoryMoves}</strong>
               </span>
               <motion.button
-                whileHover={{ rotate: 90 }}
-                whileTap={{ scale: 0.9 }}
                 onClick={initMemoryGame}
                 className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200"
                 title="Restart Game"
@@ -312,24 +308,22 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                 <motion.div
                   key={card.id}
                   onClick={() => handleFlipMemoryCard(idx)}
-                  whileHover={!card.isMatched && !card.isFlipped ? { scale: 1.03 } : {}}
-                  whileTap={!card.isMatched && !card.isFlipped ? { scale: 0.97 } : {}}
-                  className={`h-24 sm:h-32 rounded-2xl p-2 border-2 flex items-center justify-center text-center cursor-pointer select-none transition-all duration-300 font-bold ${
+                  className={`h-24 sm:h-32 rounded-2xl p-2 border flex items-center justify-center text-center cursor-pointer select-none transition-all duration-300 font-semibold ${
                     card.isMatched
                       ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-80 cursor-default'
                       : card.isFlipped
                       ? 'bg-indigo-50 border-indigo-400 text-slate-900 shadow-xs'
-                      : 'bg-slate-800 border-slate-700 text-transparent hover:bg-slate-700 shadow-xs'
+                      : 'bg-slate-100 border-slate-200 text-transparent hover:bg-slate-200/70'
                   }`}
                 >
                   {card.isFlipped || card.isMatched ? (
                     <div className="space-y-1">
-                      <span className={card.type === 'hanzi' ? 'text-2xl sm:text-3xl font-bold text-slate-900' : 'text-xs sm:text-sm font-semibold text-slate-800'}>
+                      <span className={card.type === 'hanzi' ? 'text-2xl sm:text-3xl font-semibold text-slate-900' : 'text-xs sm:text-sm font-semibold text-slate-800'}>
                         {card.label}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-2xl text-slate-500 font-serif">?</span>
+                    <span className="text-2xl text-slate-300">?</span>
                   )}
                 </motion.div>
               ))}
@@ -343,15 +337,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto border border-amber-200">
                 <Award className="w-8 h-8" />
               </div>
-              <h3 className="text-2xl font-bold text-slate-900">You Won Memory Match!</h3>
+              <h3 className="text-2xl font-semibold text-slate-900">You Won Memory Match!</h3>
               <p className="text-xs text-slate-500">
                 Completed in {memoryMoves} moves. +40 XP earned!
               </p>
               <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
                 onClick={initMemoryGame}
-                className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-xs transition"
+                className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold shadow-xs transition"
               >
                 Play Again
               </motion.button>
@@ -362,18 +354,18 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
       {/* ===================== GAME 2: SPEED SPRINT ===================== */}
       {activeGame === 'speed-sprint' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">60-Second Speed Sprint</h2>
+              <h2 className="text-xl font-semibold text-slate-900">60-Second Speed Sprint</h2>
               <p className="text-xs text-slate-500">Answer as many HSK words as fast as you can</p>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-xl text-xs font-bold">
+              <div className="flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-xl text-xs font-semibold">
                 <Timer className="w-4 h-4 text-rose-600" />
                 <span>{speedTimer}s</span>
               </div>
-              <div className="flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-xl text-xs font-bold">
+              <div className="flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-xl text-xs font-semibold">
                 <Zap className="w-4 h-4 text-amber-600" />
                 <span>Score: {speedScore}</span>
               </div>
@@ -385,13 +377,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               <div className="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto border border-indigo-100 shadow-xs">
                 <Zap className="w-10 h-10" />
               </div>
-              <h3 className="text-2xl font-bold text-slate-900">Ready for the 60s Challenge?</h3>
+              <h3 className="text-2xl font-semibold text-slate-900">Ready for the 60s Challenge?</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 Test your instinct! Choose the correct translation before time runs out.
               </p>
               <button
                 onClick={startSpeedSprint}
-                className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-base font-bold shadow-md transition"
+                className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-base font-semibold shadow-sm transition"
               >
                 Start Sprint!
               </button>
@@ -399,7 +391,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           ) : speedActive && speedTarget ? (
             <div className="space-y-6">
               <div className="bg-slate-50 rounded-2xl p-6 text-center border border-slate-200 space-y-2">
-                <div className="text-5xl sm:text-6xl font-bold text-slate-900">
+                <div className="text-5xl sm:text-6xl font-semibold text-slate-900">
                   {speedTarget.hanzi}
                 </div>
                 <div className="text-xl font-medium text-slate-400 font-mono">
@@ -412,7 +404,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                   <button
                     key={idx}
                     onClick={() => handleSpeedAnswer(opt)}
-                    className="p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 border-2 border-slate-200 text-base font-bold text-slate-800 transition active:scale-98"
+                    className="p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 border-2 border-slate-200 text-base font-semibold text-slate-800 transition active:scale-98"
                   >
                     {opt}
                   </button>
@@ -424,13 +416,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               <div className="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto border border-amber-200">
                 <Award className="w-8 h-8" />
               </div>
-              <h3 className="text-2xl font-bold text-slate-900">Time Up! Final Score: {speedScore}</h3>
+              <h3 className="text-2xl font-semibold text-slate-900">Time Up! Final Score: {speedScore}</h3>
               <p className="text-xs text-slate-500">
                 You answered {speedScore} words correctly in 60 seconds. +{speedScore * 10} XP earned!
               </p>
               <button
                 onClick={startSpeedSprint}
-                className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-xs transition"
+                className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold shadow-xs transition"
               >
                 Try Again
               </button>
@@ -441,10 +433,10 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
       {/* ===================== GAME 3: SENTENCE BUILDER ===================== */}
       {activeGame === 'sentence-builder' && builderWord && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Sentence Builder</h2>
+              <h2 className="text-xl font-semibold text-slate-900">Sentence Builder</h2>
               <p className="text-xs text-slate-500">Arrange the character blocks to construct the Chinese sentence</p>
             </div>
             <button
@@ -457,8 +449,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </div>
 
           <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-2 text-center">
-            <div className="text-xs font-bold text-slate-400 uppercase">Target Meaning:</div>
-            <div className="text-lg font-bold text-slate-900">{builderWord.example.english}</div>
+            <div className="text-xs font-semibold text-slate-400 uppercase">Target Meaning:</div>
+            <div className="text-lg font-semibold text-slate-900">{builderWord.example.english}</div>
             <div className="text-xs text-slate-400 font-mono">{builderWord.example.pinyin}</div>
           </div>
 
@@ -471,7 +463,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                 <button
                   key={idx}
                   onClick={() => handleRemoveToken(token, idx)}
-                  className="px-3.5 py-2 bg-indigo-600 text-white rounded-xl font-bold text-lg shadow-xs hover:bg-indigo-700 transition"
+                  className="px-3.5 py-2 bg-indigo-600 text-white rounded-xl font-semibold text-lg shadow-xs hover:bg-indigo-700 transition"
                 >
                   {token}
                 </button>
@@ -485,7 +477,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               <button
                 key={idx}
                 onClick={() => handleAddToken(token, idx)}
-                className="px-3.5 py-2 bg-white border-2 border-slate-300 hover:border-indigo-400 rounded-xl font-bold text-lg text-slate-900 shadow-2xs hover:bg-slate-50 transition"
+                className="px-3.5 py-2 bg-white border-2 border-slate-300 hover:border-indigo-400 rounded-xl font-semibold text-lg text-slate-900 shadow-2xs hover:bg-slate-50 transition"
               >
                 {token}
               </button>
@@ -496,13 +488,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           <div className="flex gap-2">
             <button
               onClick={handleCheckSentence}
-              className="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-bold text-sm shadow-xs transition"
+              className="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-semibold text-sm shadow-xs transition"
             >
               Check Sentence
             </button>
             <button
               onClick={initSentenceBuilder}
-              className="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold text-sm border border-slate-200 transition"
+              className="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-semibold text-sm border border-slate-200 transition"
             >
               Skip
             </button>
@@ -520,13 +512,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                 ) : (
                   <XCircle className="w-5 h-5 text-rose-600" />
                 )}
-                <span className="font-bold text-sm">
+                <span className="font-semibold text-sm">
                   {builderResult === 'correct' ? 'Correct Order! Great job!' : `Incorrect. Answer: ${builderWord.example.hanzi}`}
                 </span>
               </div>
               <button
                 onClick={initSentenceBuilder}
-                className="px-3 py-1 bg-white rounded-lg text-xs font-bold border border-slate-200 shadow-2xs"
+                className="px-3 py-1 bg-white rounded-lg text-xs font-semibold border border-slate-200 shadow-2xs"
               >
                 Next →
               </button>

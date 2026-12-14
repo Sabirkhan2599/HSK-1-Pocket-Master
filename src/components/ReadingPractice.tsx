@@ -11,7 +11,6 @@ import {
   EyeOff, 
   Volume2 
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { HSKWord, AppSettings } from '../types';
 import { speakChinese, playSound } from '../utils/audio';
 import { ScrollableRow } from './ScrollableRow';
@@ -104,7 +103,6 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
     } else {
       setIsFinished(true);
       if (score >= 7) {
-        confetti({ particleCount: 70, spread: 60 });
         playSound('win');
       }
     }
@@ -113,7 +111,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
   if (!currentWord) return null;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
+    <div className="w-full space-y-5">
       {/* Mode Selector with small scroll arrows */}
       <div className="bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2">
         <ScrollableRow idPrefix="reading-modes" ariaLabel="Reading Modes" contentClassName="gap-1.5 py-0.5">
@@ -127,7 +125,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
               onClick={() => setMode(m.id as ReadingMode)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition shrink-0 cursor-pointer ${
                 mode === m.id
-                  ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+                  ? 'bg-slate-900 text-white border-slate-900'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
@@ -150,14 +148,14 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
       </div>
 
       {!isFinished ? (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span>
               Reading <strong className="text-slate-900">{questionIdx + 1}</strong> of {TOTAL_QUESTIONS}
             </span>
             <div className="flex items-center gap-2">
-              <span>Score: <strong className="text-emerald-700 font-bold">{score}</strong></span>
+              <span>Score: <strong className="text-emerald-700 font-semibold">{score}</strong></span>
               <div className="w-24 bg-slate-200 h-2 rounded-full overflow-hidden">
                 <div
                   className="bg-indigo-600 h-full transition-all duration-300"
@@ -169,14 +167,14 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
 
           {/* Reading Prompt Box */}
           <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-4">
-            <div className="text-xs font-bold uppercase tracking-widest text-indigo-500">
+            <div className="text-xs font-semibold text-indigo-500">
               {mode === 'fill-blank' && 'Choose the character that completes the sentence:'}
               {mode === 'true-false' && 'Does the English statement match the Chinese sentence?'}
               {mode === 'dialogue-qa' && 'What is the meaning of the highlighted word in this sentence?'}
             </div>
 
             {/* Chinese Sentence */}
-            <div className="text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed">
+            <div className="text-xl sm:text-2xl font-semibold text-slate-900 leading-relaxed">
               {mode === 'fill-blank' ? (
                 currentWord.example.hanzi.replace(currentWord.hanzi, ' [ _____ ] ')
               ) : (
@@ -202,7 +200,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
 
             {mode === 'dialogue-qa' && (
               <div className="text-xs text-slate-500 font-semibold">
-                Target Word: <span className="text-base font-bold text-indigo-600 ml-1">{currentWord.hanzi}</span>
+                Target Word: <span className="text-base font-semibold text-indigo-600 ml-1">{currentWord.hanzi}</span>
               </div>
             )}
           </div>
@@ -216,9 +214,9 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
               let btnClass = 'bg-slate-50 hover:bg-indigo-50/40 text-slate-800 border-slate-200';
               if (isAnswered) {
                 if (isCorrect) {
-                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
+                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
                 } else if (isSelected) {
-                  btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-bold';
+                  btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold';
                 } else {
                   btnClass = 'bg-slate-50 text-slate-400 border-slate-200 opacity-60';
                 }
@@ -244,7 +242,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-base font-bold text-slate-900">{currentWord.example.hanzi}</span>
+                  <span className="text-base font-semibold text-slate-900">{currentWord.example.hanzi}</span>
                 </div>
                 <button
                   onClick={() => speakChinese(currentWord.example.hanzi, settings.audioSpeed)}
@@ -259,7 +257,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
 
               <button
                 onClick={handleNext}
-                className="w-full mt-3 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-xs transition"
+                className="w-full mt-3 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-xs transition"
               >
                 {questionIdx + 1 < TOTAL_QUESTIONS ? 'Next Reading →' : 'View Results'}
               </button>
@@ -268,12 +266,12 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
         </div>
       ) : (
         /* Results Screen */
-        <div className="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-lg max-w-lg mx-auto space-y-6">
+        <div className="bg-white rounded-[20px] p-8 text-center border border-slate-200 shadow-sm max-w-lg mx-auto space-y-6">
           <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto border border-indigo-100 shadow-xs">
             <Award className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Reading Session Completed!</h2>
+            <h2 className="text-2xl font-semibold text-slate-900">Reading Session Completed!</h2>
             <p className="text-sm text-slate-500 mt-1">
               You scored <strong className="text-slate-900">{score}</strong> / {TOTAL_QUESTIONS}
             </p>
@@ -286,7 +284,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
             </div>
             <div className="flex justify-between">
               <span>Earned XP:</span>
-              <strong className="text-emerald-700 font-bold">+{score * 15} XP</strong>
+              <strong className="text-emerald-700 font-semibold">+{score * 15} XP</strong>
             </div>
           </div>
 
@@ -297,7 +295,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
               setIsFinished(false);
               generateQuestion();
             }}
-            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-md transition"
+            className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-sm transition"
           >
             Practice Again
           </button>

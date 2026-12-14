@@ -13,7 +13,6 @@ import {
   Eye, 
   EyeOff 
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { HSKWord, AppSettings } from '../types';
 import { speakChinese, playSound } from '../utils/audio';
 
@@ -155,7 +154,6 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
     } else {
       setIsFinished(true);
       if (score >= 7) {
-        confetti({ particleCount: 70, spread: 60 });
         playSound('win');
       }
     }
@@ -164,14 +162,14 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
   if (!currentWord) return null;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
+    <div className="w-full space-y-5">
       {/* Mode Switcher */}
       <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setDrawingMode(false)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition ${
-              !drawingMode ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              !drawingMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
             <Keyboard className="w-3.5 h-3.5" />
@@ -180,7 +178,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
           <button
             onClick={() => setDrawingMode(true)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition ${
-              drawingMode ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              drawingMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
@@ -200,14 +198,14 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
       </div>
 
       {!isFinished ? (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span>
               Writing <strong className="text-slate-900">{questionIdx + 1}</strong> of {TOTAL_QUESTIONS}
             </span>
             <div className="flex items-center gap-2">
-              <span>Score: <strong className="text-emerald-700 font-bold">{score}</strong></span>
+              <span>Score: <strong className="text-emerald-700 font-semibold">{score}</strong></span>
               <div className="w-24 bg-slate-200 h-2 rounded-full overflow-hidden">
                 <div
                   className="bg-indigo-600 h-full transition-all duration-300"
@@ -219,10 +217,10 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
 
           {/* Prompt Card */}
           <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 text-center space-y-3">
-            <div className="text-xs font-bold uppercase tracking-widest text-indigo-500">
+            <div className="text-xs font-semibold text-indigo-500">
               Write or Type the Chinese Word for:
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-slate-900">
+            <div className="text-2xl sm:text-3xl font-semibold text-slate-900">
               {currentWord.english}
             </div>
 
@@ -247,7 +245,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
           {!drawingMode ? (
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                <label className="text-xs font-semibold text-slate-500 block">
                   Enter Pinyin with tone marks or Chinese character:
                 </label>
                 <div className="flex gap-2">
@@ -266,7 +264,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                   {!isAnswered && (
                     <button
                       onClick={handleCheckAnswer}
-                      className="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold text-sm shadow-xs transition"
+                      className="px-5 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl font-semibold text-sm shadow-xs transition"
                     >
                       Check
                     </button>
@@ -277,7 +275,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
               {/* Tone Shortcut Keyboard */}
               {!isAnswered && (
                 <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2">
-                  <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <div className="text-[12px] font-semibold text-slate-400">
                     Tone mark shortcuts (Click to insert):
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -309,7 +307,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                 </div>
 
                 {showCanvasGuide && (
-                  <div className="absolute inset-0 flex items-center justify-center text-8xl text-slate-200 font-bold select-none pointer-events-none">
+                  <div className="absolute inset-0 flex items-center justify-center text-8xl text-slate-200 font-semibold select-none pointer-events-none">
                     {currentWord.hanzi}
                   </div>
                 )}
@@ -328,7 +326,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                   className="w-full h-full cursor-crosshair touch-none relative z-10"
                 />
               </div>
-              <p className="text-[11px] text-slate-500 text-center max-w-64">
+              <p className="text-[12px] text-slate-500 text-center max-w-64">
                 Stroke order is not checked yet. Draw the character, then compare it with the guide.
               </p>
 
@@ -355,7 +353,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                       playSound('correct');
                       onRewardXP(20);
                     }}
-                    className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition"
+                    className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition"
                   >
                     I Drew It! (✓)
                   </button>
@@ -378,7 +376,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                   ) : (
                     <XCircle className="w-6 h-6 text-rose-600" />
                   )}
-                  <span className={`font-bold text-base ${isCorrect ? 'text-emerald-900' : 'text-rose-900'}`}>
+                  <span className={`font-semibold text-base ${isCorrect ? 'text-emerald-900' : 'text-rose-900'}`}>
                     {isCorrect ? 'Correct!' : 'Review Answer:'}
                   </span>
                 </div>
@@ -393,22 +391,22 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
 
               <div className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-around">
                 <div className="text-center">
-                  <span className="text-xs font-bold text-slate-400 block uppercase">Hanzi</span>
-                  <span className="text-3xl font-bold text-slate-900">{currentWord.hanzi}</span>
+                  <span className="text-xs font-semibold text-slate-400 block uppercase">Hanzi</span>
+                  <span className="text-3xl font-semibold text-slate-900">{currentWord.hanzi}</span>
                 </div>
                 <div className="text-center">
-                  <span className="text-xs font-bold text-slate-400 block uppercase">Pinyin</span>
-                  <span className="text-lg font-bold text-indigo-600">{currentWord.pinyin}</span>
+                  <span className="text-xs font-semibold text-slate-400 block uppercase">Pinyin</span>
+                  <span className="text-lg font-semibold text-indigo-600">{currentWord.pinyin}</span>
                 </div>
                 <div className="text-center">
-                  <span className="text-xs font-bold text-slate-400 block uppercase">Meaning</span>
+                  <span className="text-xs font-semibold text-slate-400 block uppercase">Meaning</span>
                   <span className="text-sm font-semibold text-slate-700">{currentWord.english}</span>
                 </div>
               </div>
 
               <button
                 onClick={handleNext}
-                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-xs transition"
+                className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-xs transition"
               >
                 {questionIdx + 1 < TOTAL_QUESTIONS ? 'Next Word →' : 'View Results'}
               </button>
@@ -417,12 +415,12 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
         </div>
       ) : (
         /* Results Screen */
-        <div className="bg-white rounded-3xl p-8 text-center border border-slate-200 shadow-lg max-w-lg mx-auto space-y-6">
+        <div className="bg-white rounded-[20px] p-8 text-center border border-slate-200 shadow-sm max-w-lg mx-auto space-y-6">
           <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto border border-indigo-100 shadow-xs">
             <Award className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Writing Session Completed!</h2>
+            <h2 className="text-2xl font-semibold text-slate-900">Writing Session Completed!</h2>
             <p className="text-sm text-slate-500 mt-1">
               You scored <strong className="text-slate-900">{score}</strong> / {TOTAL_QUESTIONS}
             </p>
@@ -435,7 +433,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
             </div>
             <div className="flex justify-between">
               <span>Earned XP:</span>
-              <strong className="text-emerald-700 font-bold">+{score * 20} XP</strong>
+              <strong className="text-emerald-700 font-semibold">+{score * 20} XP</strong>
             </div>
           </div>
 
@@ -446,7 +444,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
               setIsFinished(false);
               generateQuestion();
             }}
-            className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-md transition"
+            className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-semibold text-sm shadow-sm transition"
           >
             Practice Again
           </button>

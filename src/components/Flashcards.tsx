@@ -1,22 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Volume2, 
-  RotateCw, 
-  Shuffle, 
-  Check, 
-  Sparkles, 
-  ChevronLeft, 
-  ChevronRight, 
-  Star,
-  Settings2,
-  Award,
-  Layers,
-  Eye,
-  EyeOff,
-  Keyboard
-} from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { motion } from 'motion/react';
+import { Volume2, Shuffle, Check, Star, Layers, X } from 'lucide-react';
 import { HSKWord, WordProgress, AppSettings } from '../types';
 import { getWordLevel } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
@@ -42,6 +26,12 @@ interface FlashcardsProps {
   settings: AppSettings;
   onReview: (wordId: number, rating: ReviewRating) => void;
   onToggleFavorite: (wordId: number) => void;
+  /**
+   * 'session': today's focused review (no deck controls, exit button).
+   * 'deck': free practice with mode, deck and topic choices.
+   */
+  variant?: 'session' | 'deck';
+  onExit?: () => void;
 }
 
 export const Flashcards: React.FC<FlashcardsProps> = ({
@@ -49,11 +39,14 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
   progressMap,
   settings,
   onReview,
-  onToggleFavorite
+  onToggleFavorite,
+  variant = 'deck',
+  onExit
 }) => {
+  const isSession = variant === 'session';
   const [mode, setMode] = useState<FlashcardMode>('hanzi-to-english');
   const [filterCategory, setFilterCategory] = useState<string>('all');
-  const [filterPool, setFilterPool] = useState<DeckPool>('today');
+  const [filterPool, setFilterPool] = useState<DeckPool>(isSession ? 'today' : 'all');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isShuffled, setIsShuffled] = useState(false);
@@ -173,7 +166,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
       setIsFlipped(false);
     } else {
       setSessionCompleted(true);
-      confetti({ particleCount: 90, spread: 70 });
+      playSound('win');
     }
   }, [currentWord, currentIndex, deck.length, onReview, progressMap]);
 
@@ -218,385 +211,343 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
     setSessionScore({ easy: 0, good: 0, hard: 0, again: 0 });
   };
 
+  const modeLabels: Record<FlashcardMode, string> = {
+    'hanzi-to-english': 'Character → meaning',
+    'english-to-hanzi': 'Meaning → character',
+    'pinyin-to-hanzi': 'Pinyin → character',
+    'audio-to-hanzi': 'Sound → character'
+  };
+
+  const selectClass =
+    'h-9 pl-3 pr-8 bg-white border border-slate-200 rounded-full text-[13px] font-medium text-slate-700 hover:border-slate-300';
+
+  // Top bar: a focused progress bar in a session, deck choices otherwise
+  const topBar = isSession ? (
+    <div className="flex items-center gap-3 sm:gap-4 h-14">
+      <button
+        type="button"
+        onClick={onExit}
+        aria-label="Close session"
+        className="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+      >
+        <X className="w-5 h-5" />
+      </button>
+      <div className="flex-1 h-2 rounded-full bg-slate-200/70 overflow-hidden">
+        <div
+          className="h-full bg-indigo-600 rounded-full transition-[width] duration-300"
+          style={{ width: `${deck.length ? (currentIndex / deck.length) * 100 : 0}%` }}
+        />
+      </div>
+      <span className="text-[13px] text-slate-500 font-mono w-14 text-right">
+        {Math.min(currentIndex + 1, deck.length)} / {deck.length}
+      </span>
+    </div>
+  ) : (
+    <div className="flex flex-wrap items-center gap-2 mb-5">
+      <select
+        aria-label="Which words"
+        value={filterPool}
+        onChange={(e) => {
+          setFilterPool(e.target.value as DeckPool);
+          setCurrentIndex(0);
+        }}
+        className={selectClass}
+      >
+        <option value="all">All words ({words.length})</option>
+        <option value="today">
+          Today&apos;s review ({todaySummary.due} due + {todaySummary.fresh} new)
+        </option>
+        <option value="learning">Learning</option>
+        <option value="difficult">Hard words</option>
+        <option value="favorites">Favourites</option>
+      </select>
+      <select
+        aria-label="Topic"
+        value={filterCategory}
+        onChange={(e) => {
+          setFilterCategory(e.target.value);
+          setCurrentIndex(0);
+        }}
+        className={selectClass}
+      >
+        <option value="all">All topics</option>
+        {availableCategories.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label="Card type"
+        value={mode}
+        onChange={(e) => {
+          setMode(e.target.value as FlashcardMode);
+          setIsFlipped(false);
+        }}
+        className={selectClass}
+      >
+        {(Object.keys(modeLabels) as FlashcardMode[]).map((m) => (
+          <option key={m} value={m}>
+            {modeLabels[m]}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        onClick={() => {
+          setIsShuffled(!isShuffled);
+          setCurrentIndex(0);
+        }}
+        aria-pressed={isShuffled}
+        className={`h-9 px-3 rounded-full border text-[13px] font-medium inline-flex items-center gap-1.5 ${
+          isShuffled ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+        }`}
+      >
+        <Shuffle className="w-3.5 h-3.5" /> Shuffle
+      </button>
+    </div>
+  );
+
   if (deck.length === 0) {
     const doneForToday = filterPool === 'today' && filterCategory === 'all';
     return (
-      <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-sm max-w-md mx-auto space-y-4">
-        <Layers className="w-12 h-12 text-slate-300 mx-auto" />
-        <h3 className="text-lg font-bold text-slate-800">
-          {doneForToday ? 'All done for today' : 'No cards in selected deck'}
-        </h3>
-        <p className="text-xs text-slate-500">
-          {doneForToday
-            ? 'No words are due and you have started today\'s new words. Come back tomorrow, or practise any words with "All words".'
-            : 'Try changing your topic filter or choose "All words" to practise more vocabulary.'}
-        </p>
-        <button
-          onClick={() => {
-            setFilterCategory('all');
-            setFilterPool('all');
-          }}
-          className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
-        >
-          Practise all words
-        </button>
+      <div className="max-w-xl mx-auto">
+        {isSession && topBar}
+        {!isSession && topBar}
+        <div className="bg-white rounded-[20px] p-8 sm:p-10 text-center border border-slate-200/90 mt-4">
+          <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+            {doneForToday ? <Check className="w-6 h-6" /> : <Layers className="w-6 h-6" />}
+          </div>
+          <h2 className="text-[20px] font-semibold text-slate-900">{doneForToday ? 'All done for today' : 'No cards here'}</h2>
+          <p className="text-[15px] text-slate-500 mt-2 leading-relaxed">
+            {doneForToday
+              ? 'No words are due and you have started today’s new words. Come back tomorrow.'
+              : 'Try another topic, or choose "All words".'}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {isSession ? (
+              <button
+                type="button"
+                onClick={onExit}
+                className="h-11 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
+              >
+                Back to Today
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterCategory('all');
+                  setFilterPool('all');
+                }}
+                className="h-11 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
+              >
+                Practise all words
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
 
   if (sessionCompleted) {
+    const reviewed = sessionScore.easy + sessionScore.good + sessionScore.hard + sessionScore.again;
     return (
-      <div className="bg-white rounded-3xl p-8 text-center border border-slate-200/90 shadow-xl max-w-lg mx-auto space-y-6 animate-in zoom-in-95">
-        <div className="w-16 h-16 bg-amber-500/10 text-amber-600 rounded-2xl flex items-center justify-center mx-auto border border-amber-500/20 shadow-xs">
-          <Award className="w-8 h-8" />
-        </div>
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900">
-            {filterPool === 'today' ? "Today's review is done!" : 'Deck session completed!'}
+      <div className="max-w-xl mx-auto pt-6 sm:pt-12">
+        <div className="bg-white rounded-[20px] p-7 sm:p-9 text-center border border-slate-200/90">
+          <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-5">
+            <Check className="w-7 h-7" strokeWidth={2.5} />
+          </div>
+          <h2 className="text-[24px] font-semibold tracking-tight text-slate-900">
+            {filterPool === 'today' ? 'Session complete' : 'Deck complete'}
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            You reviewed {deck.length} cards from HSK {currentLevel}. Each word is scheduled to come back
-            just before you are likely to forget it.
+          <p className="text-[15px] text-slate-500 mt-2 leading-relaxed">
+            You went through {reviewed} {reviewed === 1 ? 'card' : 'cards'} from HSK {currentLevel}. Each word will come back just
+            before you are likely to forget it.
           </p>
-        </div>
 
-        {/* Score Breakdown */}
-        <div className="grid grid-cols-4 gap-2 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-          <div className="text-center">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700">Easy</span>
-            <span className="text-lg font-mono font-bold text-slate-800">{sessionScore.easy}</span>
+          <div className="grid grid-cols-4 gap-2 mt-6 py-4 rounded-2xl bg-slate-50">
+            {(
+              [
+                ['again', 'Again', 'text-rose-700'],
+                ['hard', 'Hard', 'text-amber-700'],
+                ['good', 'Good', 'text-slate-700'],
+                ['easy', 'Easy', 'text-emerald-700']
+              ] as const
+            ).map(([key, label, color]) => (
+              <div key={key}>
+                <div className="text-[20px] font-semibold text-slate-900 font-mono">{sessionScore[key]}</div>
+                <div className={`text-[12px] font-medium ${color}`}>{label}</div>
+              </div>
+            ))}
           </div>
-          <div className="text-center">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700">Good</span>
-            <span className="text-lg font-mono font-bold text-slate-800">{sessionScore.good}</span>
-          </div>
-          <div className="text-center">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-700">Hard</span>
-            <span className="text-lg font-mono font-bold text-slate-800">{sessionScore.hard}</span>
-          </div>
-          <div className="text-center">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-rose-700">Again</span>
-            <span className="text-lg font-mono font-bold text-slate-800">{sessionScore.again}</span>
+
+          <div className="mt-7 flex flex-col sm:flex-row gap-2 justify-center">
+            {isSession && (
+              <button
+                type="button"
+                onClick={onExit}
+                className="h-11 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
+              >
+                Back to Today
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleRestart}
+              className={`h-11 px-6 rounded-xl text-sm font-semibold ${
+                isSession
+                  ? 'bg-white border border-slate-200 text-slate-800 hover:border-slate-300'
+                  : 'bg-slate-900 hover:bg-slate-800 text-white'
+              }`}
+            >
+              {filterPool === 'today' ? 'Check for more cards' : 'Go through again'}
+            </button>
           </div>
         </div>
-
-        <button
-          onClick={handleRestart}
-          className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-sm shadow-md transition-colors cursor-pointer"
-        >
-          {filterPool === 'today' ? 'Check for more cards' : 'Review deck again'}
-        </button>
       </div>
     );
   }
 
+  const ratingButtons: Array<{ rating: ReviewRating; label: string; key: string; tone: string }> = [
+    { rating: 'again', label: 'Again', key: '1', tone: 'hover:border-rose-300 hover:bg-rose-50 text-rose-700' },
+    { rating: 'hard', label: 'Hard', key: '2', tone: 'hover:border-amber-300 hover:bg-amber-50 text-amber-800' },
+    { rating: 'good', label: 'Good', key: '3', tone: 'hover:border-slate-400 hover:bg-slate-50 text-slate-900' },
+    { rating: 'easy', label: 'Easy', key: '4', tone: 'hover:border-emerald-300 hover:bg-emerald-50 text-emerald-700' }
+  ];
+
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      {/* SaaS Controls Header */}
-      <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-        {/* Practice Mode Selector */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          {(['hanzi-to-english', 'english-to-hanzi', 'pinyin-to-hanzi', 'audio-to-hanzi'] as FlashcardMode[]).map((m) => (
-            <button
-              key={m}
-              onClick={() => {
-                setMode(m);
-                setIsFlipped(false);
-              }}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                mode === m
-                  ? 'bg-slate-900 text-white shadow-xs font-bold'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/70'
-              }`}
-            >
-              {m === 'hanzi-to-english' && 'Hanzi → Meaning'}
-              {m === 'english-to-hanzi' && 'Meaning → Hanzi'}
-              {m === 'pinyin-to-hanzi' && 'Pinyin → Hanzi'}
-              {m === 'audio-to-hanzi' && 'Audio → Hanzi'}
-            </button>
-          ))}
+    <div className={`max-w-xl mx-auto ${isSession ? 'min-h-dvh flex flex-col pb-safe' : ''}`}>
+      {topBar}
+      {!isSession && (
+        <div className="flex items-center justify-between text-[13px] text-slate-500 mb-3 px-1">
+          <span className="font-mono">
+            {currentIndex + 1} / {deck.length}
+          </span>
+          <span>HSK {getWordLevel(currentWord)}</span>
         </div>
+      )}
 
-        {/* Filter Controls */}
-        <div className="flex items-center justify-between sm:justify-end gap-2">
-          <select
-            value={filterPool}
-            onChange={(e) => {
-              setFilterPool(e.target.value as DeckPool);
-              setCurrentIndex(0);
-            }}
-            className="flex-1 sm:flex-none py-1.5 px-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 cursor-pointer"
-          >
-            <option value="today">
-              Today&apos;s review ({todaySummary.due} due + {todaySummary.fresh} new)
-            </option>
-            <option value="all">All words ({words.length})</option>
-            <option value="learning">In Learning</option>
-            <option value="difficult">Difficult Only</option>
-            <option value="favorites">★ Favorites Only</option>
-          </select>
-
-          <button
-            onClick={() => {
-              setIsShuffled(!isShuffled);
-              setCurrentIndex(0);
-              playSound('click');
-            }}
-            title={isShuffled ? 'Shuffle is active' : 'Shuffle is off'}
-            className={`p-1.5 rounded-xl border transition-colors cursor-pointer shrink-0 ${
-              isShuffled ? 'bg-indigo-50 text-indigo-600 border-indigo-200 font-bold' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-            }`}
-          >
-            <Shuffle className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Progress Bar & Header Stats */}
-      <div className="flex items-center justify-between text-xs text-slate-500 font-semibold px-1">
-        <span>
-          Card <strong className="text-slate-900 font-mono">{currentIndex + 1}</strong> <span className="text-slate-400 font-mono">/ {deck.length}</span>
-        </span>
-        <div className="w-40 sm:w-56 bg-slate-200/80 h-2 rounded-full overflow-hidden">
-          <div 
-            className="bg-slate-900 h-full transition-all duration-300 rounded-full"
-            style={{ width: `${((currentIndex + 1) / deck.length) * 100}%` }}
-          />
-        </div>
-        <span className="text-slate-400 font-mono text-[11px]">
-          HSK {getWordLevel(currentWord)} #{currentWord.id}
-        </span>
-      </div>
-
-      {/* Flashcard Area */}
-      <motion.div
+      {/* The card */}
+      <div
         id="flashcard-container"
+        role="button"
+        tabIndex={0}
+        aria-label={isFlipped ? 'Answer shown' : 'Show answer'}
         onClick={handleFlip}
-        whileHover={{ scale: 1.008 }}
-        whileTap={{ scale: 0.992 }}
-        className="cursor-pointer select-none touch-manipulation perspective-1000"
+        className={`cursor-pointer select-none touch-manipulation outline-none ${isSession ? 'flex-1 flex sm:flex-none' : ''}`}
       >
-        <div
-          className={`min-h-[340px] sm:min-h-[380px] w-full rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-lg p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 relative ${
-            isFlipped ? 'bg-linear-to-b from-slate-50/50 via-white to-white' : ''
-          }`}
-        >
-          {/* Card Top Metadata */}
+        <div className="min-h-[360px] sm:min-h-[420px] w-full rounded-[24px] bg-white border border-slate-200/90 shadow-sm p-5 sm:p-7 flex flex-col">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 bg-slate-100 text-slate-700 text-[10px] font-bold rounded-md uppercase tracking-wider border border-slate-200">
-                {currentWord.category}
-              </span>
-              <span className="px-2.5 py-0.5 bg-slate-50 text-slate-500 text-[10px] font-bold rounded-md font-mono">
-                #{currentWord.id}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-              <motion.button
-                whileHover={{ scale: 1.15 }}
-                whileTap={{ scale: 0.9 }}
+            <span className="text-[12px] text-slate-500">{currentWord.category}</span>
+            <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
                 onClick={() => onToggleFavorite(currentWord.id)}
-                className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
-                  isFavorite ? 'bg-amber-50 text-amber-500 border-amber-300' : 'bg-slate-50 text-slate-400 border-slate-200 hover:text-amber-500'
+                aria-label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+                aria-pressed={isFavorite}
+                className={`w-9 h-9 rounded-full flex items-center justify-center hover:bg-slate-100 ${
+                  isFavorite ? 'text-amber-500' : 'text-slate-400'
                 }`}
               >
-                <Star className={`w-4 h-4 ${isFavorite ? 'fill-amber-500' : ''}`} />
-              </motion.button>
-              <motion.button
-                whileHover={{ scale: 1.15 }}
-                whileTap={{ scale: 0.9 }}
+                <Star className={`w-[18px] h-[18px] ${isFavorite ? 'fill-amber-400' : ''}`} />
+              </button>
+              <button
+                type="button"
                 onClick={() => speakChinese(currentWord.hanzi, settings.audioSpeed)}
-                className="w-9 h-9 bg-slate-100 text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Play sound"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100"
               >
-                <Volume2 className="w-4 h-4" />
-              </motion.button>
+                <Volume2 className="w-[18px] h-[18px]" />
+              </button>
             </div>
           </div>
 
-          {/* Card Center Content */}
-          <div className="text-center py-6 space-y-3">
+          <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
             {!isFlipped ? (
-              /* FRONT OF CARD */
-              <motion.div
-                key="front"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.2 }}
-              >
+              <motion.div key="front" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {mode === 'hanzi-to-english' && (
-                  <div className="text-7xl sm:text-8xl font-bold text-slate-900 mb-2 tracking-tight font-hanzi">
-                    {currentWord.hanzi}
-                  </div>
+                  <div className="text-[76px] sm:text-[96px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
                 )}
-
                 {mode === 'english-to-hanzi' && (
-                  <div className="space-y-3">
-                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                      Translate to Chinese:
-                    </div>
-                    <div className="text-3xl sm:text-4xl font-light text-slate-800 italic">
-                      {currentWord.english}
-                    </div>
+                  <div>
+                    <div className="text-[13px] text-slate-500 mb-3">Say or write it in Chinese</div>
+                    <div className="text-[28px] sm:text-[34px] text-slate-900 leading-snug">{currentWord.english}</div>
                   </div>
                 )}
-
                 {mode === 'pinyin-to-hanzi' && (
-                  <div className="space-y-3">
-                    <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                      Read Pinyin:
-                    </div>
-                    <div className="text-4xl sm:text-5xl font-semibold text-indigo-600">
-                      {currentWord.pinyin}
-                    </div>
+                  <div>
+                    <div className="text-[13px] text-slate-500 mb-3">Which word is this?</div>
+                    <div className="text-[40px] sm:text-[48px] font-medium text-indigo-700">{currentWord.pinyin}</div>
                   </div>
                 )}
-
                 {mode === 'audio-to-hanzi' && (
-                  <div className="space-y-3">
-                    <motion.div 
-                      whileHover={{ scale: 1.05 }}
-                      className="w-20 h-20 bg-slate-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto border border-slate-200 shadow-inner"
-                    >
-                      <Volume2 className="w-10 h-10" />
-                    </motion.div>
-                    <p className="text-sm font-semibold text-slate-600">
-                      Listen and recall the character
-                    </p>
+                  <div>
+                    <div className="w-20 h-20 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center mx-auto">
+                      <Volume2 className="w-9 h-9" />
+                    </div>
+                    <p className="text-[15px] text-slate-500 mt-4">Listen, then recall the word</p>
                   </div>
                 )}
-
-                <div className="text-xs text-slate-400 mt-6 font-medium flex items-center justify-center gap-1.5">
-                  <RotateCw className="w-3.5 h-3.5" />
-                  <span>Click or press <kbd className="kbd-shortcut mx-1">Space</kbd> to reveal</span>
-                </div>
               </motion.div>
             ) : (
-              /* BACK OF CARD */
-              <motion.div 
-                key="back"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-3"
-              >
-                <div className="text-6xl sm:text-7xl font-bold text-slate-900 tracking-tight font-hanzi">
-                  {currentWord.hanzi}
-                </div>
-                <div className="flex items-center justify-center gap-2">
-                  <div className="text-2xl font-semibold text-indigo-600">
-                    {currentWord.pinyin}
-                  </div>
-                  <motion.button
-                    whileHover={{ scale: 1.15 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      speakChinese(currentWord.hanzi, settings.audioSpeed);
-                    }}
-                    className="w-7 h-7 bg-slate-100 text-slate-600 hover:text-indigo-600 rounded-lg flex items-center justify-center transition-colors"
-                  >
-                    <Volume2 className="w-3.5 h-3.5" />
-                  </motion.button>
-                </div>
-                <div className="text-2xl sm:text-3xl font-light text-slate-700 italic">
-                  {currentWord.english}
-                </div>
-
-                {/* Example sentence on back */}
-                <div className="mt-4 w-full max-w-lg mx-auto bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-left">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                    Example Sentence
-                  </div>
-                  <div className="text-base sm:text-lg text-slate-900 mb-1 font-medium font-hanzi">
-                    {currentWord.example.hanzi}
-                  </div>
-                  <div className="text-xs text-indigo-600 mb-1 font-mono">
-                    {currentWord.example.pinyin}
-                  </div>
-                  <div className="text-xs text-slate-600 font-medium">
-                    {currentWord.example.english}
-                  </div>
+              <motion.div key="back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }} className="w-full">
+                <div className="text-[60px] sm:text-[76px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
+                <div className="text-[22px] text-indigo-700 mt-3">{currentWord.pinyin}</div>
+                <div className="text-[19px] sm:text-[21px] text-slate-700 mt-1.5">{currentWord.english}</div>
+                <div className="mt-6 text-left rounded-2xl bg-slate-50 p-4 max-w-md mx-auto">
+                  <div className="text-[17px] text-slate-900 font-hanzi leading-relaxed">{currentWord.example.hanzi}</div>
+                  <div className="text-[13px] text-slate-500 mt-1">{currentWord.example.pinyin}</div>
+                  <div className="text-[14px] text-slate-700 mt-1">{currentWord.example.english}</div>
                 </div>
               </motion.div>
             )}
           </div>
 
-          {/* Card Bottom Hint */}
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span className="capitalize font-medium">{currentWord.partOfSpeech}</span>
-            <span className="font-semibold text-slate-700">{isFlipped ? 'Answer Revealed' : 'Tap to Flip'}</span>
+          <div className="text-center text-[12px] text-slate-400 h-4">
+            {!isFlipped && (
+              <span>
+                Tap the card<span className="hidden sm:inline"> or press <kbd className="kbd-shortcut">Space</kbd></span>
+              </span>
+            )}
+            {isFlipped && <span className="capitalize">{currentWord.partOfSpeech}</span>}
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Spaced repetition rating buttons; each shows when the card will come back */}
-      {isFlipped ? (
-        <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
-          <motion.button
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => handleRate('again')}
-            className="py-3 px-2 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200/90 hover:border-rose-200 font-bold text-xs flex flex-col items-center gap-1 transition-all shadow-xs cursor-pointer"
-          >
-            <div className="flex items-center gap-1">
-              <span>Again</span>
-              <kbd className="kbd-shortcut text-[9px] py-0 px-1">1</kbd>
+      {/* Answer buttons */}
+      <div className={`mt-4 ${isSession ? 'mb-2' : ''}`}>
+        {isFlipped ? (
+          <>
+            <div className="grid grid-cols-4 gap-2">
+              {ratingButtons.map((b) => (
+                <button
+                  key={b.rating}
+                  type="button"
+                  onClick={() => handleRate(b.rating)}
+                  className={`h-16 rounded-2xl bg-white border border-slate-200 flex flex-col items-center justify-center gap-0.5 transition-colors ${b.tone}`}
+                >
+                  <span className="text-[14px] font-semibold">{b.label}</span>
+                  <span className="text-[11px] text-slate-500 font-mono">{intervals?.[b.rating]}</span>
+                </button>
+              ))}
             </div>
-            <span className="text-[10px] opacity-75 font-mono">{intervals?.again}</span>
-          </motion.button>
-          
-          <motion.button
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => handleRate('hard')}
-            className="py-3 px-2 rounded-xl bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-200/90 hover:border-amber-200 font-bold text-xs flex flex-col items-center gap-1 transition-all shadow-xs cursor-pointer"
+            <p className="hidden sm:block text-center text-[12px] text-slate-400 mt-3">
+              How well did you remember it? Keys <kbd className="kbd-shortcut">1</kbd> to <kbd className="kbd-shortcut">4</kbd>. The time
+              shows when you&apos;ll see it again.
+            </p>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={handleFlip}
+            className="w-full h-16 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-[15px] font-semibold transition-colors"
           >
-            <div className="flex items-center gap-1">
-              <span>Hard</span>
-              <kbd className="kbd-shortcut text-[9px] py-0 px-1">2</kbd>
-            </div>
-            <span className="text-[10px] opacity-75 font-mono">{intervals?.hard}</span>
-          </motion.button>
-
-          <motion.button
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => handleRate('good')}
-            className="py-3 px-2 rounded-xl bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/90 hover:border-indigo-200 font-bold text-xs flex flex-col items-center gap-1 transition-all shadow-xs cursor-pointer"
-          >
-            <div className="flex items-center gap-1">
-              <span>Good</span>
-              <kbd className="kbd-shortcut text-[9px] py-0 px-1">3</kbd>
-            </div>
-            <span className="text-[10px] opacity-75 font-mono">{intervals?.good}</span>
-          </motion.button>
-
-          <motion.button
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => handleRate('easy')}
-            className="py-3 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 font-bold text-xs flex flex-col items-center gap-1 shadow-sm transition-all cursor-pointer"
-          >
-            <div className="flex items-center gap-1">
-              <span>Easy</span>
-              <kbd className="bg-slate-700 text-slate-200 text-[9px] py-0 px-1 rounded font-mono">4</kbd>
-            </div>
-            <span className="text-[10px] opacity-85 font-mono text-emerald-300">{intervals?.easy}</span>
-          </motion.button>
-        </div>
-      ) : (
-        /* Flip Prompt Button */
-        <motion.button
-          whileHover={{ y: -1 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={handleFlip}
-          className="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <RotateCw className="w-4 h-4" />
-          <span>Show Answer</span>
-          <kbd className="bg-slate-800 text-slate-300 text-[10px] py-0.5 px-2 rounded font-mono ml-1">Space</kbd>
-        </motion.button>
-      )}
+            Show answer
+          </button>
+        )}
+      </div>
     </div>
   );
 };

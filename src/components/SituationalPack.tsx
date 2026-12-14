@@ -21,13 +21,16 @@ interface SituationalPackProps {
   settings: AppSettings;
   onSelectWord: (word: HSKWord) => void;
   onRewardXP: (xp: number) => void;
+  /** Dialogue to open first (e.g. the one suggested on the Today screen). */
+  initialDialogueId?: string;
 }
 
 export const SituationalPack: React.FC<SituationalPackProps> = ({
   words,
   settings,
   onSelectWord,
-  onRewardXP
+  onRewardXP,
+  initialDialogueId
 }) => {
   const currentLevel = settings.currentLevel || 1;
 
@@ -39,7 +42,9 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
 
   const displayPacks = relevantDialogues.length > 0 ? relevantDialogues : SITUATIONAL_PACKS;
 
-  const [selectedSituationId, setSelectedSituationId] = useState<string>(displayPacks[0].id);
+  const [selectedSituationId, setSelectedSituationId] = useState<string>(
+    initialDialogueId && displayPacks.some((p) => p.id === initialDialogueId) ? initialDialogueId : displayPacks[0].id
+  );
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
   const [isPlayingFull, setIsPlayingFull] = useState(false);
   const [showPinyin, setShowPinyin] = useState(true);
@@ -91,17 +96,17 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       {/* Category Horizontal Scroll Cards */}
       <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
         <div className="flex items-center justify-between">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="text-xs font-semibold text-slate-400">
             {showingReviewDialogues
               ? `HSK ${currentLevel} dialogues are coming soon. Review these HSK 1-2 dialogues:`
-              : `Select HSK ${currentLevel} Real-World Situational Dialogue:`}
+              : `Choose a dialogue`}
           </div>
-          <span className="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
-            {displayPacks.length} Dialogues
+          <span className="text-[12px] text-slate-500">
+            {displayPacks.length} at HSK {currentLevel}
           </span>
         </div>
         <ScrollableRow idPrefix="scenarios-list" ariaLabel="Situational Dialogues" contentClassName="gap-2 py-0.5">
@@ -118,12 +123,12 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
                 }}
                 className={`flex items-center gap-2 px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition shrink-0 cursor-pointer select-none ${
                   isSelected
-                    ? levelStyle.solidStrong
+                    ? 'bg-slate-900 text-white border-slate-900'
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 <span>{sit.title}</span>
-                <span className="text-[11px] opacity-80">({sit.titleEn})</span>
+                <span className="text-[12px] opacity-80">({sit.titleEn})</span>
               </button>
             );
           })}
@@ -131,17 +136,17 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
       </div>
 
       {/* Main Dialogue Box */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
         {/* Dialogue Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-2">
-              <span className={`px-2.5 py-0.5 rounded-full border text-xs font-bold ${levelStyle.badge}`}>
+              <span className={`px-2.5 py-0.5 rounded-full border text-xs font-semibold ${levelStyle.badge}`}>
                 HSK {dialogueLevel} Scenario
               </span>
               <span className="text-xs font-medium text-slate-500">{currentDialogue.category}</span>
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 mt-1">
+            <h2 className="text-2xl font-semibold text-slate-900 mt-1">
               {currentDialogue.title} · {currentDialogue.titleEn}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">{currentDialogue.description}</p>
@@ -151,7 +156,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePlayFullDialogue}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition cursor-pointer select-none ${
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer select-none ${
                 isPlayingFull
                   ? `${levelStyle.solid} animate-pulse`
                   : 'bg-slate-900 hover:bg-slate-800 text-white'
@@ -198,7 +203,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
               >
                 {/* Speaker Avatar */}
                 <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shadow-xs flex-shrink-0 ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-xs shadow-xs flex-shrink-0 ${
                     isSpeakerA
                       ? levelStyle.avatar
                       : 'bg-slate-100 text-slate-700 border border-slate-200'
@@ -219,13 +224,13 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-4 mb-1">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase">
+                    <span className="text-[12px] font-semibold text-slate-400 uppercase">
                       {line.speaker}
                     </span>
                     <Volume2 className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition" />
                   </div>
 
-                  <div className="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+                  <div className="text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed">
                     {line.hanzi}
                   </div>
 
@@ -248,7 +253,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
 
         {/* Target Vocabulary in Dialogue */}
         <div className="pt-4 border-t border-slate-200 space-y-2">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+          <div className="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
             <span>Target HSK {dialogueLevel} Vocabulary in this Scenario:</span>
           </div>
@@ -264,7 +269,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
                   className="px-3 py-1.5 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 transition flex items-center gap-1 shadow-2xs cursor-pointer select-none"
                 >
                   <span>{wObj.hanzi}</span>
-                  <span className="text-[10px] text-slate-400 font-mono">({wObj.pinyin})</span>
+                  <span className="text-[12px] text-slate-400 font-mono">({wObj.pinyin})</span>
                 </button>
               );
             })}
