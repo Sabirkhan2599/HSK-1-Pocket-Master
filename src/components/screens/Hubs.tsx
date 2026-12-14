@@ -48,10 +48,10 @@ export const PracticeHub: React.FC<HubProps> = ({ level, onNavigate }) => {
 
       <SectionTitle>Skills</SectionTitle>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-        <SkillTile icon={Headphones} tone="blue" title="Listening" description="Hear a word or tone and choose the answer." onClick={() => onNavigate('practice/listening')} />
-        <SkillTile icon={Mic} tone="green" title="Speaking" badge="Beta" description="Say a word aloud. Best in Chrome and Edge." onClick={() => onNavigate('practice/speaking')} />
-        <SkillTile icon={PenTool} tone="amber" title="Writing" description="Type the pinyin, or draw it on a grid." onClick={() => onNavigate('practice/writing')} />
-        <SkillTile icon={BookMarked} tone="plum" title="Reading" description="Fill the gap, check the meaning, true or false." onClick={() => onNavigate('practice/reading')} />
+        <SkillTile icon={Headphones} tone="blue" hanzi="听" title="Listening" description="Hear a word or tone and choose the answer." onClick={() => onNavigate('practice/listening')} />
+        <SkillTile icon={Mic} tone="green" hanzi="说" title="Speaking" badge="Beta" description="Say a word aloud. Best in Chrome and Edge." onClick={() => onNavigate('practice/speaking')} />
+        <SkillTile icon={PenTool} tone="amber" hanzi="写" title="Writing" description="Type the pinyin, or draw it on a grid." onClick={() => onNavigate('practice/writing')} />
+        <SkillTile icon={BookMarked} tone="plum" hanzi="读" title="Reading" description="Fill the gap, check the meaning, true or false." onClick={() => onNavigate('practice/reading')} />
       </div>
 
       <SectionTitle>More</SectionTitle>

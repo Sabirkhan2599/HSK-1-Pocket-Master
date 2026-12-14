@@ -262,3 +262,8 @@
     transform: none;
   }
 }
+
+/* Keep focus rings inside rounded nav items */
+nav button:focus-visible {
+  outline-offset: -2px;
+}

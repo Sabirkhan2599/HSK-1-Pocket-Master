@@ -7,6 +7,7 @@ import {
   Headphones,
   Lock,
   MessageSquareQuote,
+  Sparkles,
   Mic,
   PenTool,
   PartyPopper,
@@ -27,7 +28,7 @@ interface TodayScreenProps {
   words: HSKWord[];
   progressMap: Record<number, WordProgress>;
   stats: UserStats;
-  queue: { due: number; fresh: number };
+  queue: { due: number; fresh: number; nextIds?: number[] };
   onNavigate: (screen: Screen) => void;
   onOpenDialogue: (id: string) => void;
 }
@@ -64,7 +65,7 @@ function unitName(unitWords: HSKWord[]): string {
 }
 
 /** A circle that fills up as the daily goal is reached. */
-const GoalRing: React.FC<{ value: number; max: number; size?: number }> = ({ value, max, size = 116 }) => {
+const GoalRing: React.FC<{ value: number; max: number; size?: number; light?: boolean }> = ({ value, max, size = 116, light = false }) => {
   const stroke = 10;
   const r = size / 2 - stroke;
   const c = 2 * Math.PI * r;
@@ -72,13 +73,19 @@ const GoalRing: React.FC<{ value: number; max: number; size?: number }> = ({ val
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${value} of ${max} cards today`}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(255 255 255 / 0.22)" strokeWidth={stroke} />
+        <defs>
+          <linearGradient id="goalGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f59e3b" />
+            <stop offset="1" stopColor="#b84a30" />
+          </linearGradient>
+        </defs>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={light ? 'rgb(255 255 255 / 0.22)' : '#f6e5df'} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#fff"
+          stroke={light ? '#fff' : 'url(#goalGrad)'}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -87,8 +94,8 @@ const GoalRing: React.FC<{ value: number; max: number; size?: number }> = ({ val
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-tight">
-        <span className="text-[26px] font-extrabold font-mono">{Math.min(value, max)}</span>
-        <span className="text-[11px] opacity-80">of {max} today</span>
+        <span className={`text-[26px] font-extrabold font-mono ${light ? '' : 'text-slate-900'}`}>{Math.min(value, max)}</span>
+        <span className={`text-[11px] ${light ? 'opacity-80' : 'text-slate-500'}`}>of {max} cards</span>
       </div>
     </div>
   );
@@ -117,14 +124,15 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
 
   // The level split into units of 20 words, in the order new words are taught
   const units = useMemo(() => {
-    const list: Array<{ index: number; name: string; started: number; total: number }> = [];
+    const list: Array<{ index: number; name: string; started: number; total: number; preview: string[] }> = [];
     for (let i = 0; i < words.length; i += UNIT_SIZE) {
       const slice = words.slice(i, i + UNIT_SIZE);
       list.push({
         index: list.length,
         name: unitName(slice),
         started: slice.filter((w) => !isNewWord(progressMap[w.id])).length,
-        total: slice.length
+        total: slice.length,
+        preview: slice.slice(0, 3).map((w) => w.hanzi)
       });
     }
     return list;
@@ -134,9 +142,10 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
     units.findIndex((u) => u.started < u.total)
   );
   const allUnitsDone = units.length > 0 && units.every((u) => u.started === u.total);
-  // Show a window of up to 7 units around the current one
-  const windowStart = Math.max(0, Math.min(currentUnit - 2, units.length - 7));
-  const visibleUnits = units.slice(windowStart, windowStart + 7);
+  // The current unit, one before it (if any) and the next ones
+  const windowStart = Math.max(0, Math.min(currentUnit - 1, units.length - 4));
+  const visibleUnits = units.slice(windowStart, windowStart + 4);
+  const nextWords = (queue.nextIds || []).map((id) => words.find((w) => w.id === id)).filter((w): w is HSKWord => !!w);
 
   const dueTomorrow = useMemo(() => {
     const tomorrow = new Date(now);
@@ -185,41 +194,66 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
         ? `Review ${queue.due} ${queue.due === 1 ? 'word' : 'words'}`
         : `Learn ${queue.fresh} new ${queue.fresh === 1 ? 'word' : 'words'}`;
 
-  const weekCard = (
-          <Card className="p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[16px] font-bold text-slate-900">Last 7 days</h2>
-              <span className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-[#fff1e3] text-[12.5px] font-bold text-[#d45f1c]">
-                <Flame className="w-3.5 h-3.5" fill="currentColor" />
-                {stats.streakDays > 0 ? `${stats.streakDays} day streak` : 'Start a streak'}
-              </span>
-            </div>
-            <ol className="flex justify-between mt-4">
-              {week.map((d) => (
-                <li key={d.key} className="flex flex-col items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
-                  <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      d.done
-                        ? 'flame-fill text-white'
-                        : d.isToday
-                          ? 'bg-white border-2 border-dashed border-[#e0662a] text-[#e0662a]'
-                          : 'bg-[#f1ebe3] text-slate-300'
-                    }`}
-                  >
-                    {d.done ? <Check className="w-4 h-4" strokeWidth={3} /> : d.isToday ? <Flame className="w-3.5 h-3.5" fill="currentColor" /> : null}
-                  </span>
-                  {d.label}
-                </li>
-              ))}
-            </ol>
-          </Card>
+  const cardsLeft = Math.max(0, goal - doneToday);
+
+  // Daily goal + streak, one card
+  const goalCard = (
+    <Card className="p-5">
+      <div className="flex items-center gap-4">
+        <GoalRing value={doneToday} max={goal} size={92} />
+        <div className="min-w-0">
+          <h2 className="text-[16px] font-bold text-slate-900">Daily goal</h2>
+          <p className="text-[13px] text-slate-500 mt-0.5 leading-snug">
+            {cardsLeft > 0 ? `${cardsLeft} more ${cardsLeft === 1 ? 'card' : 'cards'} to reach today's goal.` : 'Goal reached. Brilliant!'}
+          </p>
+          <span className="inline-flex items-center gap-1 mt-2 h-7 px-2.5 rounded-full bg-[#fff1e3] text-[12.5px] font-bold text-[#d45f1c]">
+            <Flame className="w-3.5 h-3.5" fill="currentColor" />
+            {stats.streakDays > 0 ? `${stats.streakDays} day streak` : 'Start a streak'}
+          </span>
+        </div>
+      </div>
+      <ol className="flex justify-between mt-5 pt-4 border-t border-slate-100" aria-label="Last 7 days">
+        {week.map((d) => (
+          <li key={d.key} className="flex flex-col items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                d.done
+                  ? 'flame-fill text-white shadow-[0_4px_10px_-4px_rgb(224_102_42/0.7)]'
+                  : d.isToday
+                    ? 'bg-white border-2 border-dashed border-[#e0662a] text-[#e0662a]'
+                    : 'bg-[#f1ebe3] text-slate-300'
+              }`}
+            >
+              {d.done ? <Check className="w-4 h-4" strokeWidth={3} /> : d.isToday ? <Flame className="w-3.5 h-3.5" fill="currentColor" /> : null}
+            </span>
+            {d.label}
+          </li>
+        ))}
+      </ol>
+    </Card>
   );
 
   return (
     <Page wide>
-      <div className="mb-5 sm:mb-7">
-        <p className="text-[13px] font-medium text-slate-500">{dateLabel}</p>
-        <h1 className="text-[28px] sm:text-[36px] leading-tight font-extrabold tracking-tight text-slate-900 mt-0.5">{greeting(now)}</h1>
+      <div className="mb-5 sm:mb-7 flex items-end justify-between gap-4">
+        <div>
+          <p className="text-[13px] font-medium text-slate-500">{dateLabel}</p>
+          <h1 className="text-[28px] sm:text-[36px] leading-tight font-extrabold tracking-tight text-slate-900 mt-0.5">{greeting(now)}</h1>
+        </div>
+        <div className="hidden md:flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white border border-[var(--card-border)] shadow-xs text-[13px] font-bold text-slate-800">
+            <Flame className="w-4 h-4 text-[#e0662a]" fill="currentColor" />
+            <span className="font-mono">{stats.streakDays}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white border border-[var(--card-border)] shadow-xs text-[13px] font-bold text-slate-800">
+            <Sparkles className="w-4 h-4 text-[#d98a1c]" />
+            <span className="font-mono">{stats.xp.toLocaleString()}</span> XP
+          </span>
+          <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white border border-[var(--card-border)] shadow-xs text-[13px] font-bold text-slate-800">
+            <span className="font-hanzi text-emerald-600">字</span>
+            <span className="font-mono">{levelProgress.started}</span> words
+          </span>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_330px] gap-4 sm:gap-6">
@@ -227,46 +261,72 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
         <div className="flex flex-col gap-4 sm:gap-6 min-w-0">
           {/* The one thing to do today */}
           {total > 0 ? (
-            <section className="hero-card pop-in relative overflow-hidden rounded-[26px] p-5 sm:p-7">
-              <span
-                className="font-hanzi absolute -right-3 -top-10 text-[150px] sm:text-[190px] leading-none font-bold text-white/[0.09] select-none pointer-events-none"
-                aria-hidden="true"
-              >
-                学
-              </span>
-              <div className="relative flex items-start justify-between gap-4">
-                <div className="min-w-0">
+            <section className="hero-card pop-in relative overflow-hidden rounded-[28px] p-5 sm:p-8">
+              {/* Soft light and seal-grid decoration */}
+              <span aria-hidden="true" className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-white/[0.07]" />
+              <span aria-hidden="true" className="absolute right-24 -bottom-32 w-72 h-72 rounded-full bg-black/[0.08]" />
+              <div className="relative flex items-center justify-between gap-6">
+                <div className="min-w-0 flex-1">
                   <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-white/[0.17] text-[12.5px] font-bold">
                     <Flame className="w-3.5 h-3.5" fill="currentColor" /> Day {stats.streakDays + (stats.lastActiveDate === todayKey ? 0 : 1)}
                   </span>
                   <p className="text-[13px] font-semibold opacity-85 mt-4">{config.name} · Today&apos;s session</p>
-                  <h2 className="text-[23px] sm:text-[30px] font-extrabold tracking-tight leading-[1.15] mt-1">{heroTitle}</h2>
+                  <h2 className="text-[25px] sm:text-[32px] font-extrabold tracking-tight leading-[1.12] mt-1">{heroTitle}</h2>
                   <p className="text-[14px] opacity-80 mt-2.5">
                     About {estimateMinutes(queue.due, queue.fresh)} min
                     {queue.fresh > 0 && unitLabel ? ` · ${unitLabel}` : ''}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('review')}
+                    className="mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-2xl bg-white text-indigo-800 text-[16px] font-bold shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)] hover:bg-[#fff8f5] active:scale-[0.98] transition-transform"
+                  >
+                    {doneToday > 0 ? 'Continue session' : 'Start session'}
+                    <ArrowRight className="w-[18px] h-[18px]" strokeWidth={2.5} />
+                  </button>
                 </div>
-                <div className="hidden sm:block">
-                  <GoalRing value={doneToday} max={goal} />
-                </div>
-                <div className="sm:hidden -mr-1">
-                  <GoalRing value={doneToday} max={goal} size={84} />
-                </div>
+
+                {/* A peek at the next cards */}
+                {nextWords.length > 0 && (
+                  <div className="hidden sm:block relative w-[200px] h-[210px] shrink-0 mr-2" aria-hidden="true">
+                    {nextWords
+                      .slice(0, 3)
+                      .reverse()
+                      .map((w, i, arr) => {
+                        const depth = arr.length - 1 - i; // 0 = front card
+                        const rot = [3, -7, 11][depth];
+                        const shift = [0, -22, 22][depth];
+                        return (
+                          <div
+                            key={w.id}
+                            className="absolute inset-x-6 top-2 h-[180px] rounded-[20px] bg-white text-slate-900 shadow-[0_14px_30px_-12px_rgb(60_15_5/0.6)] flex flex-col items-center justify-center gap-2"
+                            style={{ transform: `translateX(${shift}px) rotate(${rot}deg)`, opacity: depth === 0 ? 1 : 0.9 - depth * 0.08 }}
+                          >
+                            {depth === 0 ? (
+                              <>
+                                <span className="font-hanzi text-[44px] leading-none">
+                                  {Array.from(w.hanzi).map((ch, j) => (
+                                    <span key={j} className={`tone-${w.tones[j] ?? 0}`}>
+                                      {ch}
+                                    </span>
+                                  ))}
+                                </span>
+                                <span className="text-[14px] font-semibold text-slate-500">{w.pinyin}</span>
+                                <span className="absolute bottom-3 text-[10.5px] font-bold uppercase tracking-wider text-indigo-600">Up next</span>
+                              </>
+                            ) : (
+                              <span className="font-hanzi text-[36px] leading-none text-slate-200">{w.hanzi}</span>
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('review')}
-                className="relative mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-2xl bg-white text-indigo-800 text-[16px] font-bold shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)] hover:bg-[#fff8f5] active:scale-[0.98] transition-transform"
-              >
-                {doneToday > 0 ? 'Continue session' : 'Start session'}
-                <ArrowRight className="w-[18px] h-[18px]" strokeWidth={2.5} />
-              </button>
             </section>
           ) : (
-            <section className="pop-in relative overflow-hidden rounded-[26px] p-5 sm:p-7 text-white bg-[radial-gradient(120%_140%_at_100%_0%,#4fae7c_0%,#2f8a5a_50%,#226b45_100%)] shadow-[0_18px_40px_-16px_rgb(35_110_70/0.55)]">
-              <span className="font-hanzi absolute -right-3 -top-10 text-[150px] sm:text-[190px] leading-none font-bold text-white/[0.1] select-none" aria-hidden="true">
-                好
-              </span>
+            <section className="pop-in relative overflow-hidden rounded-[28px] p-5 sm:p-8 text-white bg-[radial-gradient(120%_140%_at_100%_0%,#4fae7c_0%,#2f8a5a_50%,#226b45_100%)] shadow-[0_18px_40px_-16px_rgb(35_110_70/0.55)]">
+              <span aria-hidden="true" className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-white/[0.08]" />
               <div className="relative flex items-start gap-4">
                 <span className="w-12 h-12 shrink-0 rounded-full bg-white/20 flex items-center justify-center">
                   <PartyPopper className="w-6 h-6" />
@@ -290,86 +350,98 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, words, progress
             </section>
           )}
 
-          <div className="lg:hidden">{weekCard}</div>
+          <div className="lg:hidden">{goalCard}</div>
 
-          {/* Journey through the level */}
-          <Card className="p-5 sm:p-6">
-            <div className="flex items-start justify-between gap-3">
+          {/* Units of the level */}
+          <section>
+            <div className="flex items-end justify-between gap-3 mb-3">
               <div>
-                <h2 className="text-[17px] font-bold tracking-tight text-slate-900">Your {config.name} journey</h2>
+                <h2 className="text-[17px] font-bold tracking-tight text-slate-900">Your {config.name} path</h2>
                 <p className="text-[13px] text-slate-500 mt-0.5">
-                  {allUnitsDone ? 'Every unit started. ' : `Unit ${currentUnit + 1} of ${units.length} · `}
-                  <span className="font-mono">{levelProgress.started}</span> of <span className="font-mono">{words.length}</span> words
+                  {allUnitsDone ? 'Every unit started' : `Unit ${currentUnit + 1} of ${units.length}`} ·{' '}
+                  <span className="font-mono">{levelProgress.started}</span>/<span className="font-mono">{words.length}</span> words ·{' '}
+                  <span className="font-mono">{levelPct}%</span>
                 </p>
               </div>
-              <span className="shrink-0 h-7 px-2.5 rounded-full bg-emerald-50 text-emerald-700 text-[12.5px] font-bold flex items-center font-mono">
-                {levelPct}%
-              </span>
-            </div>
-
-            <ol className="flex items-center mt-5" aria-label="Units">
-              {visibleUnits.map((u, i) => {
-                const state = u.started === u.total ? 'done' : u.index === currentUnit ? 'current' : u.started > 0 ? 'partial' : 'locked';
-                return (
-                  <React.Fragment key={u.index}>
-                    <li
-                      title={`Unit ${u.index + 1}: ${u.name} (${u.started}/${u.total})`}
-                      className={`w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center text-[13px] font-extrabold font-mono ${
-                        state === 'done'
-                          ? 'bg-emerald-600 text-white'
-                          : state === 'current'
-                            ? 'bg-indigo-600 text-white ring-[5px] ring-indigo-100'
-                            : state === 'partial'
-                              ? 'bg-indigo-100 text-indigo-700'
-                              : 'bg-[#efe8de] text-slate-400'
-                      }`}
-                    >
-                      {state === 'done' ? <Check className="w-4 h-4" strokeWidth={3} /> : state === 'locked' ? <Lock className="w-3.5 h-3.5" strokeWidth={2.5} /> : u.index + 1}
-                    </li>
-                    {i < visibleUnits.length - 1 && (
-                      <li aria-hidden="true" className={`flex-1 h-1.5 mx-0.5 rounded-full ${state === 'done' ? 'bg-emerald-600' : 'bg-[#efe8de]'}`} />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </ol>
-            {units[currentUnit] && !allUnitsDone && (
-              <p className="mt-3 text-[13px] text-slate-600">
-                Now: <span className="font-semibold text-slate-900">{units[currentUnit].name}</span>
-                <span className="text-slate-400"> · </span>
-                <span className="font-mono">{units[currentUnit].started}</span>/<span className="font-mono">{units[currentUnit].total}</span> words started
-              </p>
-            )}
-            <div className="flex flex-wrap gap-x-5 gap-y-1 mt-4 pt-4 border-t border-slate-100 text-[13px] text-slate-600">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                <span className="font-mono font-bold text-slate-900">{levelProgress.known}</span> known well
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-400" />
-                <span className="font-mono font-bold text-slate-900">{levelProgress.learning}</span> learning
-              </span>
-              <button type="button" onClick={() => onNavigate('me')} className="ml-auto font-semibold text-indigo-700 hover:text-indigo-900">
+              <button type="button" onClick={() => onNavigate('me')} className="shrink-0 text-[13px] font-semibold text-indigo-700 hover:text-indigo-900">
                 See progress
               </button>
             </div>
-          </Card>
+            <ol className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-4 snap-x" aria-label="Units">
+              {visibleUnits.map((u) => {
+                const state = u.started === u.total ? 'done' : u.index === currentUnit ? 'current' : u.started > 0 ? 'partial' : 'locked';
+                const pct = Math.round((u.started / u.total) * 100);
+                return (
+                  <li
+                    key={u.index}
+                    className={`snap-start shrink-0 w-[180px] sm:w-auto rounded-[22px] p-4 flex flex-col gap-3 ${
+                      state === 'current'
+                        ? 'bg-white border-2 border-indigo-500 shadow-[0_10px_24px_-12px_rgb(168_69_44/0.45)]'
+                        : state === 'locked'
+                          ? 'bg-[#efe8de]/70 border border-transparent'
+                          : 'surface'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className={`text-[11px] font-bold uppercase tracking-wider ${state === 'current' ? 'text-indigo-600' : 'text-slate-500'}`}>
+                        Unit {u.index + 1}
+                      </span>
+                      <span
+                        className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                          state === 'done'
+                            ? 'bg-emerald-600 text-white'
+                            : state === 'current'
+                              ? 'bg-indigo-600 text-white'
+                              : state === 'partial'
+                                ? 'bg-indigo-100 text-indigo-700'
+                                : 'bg-white/70 text-slate-400'
+                        }`}
+                      >
+                        {state === 'done' ? (
+                          <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                        ) : state === 'locked' ? (
+                          <Lock className="w-3 h-3" strokeWidth={2.5} />
+                        ) : (
+                          <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
+                        )}
+                      </span>
+                    </div>
+                    <div className={`text-[14px] font-bold leading-snug min-h-[2.5em] ${state === 'locked' ? 'text-slate-500' : 'text-slate-900'}`}>{u.name}</div>
+                    <div className={`font-hanzi text-[20px] tracking-wide truncate ${state === 'locked' ? 'text-slate-400' : 'text-slate-700'}`}>
+                      {u.preview.join(' ')}
+                    </div>
+                    <div>
+                      <div className="h-1.5 rounded-full bg-slate-900/[0.07] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${state === 'done' ? 'bg-emerald-500' : 'bg-indigo-500'}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <div className="text-[11.5px] text-slate-500 mt-1.5 font-mono">
+                        {u.started}/{u.total} words
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
 
           {/* Skills */}
           <div>
             <SectionTitle>Practise your skills</SectionTitle>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <SkillTile icon={Headphones} tone="blue" title="Listening" description="Train your ear" onClick={() => onNavigate('practice/listening')} />
-              <SkillTile icon={Mic} tone="green" title="Speaking" description="Say it out loud" onClick={() => onNavigate('practice/speaking')} />
-              <SkillTile icon={PenTool} tone="amber" title="Writing" description="Draw characters" onClick={() => onNavigate('practice/writing')} />
-              <SkillTile icon={BookMarked} tone="plum" title="Reading" description="Read and choose" onClick={() => onNavigate('practice/reading')} />
+              <SkillTile icon={Headphones} tone="blue" hanzi="听" title="Listening" description="Train your ear" onClick={() => onNavigate('practice/listening')} />
+              <SkillTile icon={Mic} tone="green" hanzi="说" title="Speaking" description="Say it out loud" onClick={() => onNavigate('practice/speaking')} />
+              <SkillTile icon={PenTool} tone="amber" hanzi="写" title="Writing" description="Draw characters" onClick={() => onNavigate('practice/writing')} />
+              <SkillTile icon={BookMarked} tone="plum" hanzi="读" title="Reading" description="Read and choose" onClick={() => onNavigate('practice/reading')} />
             </div>
           </div>
         </div>
 
         {/* Side column */}
         <div className="flex flex-col gap-4 sm:gap-6 min-w-0">
-          <div className="hidden lg:block">{weekCard}</div>
+          <div className="hidden lg:block">{goalCard}</div>
 
           {/* Word of the day */}
           {wordOfDay && (

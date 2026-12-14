@@ -97,7 +97,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               {stats.streakDays > 0 ? `${stats.streakDays} day${stats.streakDays === 1 ? '' : 's'}` : 'No streak yet'}
             </div>
             <div className="text-[12px] text-slate-600">
-              {stats.streakDays > 0 ? 'Your streak. Keep it alive!' : 'Study today to start one.'}
+              {stats.streakDays > 0 ? 'Keep it going!' : 'Study today to start one.'}
             </div>
           </div>
         </div>

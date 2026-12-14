@@ -145,21 +145,33 @@ export const SkillTile: React.FC<{
   description: string;
   tone: Tone;
   badge?: string;
+  /** A large, faint Chinese character in the corner, e.g. 听 for Listening */
+  hanzi?: string;
   onClick: () => void;
-}> = ({ icon: Icon, title, description, tone, badge, onClick }) => (
+}> = ({ icon: Icon, title, description, tone, badge, hanzi, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`group relative text-left rounded-[22px] p-4 sm:p-5 min-h-[124px] flex flex-col justify-between gap-4 ring-2 ring-transparent transition-[box-shadow,transform] hover:-translate-y-0.5 ${TONES[tone].soft} ${TONES[tone].ring}`}
+    className={`group relative overflow-hidden text-left rounded-[22px] p-4 sm:p-5 min-h-[132px] flex flex-col justify-between gap-4 ring-2 ring-transparent transition-[box-shadow,transform] hover:-translate-y-0.5 ${TONES[tone].soft} ${TONES[tone].ring}`}
   >
-    <span className="flex items-start justify-between">
+    {hanzi && (
+      <span
+        aria-hidden="true"
+        className="font-hanzi absolute right-3 top-2 text-[64px] leading-none font-bold text-slate-900/[0.07] select-none pointer-events-none group-hover:scale-105 transition-transform"
+      >
+        {hanzi}
+      </span>
+    )}
+    <span className="relative flex items-start justify-between">
       <span className={`w-11 h-11 rounded-[14px] flex items-center justify-center shadow-sm ${TONES[tone].chip}`}>
         <Icon className="w-[22px] h-[22px]" />
       </span>
-      {badge && <span className="text-[11px] font-semibold text-slate-600 bg-white/70 rounded-full px-2 py-0.5">{badge}</span>}
     </span>
-    <span>
-      <span className="block text-[15px] font-bold text-slate-900">{title}</span>
+    <span className="relative">
+      <span className="flex items-center gap-1.5 text-[15px] font-bold text-slate-900">
+        {title}
+        {badge && <span className="text-[10.5px] font-semibold text-slate-600 bg-white/80 rounded-full px-1.5 py-px">{badge}</span>}
+      </span>
       <span className="block text-[12.5px] text-slate-600 mt-0.5 leading-snug">{description}</span>
     </span>
   </button>

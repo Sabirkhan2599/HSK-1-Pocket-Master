@@ -136,7 +136,7 @@ export function App() {
       progressMap,
       settings.newWordsPerDay ?? 10
     );
-    return { due: q.due.length, fresh: q.fresh.length };
+    return { due: q.due.length, fresh: q.fresh.length, nextIds: [...q.due, ...q.fresh].slice(0, 3) };
   }, [words, progressMap, settings.newWordsPerDay]);
 
   if (showOnboarding) {
