@@ -37,6 +37,16 @@ this project.
 
 None of the tools above ship with the app; they were only used to check the data.
 
+## Dialogues
+
+All 36 dialogues in `situations.ts` (12 for HSK 1, 8 each for HSK 2, 3 and 4) were written for
+HSK Pocket; the HSK 1 and HSK 2 ones were rewritten in December 2026 because some lines used
+words from higher levels and their word links pointed at the wrong words. Each line was checked
+automatically: its words must all be in the HSK list at or below the dialogue's level (names such
+as 北京 or 云南 aside), and its pinyin must line up with its characters. The word links are
+generated from the word lists, and tests check that every linked word appears in its line and is
+at or below the dialogue's level.
+
 ## Ids
 
 | Level | Words | Ids |
