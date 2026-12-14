@@ -188,7 +188,7 @@ export const wordsPart3: HSKWord[] = [
     english: 'outside',
     partOfSpeech: 'noun',
     category: 'Places & Transport',
-    tones: [4, 1],
+    tones: [4, 0],
     strokes: 10,
     example: {
       hanzi: '外边很冷，快进来吧。',
@@ -518,7 +518,7 @@ export const wordsPart3: HSKWord[] = [
     english: 'child, little friend',
     partOfSpeech: 'noun',
     category: 'Family & Friends',
-    tones: [3, 2, 0],
+    tones: [3, 2, 3],
     strokes: 15,
     example: {
       hanzi: '小朋友们在快乐地做游戏。',
@@ -713,7 +713,7 @@ export const wordsPart3: HSKWord[] = [
     english: 'student',
     partOfSpeech: 'noun',
     category: 'School & Learning',
-    tones: [2, 0],
+    tones: [2, 1],
     strokes: 13,
     example: {
       hanzi: '他是北京大学的学生。',

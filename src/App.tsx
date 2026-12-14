@@ -2,18 +2,21 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { getWordsByLevel, getAllWords } from './data/hskRegistry';
 import { HSKWord, WordProgress, LearningStatus, UserStats, AppSettings } from './types';
-import { 
-  loadWordProgressMap, 
-  saveWordProgressMap, 
-  loadUserStats, 
-  saveUserStats, 
-  loadSettings, 
-  saveSettings, 
-  updateWordStatus, 
+import {
+  loadWordProgressMap,
+  loadUserStats,
+  saveUserStats,
+  loadSettings,
+  saveSettings,
+  reviewWord,
+  setWordStatus,
   toggleWordFavorite,
-  DEFAULT_STATS,
+  markActiveToday,
+  clearAllProgress,
+  createDefaultStats,
   DEFAULT_SETTINGS
 } from './utils/storage';
+import { isDue, ReviewRating } from './utils/srs';
 import { Header } from './components/Header';
 import { WordList } from './components/WordList';
 import { WordModal } from './components/WordModal';
@@ -33,11 +36,11 @@ import { TabType } from './types';
 export function App() {
   const [activeTab, setActiveTab] = useState<TabType>('words');
   const [progressMap, setProgressMap] = useState<Record<number, WordProgress>>({});
-  const [stats, setStats] = useState<UserStats>(DEFAULT_STATS);
+  const [stats, setStats] = useState<UserStats>(() => createDefaultStats());
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [selectedWord, setSelectedWord] = useState<HSKWord | null>(null);
 
-  // Dynamic active words based on selected HSK Level (HSK 1: 150 words, HSK 2: 200 words)
+  // Words for the selected HSK 3.0 level (level 1: 300 words, level 2: 200 more words)
   const words = useMemo(() => {
     return getWordsByLevel(settings.currentLevel || 1);
   }, [settings.currentLevel]);
@@ -70,10 +73,22 @@ export function App() {
     });
   };
 
-  const handleUpdateStatus = (wordId: number, status: LearningStatus, isCorrect?: boolean) => {
-    const updatedMap = updateWordStatus(wordId, status, isCorrect);
-    setProgressMap({ ...updatedMap });
+  // Manual label change from the word details window or word list
+  const handleUpdateStatus = (wordId: number, status: LearningStatus) => {
+    setProgressMap({ ...setWordStatus(wordId, status) });
+  };
+
+  // Flashcard rating: updates the spaced-repetition schedule
+  const handleReview = (wordId: number, rating: ReviewRating) => {
+    const result = reviewWord(wordId, rating);
+    setProgressMap({ ...result.progressMap });
+    setStats(result.stats);
+  };
+
+  const reloadAllData = () => {
+    setProgressMap(loadWordProgressMap());
     setStats(loadUserStats());
+    setSettings(loadSettings());
   };
 
   const handleToggleFavorite = (wordId: number) => {
@@ -81,29 +96,29 @@ export function App() {
     setProgressMap(loadWordProgressMap());
   };
 
+  // Practice and games give XP and keep the streak alive, but do not count
+  // as flashcard reviews toward the daily goal.
   const handleRewardXP = (amount: number) => {
     setStats((prev) => {
-      const updated = { ...prev, xp: prev.xp + amount, todayReviewedCount: prev.todayReviewedCount + 1 };
+      const active = markActiveToday(prev);
+      const updated = { ...active, xp: active.xp + amount };
       saveUserStats(updated);
       return updated;
     });
   };
 
   const handleResetAllProgress = () => {
-    localStorage.clear();
-    const initialMap = loadWordProgressMap();
-    setProgressMap(initialMap);
-    setStats(DEFAULT_STATS);
-    setSettings(DEFAULT_SETTINGS);
+    clearAllProgress();
+    setProgressMap(loadWordProgressMap());
+    setStats(createDefaultStats());
+    setSettings({ ...DEFAULT_SETTINGS });
     playSound('click');
   };
 
-  // Count due for review for the currently active level
+  // Words due for spaced-repetition review today in the active level
   const reviewDueCount = useMemo(() => {
-    const currentWordIds = new Set(words.map((w) => w.id));
-    return (Object.values(progressMap) as WordProgress[]).filter(
-      (p) => p && currentWordIds.has(p.wordId) && (p.status === 'learning' || p.status === 'difficult')
-    ).length;
+    const now = new Date();
+    return words.filter((w) => isDue(progressMap[w.id], now)).length;
   }, [progressMap, words]);
 
   return (
@@ -149,7 +164,7 @@ export function App() {
                 words={words}
                 progressMap={progressMap}
                 settings={settings}
-                onUpdateStatus={handleUpdateStatus}
+                onReview={handleReview}
                 onToggleFavorite={handleToggleFavorite}
               />
             )}
@@ -215,13 +230,14 @@ export function App() {
                 onUpdateStats={handleUpdateStats}
                 onStartReview={() => setActiveTab('flashcards')}
                 onResetAllProgress={handleResetAllProgress}
+                onDataRestored={reloadAllData}
               />
             )}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {/* Word Details Modal with Tracing Canvas */}
+      {/* Word Details Modal with practice canvas */}
       {selectedWord && (
         <WordModal
           word={selectedWord}

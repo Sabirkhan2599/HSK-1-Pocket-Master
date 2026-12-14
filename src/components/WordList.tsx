@@ -281,7 +281,7 @@ export const WordList: React.FC<WordListProps> = ({
               <option value="id">Index (#1 → #{words.length})</option>
               <option value="pinyin">Pinyin (A-Z)</option>
               <option value="strokes">Stroke Count</option>
-              <option value="status">SRS Priority</option>
+              <option value="status">Status (difficult first)</option>
             </select>
           </div>
         </div>

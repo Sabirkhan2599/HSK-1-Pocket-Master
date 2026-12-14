@@ -39,9 +39,9 @@ export const Navigation: React.FC<NavigationProps> = ({
   }> = [
     { id: 'listening', label: 'Listening Lab', cnLabel: '听力训练', icon: Headphones, desc: 'Aural tone tests & sentence dictation' },
     { id: 'reading', label: 'Reading Passages', cnLabel: '阅读理解', icon: BookMarked, desc: 'Fill-in-blanks & comprehension quizzes' },
-    { id: 'writing', label: 'Writing & Canvas', cnLabel: '汉字书写', icon: PenTool, desc: 'Interactive stroke tracing & pinyin typing' },
-    { id: 'speaking', label: 'Speech Coach', cnLabel: '口语跟读', icon: Mic, desc: 'Real-time pronunciation accuracy grading' },
-    { id: 'situations', label: 'Daily Scenarios', cnLabel: '情景对话', icon: MessageSquareQuote, desc: 'Practical dialogues with native audio' },
+    { id: 'writing', label: 'Writing & Canvas', cnLabel: '汉字书写', icon: PenTool, desc: 'Pinyin typing & free drawing practice' },
+    { id: 'speaking', label: 'Speech Coach', cnLabel: '口语跟读', icon: Mic, desc: 'Say words aloud (browser speech check, beta)' },
+    { id: 'situations', label: 'Daily Scenarios', cnLabel: '情景对话', icon: MessageSquareQuote, desc: 'Practical dialogues with audio' },
   ];
 
   const isPracticeActive = ['listening', 'reading', 'writing', 'speaking', 'situations'].includes(activeTab);

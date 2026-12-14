@@ -167,7 +167,7 @@ export const WordModal: React.FC<WordModalProps> = ({
 
         {/* Content Body - Scrollable */}
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto">
-          {/* Main Word Display + Tracing Canvas */}
+          {/* Main Word Display + practice canvas */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
             {/* Left: Big Hanzi & Pinyin */}
             <div className="text-center sm:text-left space-y-1 sm:space-y-1.5 flex-1 w-full">
@@ -202,7 +202,7 @@ export const WordModal: React.FC<WordModalProps> = ({
               </div>
             </div>
 
-            {/* Right: Character Tracing Grid Canvas */}
+            {/* Right: character practice grid (not checked) */}
             <div className="flex flex-col items-center">
               <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-2 border-indigo-200/80 bg-white rounded-2xl overflow-hidden shadow-inner">
                 {/* Tianzige grid guidelines */}

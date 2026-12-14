@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Volume2, 
@@ -17,8 +17,17 @@ import {
   Keyboard
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { HSKWord, WordProgress, LearningStatus, AppSettings } from '../types';
+import { HSKWord, WordProgress, AppSettings } from '../types';
 import { speakChinese, playSound } from '../utils/audio';
+import {
+  applyReview,
+  buildDailyQueue,
+  isInLearningSteps,
+  previewIntervals,
+  ReviewRating
+} from '../utils/srs';
+
+type DeckPool = 'today' | 'all' | 'learning' | 'difficult' | 'favorites';
 
 export type FlashcardMode = 
   | 'hanzi-to-english' 
@@ -30,7 +39,7 @@ interface FlashcardsProps {
   words: HSKWord[];
   progressMap: Record<number, WordProgress>;
   settings: AppSettings;
-  onUpdateStatus: (wordId: number, status: LearningStatus, isCorrect?: boolean) => void;
+  onReview: (wordId: number, rating: ReviewRating) => void;
   onToggleFavorite: (wordId: number) => void;
 }
 
@@ -38,12 +47,12 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
   words,
   progressMap,
   settings,
-  onUpdateStatus,
+  onReview,
   onToggleFavorite
 }) => {
   const [mode, setMode] = useState<FlashcardMode>('hanzi-to-english');
   const [filterCategory, setFilterCategory] = useState<string>('all');
-  const [filterPool, setFilterPool] = useState<'all' | 'learning' | 'difficult' | 'favorites'>('all');
+  const [filterPool, setFilterPool] = useState<DeckPool>('today');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isShuffled, setIsShuffled] = useState(false);
@@ -61,27 +70,65 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
     return Array.from(set);
   }, [words]);
 
-  // Prepare deck based on filters
-  const deck = useMemo(() => {
-    let list = words.filter((w) => {
-      const prog = progressMap[w.id];
-      const status = prog?.status || 'new';
-      const isFav = prog?.isFavorite || false;
+  // Latest progress, read when a session starts (kept in a ref so rating a card does not rebuild the deck)
+  const progressRef = useRef(progressMap);
+  progressRef.current = progressMap;
 
-      if (filterCategory !== 'all' && w.category !== filterCategory) return false;
-      if (filterPool === 'learning' && status !== 'learning') return false;
-      if (filterPool === 'difficult' && status !== 'difficult') return false;
-      if (filterPool === 'favorites' && !isFav) return false;
-      return true;
-    });
+  const wordById = useMemo(() => new Map(words.map((w) => [w.id, w])), [words]);
 
-    if (isShuffled) {
-      list = [...list].sort(() => Math.random() - 0.5);
+  // Build the list of cards for a session from the current filters.
+  const buildDeck = useCallback((): number[] => {
+    const inCategory = words.filter((w) => filterCategory === 'all' || w.category === filterCategory);
+    const progressMap = progressRef.current;
+    let ids: number[];
+    if (filterPool === 'today') {
+      const queue = buildDailyQueue(
+        inCategory.map((w) => w.id),
+        progressMap,
+        settings.newWordsPerDay ?? 10
+      );
+      ids = [...queue.due, ...queue.fresh];
+    } else {
+      ids = inCategory
+        .filter((w) => {
+          const prog = progressMap[w.id];
+          const status = prog?.status || 'new';
+          if (filterPool === 'learning') return status === 'learning';
+          if (filterPool === 'difficult') return status === 'difficult';
+          if (filterPool === 'favorites') return prog?.isFavorite || false;
+          return true;
+        })
+        .map((w) => w.id);
     }
-    return list;
-  }, [words, progressMap, filterCategory, filterPool, isShuffled]);
+    if (isShuffled) {
+      ids = [...ids].sort(() => Math.random() - 0.5);
+    }
+    return ids;
+  }, [words, filterCategory, filterPool, isShuffled, settings.newWordsPerDay]);
+
+  // The session's cards are fixed when it starts; cards still being learned are added again at the end.
+  const [deckIds, setDeckIds] = useState<number[]>(() => buildDeck());
+  useEffect(() => {
+    setDeckIds(buildDeck());
+    setCurrentIndex(0);
+    setSessionCompleted(false);
+  }, [buildDeck]);
+
+  const deck = useMemo(
+    () => deckIds.map((id) => wordById.get(id)).filter((w): w is HSKWord => Boolean(w)),
+    [deckIds, wordById]
+  );
+
+  const todaySummary = useMemo(() => {
+    const queue = buildDailyQueue(words.map((w) => w.id), progressMap, settings.newWordsPerDay ?? 10);
+    return { due: queue.due.length, fresh: queue.fresh.length };
+  }, [words, progressMap, settings.newWordsPerDay]);
 
   const currentWord = deck[currentIndex];
+  const intervals = useMemo(
+    () => (currentWord ? previewIntervals(progressMap[currentWord.id]) : null),
+    [currentWord, progressMap]
+  );
   const isFavorite = currentWord ? progressMap[currentWord.id]?.isFavorite || false : false;
 
   // Auto-play audio when mode is audio-to-hanzi or on word flip
@@ -103,34 +150,31 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
     });
   }, [currentWord, settings.audioSpeed]);
 
-  const handleRate = useCallback((rating: 'again' | 'hard' | 'good' | 'easy') => {
+  const handleRate = useCallback((rating: ReviewRating) => {
     if (!currentWord) return;
 
-    if (rating === 'easy') {
-      onUpdateStatus(currentWord.id, 'mastered', true);
-      setSessionScore(s => ({ ...s, easy: s.easy + 1 }));
-      playSound('correct');
-    } else if (rating === 'good') {
-      onUpdateStatus(currentWord.id, 'learning', true);
-      setSessionScore(s => ({ ...s, good: s.good + 1 }));
-      playSound('correct');
-    } else if (rating === 'hard') {
-      onUpdateStatus(currentWord.id, 'difficult', false);
-      setSessionScore(s => ({ ...s, hard: s.hard + 1 }));
-      playSound('incorrect');
-    } else {
-      onUpdateStatus(currentWord.id, 'difficult', false);
-      setSessionScore(s => ({ ...s, again: s.again + 1 }));
-      playSound('incorrect');
+    // Check where the word will land, so short-step cards come back later in this session.
+    const before = progressMap[currentWord.id];
+    const after = before ? applyReview(before, rating) : undefined;
+    const comesBackToday = isInLearningSteps(after);
+
+    onReview(currentWord.id, rating);
+    setSessionScore((s) => ({ ...s, [rating]: s[rating] + 1 }));
+    playSound(rating === 'again' ? 'incorrect' : 'correct');
+
+    const nextDeckLength = comesBackToday ? deck.length + 1 : deck.length;
+    if (comesBackToday) {
+      setDeckIds((ids) => [...ids, currentWord.id]);
     }
 
-    if (currentIndex < deck.length - 1) {
+    if (currentIndex < nextDeckLength - 1) {
       setCurrentIndex(currentIndex + 1);
+      setIsFlipped(false);
     } else {
       setSessionCompleted(true);
       confetti({ particleCount: 90, spread: 70 });
     }
-  }, [currentWord, currentIndex, deck.length, onUpdateStatus]);
+  }, [currentWord, currentIndex, deck.length, onReview, progressMap]);
 
   // Global Keyboard shortcuts
   useEffect(() => {
@@ -166,6 +210,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
   }, [handleFlip, handleRate, isFlipped, currentWord, settings.audioSpeed]);
 
   const handleRestart = () => {
+    setDeckIds(buildDeck());
     setCurrentIndex(0);
     setIsFlipped(false);
     setSessionCompleted(false);
@@ -173,12 +218,17 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
   };
 
   if (deck.length === 0) {
+    const doneForToday = filterPool === 'today' && filterCategory === 'all';
     return (
       <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-sm max-w-md mx-auto space-y-4">
         <Layers className="w-12 h-12 text-slate-300 mx-auto" />
-        <h3 className="text-lg font-bold text-slate-800">No cards in selected deck</h3>
+        <h3 className="text-lg font-bold text-slate-800">
+          {doneForToday ? 'All done for today' : 'No cards in selected deck'}
+        </h3>
         <p className="text-xs text-slate-500">
-          Try changing your topic filter or selecting &quot;All Words&quot; to practice more vocabulary.
+          {doneForToday
+            ? 'No words are due and you have started today\'s new words. Come back tomorrow, or practise any words with "All words".'
+            : 'Try changing your topic filter or choose "All words" to practise more vocabulary.'}
         </p>
         <button
           onClick={() => {
@@ -187,7 +237,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           }}
           className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
         >
-          Reset Deck Filters
+          Practise all words
         </button>
       </div>
     );
@@ -200,16 +250,19 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           <Award className="w-8 h-8" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Deck Session Completed!</h2>
+          <h2 className="text-2xl font-bold text-slate-900">
+            {filterPool === 'today' ? "Today's review is done!" : 'Deck session completed!'}
+          </h2>
           <p className="text-xs text-slate-500 mt-1">
-            You completed {deck.length} cards from HSK {currentLevel}.
+            You reviewed {deck.length} cards from HSK {currentLevel}. Each word is scheduled to come back
+            just before you are likely to forget it.
           </p>
         </div>
 
         {/* Score Breakdown */}
         <div className="grid grid-cols-4 gap-2 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
           <div className="text-center">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700">Mastered</span>
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700">Easy</span>
             <span className="text-lg font-mono font-bold text-slate-800">{sessionScore.easy}</span>
           </div>
           <div className="text-center">
@@ -230,7 +283,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           onClick={handleRestart}
           className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-sm shadow-md transition-colors cursor-pointer"
         >
-          Review Deck Again
+          {filterPool === 'today' ? 'Check for more cards' : 'Review deck again'}
         </button>
       </div>
     );
@@ -268,12 +321,15 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           <select
             value={filterPool}
             onChange={(e) => {
-              setFilterPool(e.target.value as 'all' | 'learning' | 'difficult' | 'favorites');
+              setFilterPool(e.target.value as DeckPool);
               setCurrentIndex(0);
             }}
             className="flex-1 sm:flex-none py-1.5 px-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 cursor-pointer"
           >
-            <option value="all">All Words ({words.length})</option>
+            <option value="today">
+              Today&apos;s review ({todaySummary.due} due + {todaySummary.fresh} new)
+            </option>
+            <option value="all">All words ({words.length})</option>
             <option value="learning">In Learning</option>
             <option value="difficult">Difficult Only</option>
             <option value="favorites">★ Favorites Only</option>
@@ -472,7 +528,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
         </div>
       </motion.div>
 
-      {/* Spaced Repetition Response Buttons with Hardware Keyboard Shortcuts */}
+      {/* Spaced repetition rating buttons; each shows when the card will come back */}
       {isFlipped ? (
         <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
           <motion.button
@@ -485,7 +541,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               <span>Again</span>
               <kbd className="kbd-shortcut text-[9px] py-0 px-1">1</kbd>
             </div>
-            <span className="text-[10px] opacity-75 font-mono">&lt; 1 min</span>
+            <span className="text-[10px] opacity-75 font-mono">{intervals?.again}</span>
           </motion.button>
           
           <motion.button
@@ -498,7 +554,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               <span>Hard</span>
               <kbd className="kbd-shortcut text-[9px] py-0 px-1">2</kbd>
             </div>
-            <span className="text-[10px] opacity-75 font-mono">1 day</span>
+            <span className="text-[10px] opacity-75 font-mono">{intervals?.hard}</span>
           </motion.button>
 
           <motion.button
@@ -511,7 +567,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               <span>Good</span>
               <kbd className="kbd-shortcut text-[9px] py-0 px-1">3</kbd>
             </div>
-            <span className="text-[10px] opacity-75 font-mono">3 days</span>
+            <span className="text-[10px] opacity-75 font-mono">{intervals?.good}</span>
           </motion.button>
 
           <motion.button
@@ -521,10 +577,10 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             className="py-3 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 font-bold text-xs flex flex-col items-center gap-1 shadow-sm transition-all cursor-pointer"
           >
             <div className="flex items-center gap-1">
-              <span>Mastered</span>
+              <span>Easy</span>
               <kbd className="bg-slate-700 text-slate-200 text-[9px] py-0 px-1 rounded font-mono">4</kbd>
             </div>
-            <span className="text-[10px] opacity-85 font-mono text-emerald-300">7 days</span>
+            <span className="text-[10px] opacity-85 font-mono text-emerald-300">{intervals?.easy}</span>
           </motion.button>
         </div>
       ) : (

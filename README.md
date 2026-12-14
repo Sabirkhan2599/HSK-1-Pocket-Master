@@ -1,20 +1,45 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# HSK Pocket
 
-# Run and deploy your AI Studio app
+A free web app for learning the vocabulary of **HSK 1 and HSK 2 on the HSK 3.0 syllabus (2025)**: 300 level-1 words and 200 level-2 words, with spaced-repetition flashcards, listening, reading, writing and speaking practice, dialogues and games.
 
-This contains everything you need to run your app locally.
+Everything runs in the browser. There is no server and no account: progress is saved in the browser's local storage, and learners can download a backup file and restore it on another device.
 
-View your app in AI Studio: https://ai.studio/apps/757e798a-dcdd-475a-98e8-c23f7a32d0c1
+## What is real and what is not yet
 
-## Run Locally
+| Feature | Status |
+|---|---|
+| Spaced repetition | Real. Flashcards use the [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) scheduler (the same family Anki uses). Each word gets its own next review date. |
+| Word list | Checked word by word against the HSK 3.0 (2025) syllabus for levels 1 and 2. |
+| Audio | The device's built-in Chinese voice. Quality depends on the device. |
+| Speaking check | Uses the browser's speech recognition, which compares characters only. It cannot judge tones, and in Chrome it relies on a Google service that does not work in mainland China. |
+| Writing | A free drawing canvas. Strokes are not checked yet. |
 
-**Prerequisites:**  Node.js
+## Run it on your computer
 
+You need [Node.js](https://nodejs.org) 20 or newer, or [Bun](https://bun.sh).
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+bun install        # or: npm install
+bun run dev        # opens on http://localhost:3000
+bun run test       # runs the automated tests
+bun run lint       # type-checks the code
+bun run build      # builds the site into dist/
+```
+
+## Project layout
+
+- `src/data/` word lists and dialogues
+- `src/utils/srs.ts` spaced-repetition scheduling
+- `src/utils/storage.ts` saving progress, streaks and backup files
+- `src/utils/date.ts` dates in the learner's own time zone
+- `src/components/` the screens
+
+## Loading in mainland China
+
+The app does not load anything from Google: the Latin fonts are bundled with the app, and Chinese text uses the device's own Chinese font. A custom domain is still recommended instead of `*.vercel.app`, which is sometimes blocked in China.
+
+## Credits
+
+- Word list: HSK 3.0 syllabus (2025), Chinese Testing International.
+- Scheduler: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (MIT).
+- Fonts: Plus Jakarta Sans and JetBrains Mono (SIL Open Font License), via Fontsource.

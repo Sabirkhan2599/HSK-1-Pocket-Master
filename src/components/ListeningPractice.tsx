@@ -24,6 +24,10 @@ interface ListeningPracticeProps {
 
 export type ListeningMode = 'word-meaning' | 'word-hanzi' | 'word-pinyin' | 'sentence-fill' | 'tone-id';
 
+function isSingleToneWord(word: HSKWord): boolean {
+  return word.tones.length === 1 && word.tones[0] >= 1 && word.tones[0] <= 4;
+}
+
 export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
   words,
   settings,
@@ -45,7 +49,11 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
   // Generate a question
   const generateQuestion = () => {
     if (words.length < 4) return;
-    const target = words[Math.floor(Math.random() * words.length)];
+    // The tone test only uses one-syllable words with a full tone (1-4),
+    // so the right answer is never a neutral tone or the wrong syllable.
+    const pool = mode === 'tone-id' ? words.filter(isSingleToneWord) : words;
+    if (pool.length === 0) return;
+    const target = pool[Math.floor(Math.random() * pool.length)];
     setCurrentWord(target);
     setSelectedOption(null);
     setIsAnswered(false);
@@ -72,8 +80,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
       correct = target.hanzi;
       opts = [target.hanzi, ...distractors.map((d) => d.hanzi)].sort(() => Math.random() - 0.5);
     } else if (mode === 'tone-id') {
-      const primaryTone = target.tones[0] || 1;
-      correct = `Tone ${primaryTone}`;
+      correct = `Tone ${target.tones[0]}`;
       opts = ['Tone 1 (ā)', 'Tone 2 (á)', 'Tone 3 (ǎ)', 'Tone 4 (à)'];
     }
 
@@ -96,7 +103,9 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
     setStreak(0);
     setQuestionIdx(0);
     setIsFinished(false);
-  }, [mode]);
+    // Start a new round when the mode or the HSK level changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, words]);
 
   const handlePlayAudio = (slow: boolean = false) => {
     if (!currentWord) return;

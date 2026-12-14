@@ -1,10 +1,14 @@
 import { AppSettings, UserStats, WordProgress, LearningStatus } from '../types';
 import { ALL_COMBINED_WORDS } from '../data/hskRegistry';
+import { localDateKey, daysBetweenKeys } from './date';
+import { applyReview, ReviewRating } from './srs';
 
 const PROGRESS_STORAGE_KEY = 'hsk_word_progress_v3';
 const LEGACY_PROGRESS_STORAGE_KEY = 'hsk1_word_progress_v2';
 const STATS_STORAGE_KEY = 'hsk_user_stats_v3';
 const SETTINGS_STORAGE_KEY = 'hsk_settings_v3';
+
+export const BACKUP_FORMAT_VERSION = 2;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   showPinyin: true,
@@ -12,73 +16,64 @@ export const DEFAULT_SETTINGS: AppSettings = {
   audioSpeed: 0.9,
   autoPlayAudio: true,
   dailyGoalWords: 20,
+  newWordsPerDay: 10,
   targetCategory: 'all',
   currentLevel: 1
 };
 
-export const DEFAULT_STATS: UserStats = {
-  xp: 0,
-  streakDays: 1,
-  lastActiveDate: new Date().toISOString().slice(0, 10),
-  dailyGoal: 20,
-  todayReviewedCount: 0,
-  totalQuizzesTaken: 0,
-  totalGamesPlayed: 0,
-  highScores: {
-    speedChallenge: 0,
-    memoryMatch: 0,
-    wordQuiz: 0,
-    listening: 0
-  }
-};
+/** A fresh copy every time, so callers can never change the shared default. */
+export function createDefaultStats(): UserStats {
+  return {
+    xp: 0,
+    streakDays: 0,
+    lastActiveDate: '',
+    dailyGoal: DEFAULT_SETTINGS.dailyGoalWords,
+    todayReviewedCount: 0,
+    totalQuizzesTaken: 0,
+    totalGamesPlayed: 0,
+    highScores: {
+      speedChallenge: 0,
+      memoryMatch: 0,
+      wordQuiz: 0,
+      listening: 0
+    }
+  };
+}
+
+function emptyProgress(wordId: number): WordProgress {
+  return {
+    wordId,
+    status: 'new',
+    reviewCount: 0,
+    correctCount: 0,
+    incorrectCount: 0,
+    isFavorite: false
+  };
+}
 
 export function loadWordProgressMap(): Record<number, WordProgress> {
+  let map: Record<number, WordProgress> = {};
   try {
-    let raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
-    if (!raw) {
-      // Check legacy key for migration
-      raw = localStorage.getItem(LEGACY_PROGRESS_STORAGE_KEY);
-    }
+    const raw =
+      localStorage.getItem(PROGRESS_STORAGE_KEY) ?? localStorage.getItem(LEGACY_PROGRESS_STORAGE_KEY);
     if (raw) {
-      const existingMap: Record<number, WordProgress> = JSON.parse(raw);
-      // Ensure any newly added words (e.g. HSK 2) are initialized
-      let hasMissing = false;
-      ALL_COMBINED_WORDS.forEach((word) => {
-        if (!existingMap[word.id]) {
-          hasMissing = true;
-          existingMap[word.id] = {
-            wordId: word.id,
-            status: 'new',
-            reviewCount: 0,
-            correctCount: 0,
-            incorrectCount: 0,
-            isFavorite: false
-          };
-        }
-      });
-      if (hasMissing) {
-        saveWordProgressMap(existingMap);
-      }
-      return existingMap;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') map = parsed;
     }
   } catch (e) {
     console.error('Failed to load progress from localStorage', e);
   }
 
-  // Initial progress: first 10 words of HSK 1 are 'learning', rest 'new'
-  const initialMap: Record<number, WordProgress> = {};
-  ALL_COMBINED_WORDS.forEach((word, idx) => {
-    initialMap[word.id] = {
-      wordId: word.id,
-      status: idx < 10 ? 'learning' : 'new',
-      reviewCount: 0,
-      correctCount: 0,
-      incorrectCount: 0,
-      isFavorite: false
-    };
+  // Make sure every word in the syllabus has an entry (e.g. newly added HSK 2 words).
+  let changed = false;
+  ALL_COMBINED_WORDS.forEach((word) => {
+    if (!map[word.id]) {
+      map[word.id] = emptyProgress(word.id);
+      changed = true;
+    }
   });
-  saveWordProgressMap(initialMap);
-  return initialMap;
+  if (changed) saveWordProgressMap(map);
+  return map;
 }
 
 export function saveWordProgressMap(map: Record<number, WordProgress>) {
@@ -89,34 +84,49 @@ export function saveWordProgressMap(map: Record<number, WordProgress>) {
   }
 }
 
+/**
+ * Bring stats up to today: on a new day the daily count restarts, and a
+ * streak is broken if the learner missed a whole day.
+ */
+export function rollStatsToToday(stats: UserStats, today: string = localDateKey()): UserStats {
+  if (!stats.lastActiveDate || stats.lastActiveDate === today) return stats;
+  const gap = daysBetweenKeys(stats.lastActiveDate, today);
+  return {
+    ...stats,
+    todayReviewedCount: 0,
+    streakDays: gap > 1 ? 0 : stats.streakDays
+  };
+}
+
+/** Record that the learner studied today, extending the streak once per day. */
+export function markActiveToday(stats: UserStats, today: string = localDateKey()): UserStats {
+  if (stats.lastActiveDate === today) return stats;
+  const continues = stats.lastActiveDate && daysBetweenKeys(stats.lastActiveDate, today) === 1;
+  return {
+    ...stats,
+    todayReviewedCount: 0,
+    streakDays: continues ? stats.streakDays + 1 : 1,
+    lastActiveDate: today
+  };
+}
+
 export function loadUserStats(): UserStats {
   try {
     const raw = localStorage.getItem(STATS_STORAGE_KEY);
     if (raw) {
-      const parsed: UserStats = JSON.parse(raw);
-      const today = new Date().toISOString().slice(0, 10);
-      
-      // Update streak and reset today's count if new day
-      if (parsed.lastActiveDate !== today) {
-        const lastDate = new Date(parsed.lastActiveDate);
-        const currentDate = new Date(today);
-        const diffDays = Math.round((currentDate.getTime() - lastDate.getTime()) / (1000 * 3600 * 24));
-        
-        if (diffDays === 1) {
-          parsed.streakDays += 1;
-        } else if (diffDays > 1) {
-          parsed.streakDays = 1;
-        }
-        parsed.todayReviewedCount = 0;
-        parsed.lastActiveDate = today;
-        saveUserStats(parsed);
-      }
-      return parsed;
+      const parsed = JSON.parse(raw) as Partial<UserStats>;
+      const defaults = createDefaultStats();
+      const merged: UserStats = {
+        ...defaults,
+        ...parsed,
+        highScores: { ...defaults.highScores, ...(parsed.highScores || {}) }
+      };
+      return rollStatsToToday(merged);
     }
   } catch (e) {
     console.error('Failed to load stats', e);
   }
-  return DEFAULT_STATS;
+  return createDefaultStats();
 }
 
 export function saveUserStats(stats: UserStats) {
@@ -136,7 +146,7 @@ export function loadSettings(): AppSettings {
   } catch (e) {
     console.error('Failed to load settings', e);
   }
-  return DEFAULT_SETTINGS;
+  return { ...DEFAULT_SETTINGS };
 }
 
 export function saveSettings(settings: AppSettings) {
@@ -147,40 +157,36 @@ export function saveSettings(settings: AppSettings) {
   }
 }
 
-export function updateWordStatus(
+/** Flashcard review: updates the word's schedule, XP, daily count and streak. */
+export function reviewWord(
   wordId: number,
-  status: LearningStatus,
-  isCorrect?: boolean
-): Record<number, WordProgress> {
+  rating: ReviewRating
+): { progressMap: Record<number, WordProgress>; stats: UserStats } {
   const map = loadWordProgressMap();
-  const current = map[wordId] || {
-    wordId,
-    status: 'new',
-    reviewCount: 0,
-    correctCount: 0,
-    incorrectCount: 0,
-    isFavorite: false
-  };
-
-  current.status = status;
-  current.reviewCount = (current.reviewCount || 0) + 1;
-  current.lastStudied = new Date().toISOString();
-
-  if (isCorrect === true) {
-    current.correctCount = (current.correctCount || 0) + 1;
-  } else if (isCorrect === false) {
-    current.incorrectCount = (current.incorrectCount || 0) + 1;
-  }
-
-  map[wordId] = current;
+  map[wordId] = applyReview(map[wordId] || emptyProgress(wordId), rating);
   saveWordProgressMap(map);
 
-  // Update XP & Daily Count
-  const stats = loadUserStats();
-  stats.xp += isCorrect ? 15 : 5;
+  const stats = markActiveToday(loadUserStats());
+  stats.xp += rating === 'again' ? 5 : 15;
   stats.todayReviewedCount += 1;
   saveUserStats(stats);
 
+  return { progressMap: map, stats };
+}
+
+/**
+ * Set a word's label by hand (from the word details window).
+ * Choosing "new" clears its schedule so it starts over; other labels keep the
+ * schedule, and the next flashcard review updates the label again.
+ */
+export function setWordStatus(wordId: number, status: LearningStatus): Record<number, WordProgress> {
+  const map = loadWordProgressMap();
+  const current = map[wordId] || emptyProgress(wordId);
+  map[wordId] =
+    status === 'new'
+      ? { ...current, status, srs: undefined, nextReviewDate: undefined, firstStudied: undefined }
+      : { ...current, status };
+  saveWordProgressMap(map);
   return map;
 }
 
@@ -192,4 +198,77 @@ export function toggleWordFavorite(wordId: number): boolean {
     return map[wordId].isFavorite;
   }
   return false;
+}
+
+// ---------- Backup file (export / import) ----------
+
+export interface BackupFile {
+  app: 'hsk-pocket';
+  version: number;
+  exportedAt: string;
+  progressMap: Record<number, WordProgress>;
+  stats: UserStats;
+  settings: AppSettings;
+}
+
+export function createBackup(): BackupFile {
+  return {
+    app: 'hsk-pocket',
+    version: BACKUP_FORMAT_VERSION,
+    exportedAt: new Date().toISOString(),
+    progressMap: loadWordProgressMap(),
+    stats: loadUserStats(),
+    settings: loadSettings()
+  };
+}
+
+/**
+ * Check a backup file and save it, replacing current progress.
+ * Accepts files from this version and from the older export button.
+ * Throws an Error with a plain-language message if the file is not usable.
+ */
+export function restoreBackup(text: string): void {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('This file is not a HSK Pocket backup (it is not valid JSON).');
+  }
+  const d = data as Partial<BackupFile>;
+  if (!d || typeof d !== 'object' || !d.progressMap || typeof d.progressMap !== 'object') {
+    throw new Error('This file does not contain HSK Pocket progress.');
+  }
+
+  const validIds = new Set(ALL_COMBINED_WORDS.map((w) => w.id));
+  const statuses: LearningStatus[] = ['new', 'learning', 'mastered', 'difficult'];
+  const cleanMap: Record<number, WordProgress> = {};
+  for (const [key, value] of Object.entries(d.progressMap)) {
+    const id = Number(key);
+    if (!validIds.has(id) || !value || typeof value !== 'object') continue;
+    const p = value as WordProgress;
+    cleanMap[id] = {
+      ...emptyProgress(id),
+      ...p,
+      wordId: id,
+      status: statuses.includes(p.status) ? p.status : 'new'
+    };
+  }
+  if (Object.keys(cleanMap).length === 0) {
+    throw new Error('This backup has no words that match the current word list.');
+  }
+
+  saveWordProgressMap(cleanMap);
+  if (d.stats && typeof d.stats === 'object') {
+    saveUserStats({ ...createDefaultStats(), ...d.stats });
+  }
+  if (d.settings && typeof d.settings === 'object') {
+    saveSettings({ ...DEFAULT_SETTINGS, ...d.settings });
+  }
+}
+
+/** Remove only this app's saved data (not other sites' data on the same domain). */
+export function clearAllProgress() {
+  [PROGRESS_STORAGE_KEY, LEGACY_PROGRESS_STORAGE_KEY, STATS_STORAGE_KEY, SETTINGS_STORAGE_KEY].forEach((key) =>
+    localStorage.removeItem(key)
+  );
 }

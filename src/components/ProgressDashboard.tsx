@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   BarChart3, 
@@ -21,6 +21,9 @@ import {
 } from 'lucide-react';
 import { HSKWord, WordProgress, UserStats, AppSettings } from '../types';
 import { playSound } from '../utils/audio';
+import { isDue } from '../utils/srs';
+import { createBackup, restoreBackup } from '../utils/storage';
+import { localDateKey } from '../utils/date';
 
 interface ProgressDashboardProps {
   words: HSKWord[];
@@ -31,6 +34,7 @@ interface ProgressDashboardProps {
   onUpdateStats: (newStats: Partial<UserStats>) => void;
   onStartReview: () => void;
   onResetAllProgress: () => void;
+  onDataRestored: () => void;
 }
 
 export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
@@ -41,9 +45,12 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
   onUpdateSettings,
   onUpdateStats,
   onStartReview,
-  onResetAllProgress
+  onResetAllProgress,
+  onDataRestored
 }) => {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [importMessage, setImportMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Count progress stats
   let masteredCount = 0;
@@ -62,6 +69,9 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
 
     if (prog?.isFavorite) favoriteCount++;
   });
+
+  const now = new Date();
+  const dueCount = words.filter((w) => isDue(progressMap[w.id], now)).length;
 
   const totalWords = words.length;
   const masteryPercentage = Math.round((masteredCount / totalWords) * 100);
@@ -95,22 +105,33 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
       ? 'Dedicated Explorer'
       : 'Novice Student';
 
-  // Export JSON backup
+  // Export a backup file with progress for every level
   const handleExportData = () => {
-    const backupData = {
-      progressMap,
-      stats,
-      settings,
-      exportedAt: new Date().toISOString()
-    };
-    const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(createBackup(), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hsk${currentLevel}_pocket_master_progress_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `hsk-pocket-backup-${localDateKey()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     playSound('click');
+  };
+
+  // Restore a backup file (replaces the progress saved in this browser)
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!window.confirm('Restoring this backup replaces the progress saved in this browser. Continue?')) return;
+    try {
+      restoreBackup(await file.text());
+      onDataRestored();
+      setImportMessage({ ok: true, text: 'Backup restored.' });
+      playSound('correct');
+    } catch (err) {
+      setImportMessage({ ok: false, text: err instanceof Error ? err.message : 'Could not read this file.' });
+      playSound('incorrect');
+    }
   };
 
   return (
@@ -192,7 +213,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           <div>
             <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Review Pipeline</div>
             <div className="text-base font-bold mt-1">
-              <span className="font-mono text-indigo-400">{learningCount + difficultCount}</span> Words Due for Recall
+              <span className="font-mono text-indigo-400">{dueCount}</span> words due for review today
             </div>
           </div>
 
@@ -203,7 +224,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             className="w-full mt-3 py-2 bg-white hover:bg-slate-100 text-slate-900 rounded-xl font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Launch Smart Flashcards</span>
+            <span>Start today&apos;s review</span>
           </motion.button>
         </motion.div>
       </div>
@@ -230,11 +251,11 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
 
         <div className="bg-white border border-slate-200/80 p-4 rounded-2xl shadow-2xs">
           <div className="flex items-center justify-between text-slate-600 text-xs font-semibold">
-            <span>Difficult / Due</span>
+            <span>Difficult</span>
             <AlertCircle className="w-4 h-4 text-rose-500" />
           </div>
           <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{difficultCount}</div>
-          <span className="text-[10px] text-slate-400 font-medium">Needs review</span>
+          <span className="text-[10px] text-slate-400 font-medium">Forgotten recently</span>
         </div>
 
         <div className="bg-white border border-slate-200/80 p-4 rounded-2xl shadow-2xs">
@@ -277,7 +298,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
         {/* Daily Goal Selector */}
         <div className="space-y-2">
           <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-            Target Daily Review Goal
+            Daily review goal (flashcards)
           </label>
           <div className="flex flex-wrap gap-2">
             {[10, 20, 30, 50].map((goal) => (
@@ -300,7 +321,36 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           </div>
         </div>
 
-        {/* Export / Reset Actions */}
+        {/* New words per day */}
+        <div className="space-y-2">
+          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+            New words added to today&apos;s review
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {[5, 10, 15, 20].map((n) => (
+              <button
+                key={n}
+                onClick={() => {
+                  onUpdateSettings({ newWordsPerDay: n });
+                  playSound('click');
+                }}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                  (settings.newWordsPerDay ?? 10) === n
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs font-bold'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {n} new / day
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Backup / Reset Actions */}
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          Your progress is saved only in this browser. Download a backup now and then, and restore it on a new
+          phone or computer, or after clearing your browser.
+        </p>
         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -308,8 +358,30 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors border border-slate-200 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export Backup (JSON)</span>
+              <span>Download backup</span>
             </button>
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors border border-slate-200 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Restore backup</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={handleImportFile}
+            />
+            {importMessage && (
+              <span
+                role="status"
+                className={`text-xs font-semibold ${importMessage.ok ? 'text-emerald-700' : 'text-rose-700'}`}
+              >
+                {importMessage.text}
+              </span>
+            )}
           </div>
 
           <div>
