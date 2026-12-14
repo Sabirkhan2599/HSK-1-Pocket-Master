@@ -233,7 +233,7 @@ export const WordList: React.FC<WordListProps> = ({
                 tabIndex={0}
                 onClick={() => onSelectWord(word)}
                 onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectWord(word))}
-                className="group relative bg-white border border-slate-200/90 rounded-[18px] p-3.5 pt-3 hover:border-slate-300 transition-colors cursor-pointer select-none"
+                className="group relative surface rounded-[18px] p-3.5 pt-3 hover:border-slate-300 transition-colors cursor-pointer select-none"
               >
                 <div className="flex items-center justify-between h-7">
                   {statusDot(status)}
@@ -274,7 +274,7 @@ export const WordList: React.FC<WordListProps> = ({
           })}
         </div>
       ) : (
-        <div className="bg-white rounded-[20px] border border-slate-200/90 overflow-hidden divide-y divide-slate-100">
+        <div className="bg-white rounded-[20px] surface overflow-hidden divide-y divide-slate-100">
           {filteredWords.map((word) => {
             const prog = progressMap[word.id];
             const status = prog?.status || 'new';
@@ -324,7 +324,7 @@ export const WordList: React.FC<WordListProps> = ({
       )}
 
       {filteredWords.length === 0 && (
-        <div className="bg-white rounded-[20px] p-10 text-center border border-slate-200/90">
+        <div className="bg-white rounded-[20px] p-10 text-center surface">
           <h3 className="text-[17px] font-semibold text-slate-900">No words match</h3>
           <p className="text-[14px] text-slate-500 mt-1">Try a different search, or clear the filters.</p>
         </div>

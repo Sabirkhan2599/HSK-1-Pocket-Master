@@ -5,7 +5,7 @@ import { getLevelConfig } from '../../data/hskRegistry';
 import { SITUATIONAL_PACKS } from '../../data/situations';
 import { Screen } from '../../utils/router';
 import { Page, ScreenHeader } from '../shell/AppShell';
-import { NavRow, SectionTitle } from '../ui';
+import { NavRow, SectionTitle, SkillTile } from '../ui';
 
 interface HubProps {
   level: HSKLevel;
@@ -21,6 +21,7 @@ export const LearnHub: React.FC<HubProps> = ({ level, onNavigate }) => {
       <div className="space-y-3">
         <NavRow
           icon={BookOpen}
+          tone="red"
           title="Words"
           meta={`${config.totalWords.toLocaleString()} words`}
           description="Search, filter by topic and tone, and open any word for examples and writing practice."
@@ -28,6 +29,7 @@ export const LearnHub: React.FC<HubProps> = ({ level, onNavigate }) => {
         />
         <NavRow
           icon={MessageSquareQuote}
+          tone="amber"
           title="Dialogues"
           meta={`${dialogueCount} at ${config.name}`}
           description="Short real-life conversations: shops, taxis, doctors, work. Tap any line to hear it."
@@ -45,44 +47,25 @@ export const PracticeHub: React.FC<HubProps> = ({ level, onNavigate }) => {
       <ScreenHeader title="Practice" subtitle={`Train each skill with ${config.name} words.`} />
 
       <SectionTitle>Skills</SectionTitle>
-      <div className="grid sm:grid-cols-2 gap-3 mb-8">
-        <NavRow
-          icon={Headphones}
-          title="Listening"
-          description="Hear a word or tone and choose the answer."
-          onClick={() => onNavigate('practice/listening')}
-        />
-        <NavRow
-          icon={BookMarked}
-          title="Reading"
-          description="Fill the gap, check the meaning, true or false."
-          onClick={() => onNavigate('practice/reading')}
-        />
-        <NavRow
-          icon={PenTool}
-          title="Writing"
-          description="Type the word in pinyin, or draw it on a grid."
-          onClick={() => onNavigate('practice/writing')}
-        />
-        <NavRow
-          icon={Mic}
-          title="Speaking"
-          meta="Beta"
-          description="Say a word aloud. Works best in Chrome and Edge."
-          onClick={() => onNavigate('practice/speaking')}
-        />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+        <SkillTile icon={Headphones} tone="blue" title="Listening" description="Hear a word or tone and choose the answer." onClick={() => onNavigate('practice/listening')} />
+        <SkillTile icon={Mic} tone="green" title="Speaking" badge="Beta" description="Say a word aloud. Best in Chrome and Edge." onClick={() => onNavigate('practice/speaking')} />
+        <SkillTile icon={PenTool} tone="amber" title="Writing" description="Type the pinyin, or draw it on a grid." onClick={() => onNavigate('practice/writing')} />
+        <SkillTile icon={BookMarked} tone="plum" title="Reading" description="Fill the gap, check the meaning, true or false." onClick={() => onNavigate('practice/reading')} />
       </div>
 
       <SectionTitle>More</SectionTitle>
       <div className="grid sm:grid-cols-2 gap-3">
         <NavRow
           icon={Layers}
+          tone="red"
           title="Flashcards"
           description="Choose your own deck: a topic, hard words or favourites."
           onClick={() => onNavigate('practice/flashcards')}
         />
         <NavRow
           icon={Gamepad2}
+          tone="teal"
           title="Games"
           description="Quick timed rounds when you want a break."
           onClick={() => onNavigate('practice/games')}

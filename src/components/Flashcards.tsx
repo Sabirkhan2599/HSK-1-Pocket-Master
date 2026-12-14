@@ -300,7 +300,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
         }}
         aria-pressed={isShuffled}
         className={`h-9 px-3 rounded-full border text-[13px] font-medium inline-flex items-center gap-1.5 ${
-          isShuffled ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+          isShuffled ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
         }`}
       >
         <Shuffle className="w-3.5 h-3.5" /> Shuffle
@@ -314,7 +314,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
       <div className="max-w-xl mx-auto">
         {isSession && topBar}
         {!isSession && topBar}
-        <div className="bg-white rounded-[20px] p-8 sm:p-10 text-center border border-slate-200/90 mt-4">
+        <div className="bg-white rounded-[20px] p-8 sm:p-10 text-center surface mt-4">
           <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-4">
             {doneForToday ? <Check className="w-6 h-6" /> : <Layers className="w-6 h-6" />}
           </div>
@@ -329,7 +329,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               <button
                 type="button"
                 onClick={onExit}
-                className="h-11 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
+                className="h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold"
               >
                 Back to Today
               </button>
@@ -340,7 +340,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
                   setFilterCategory('all');
                   setFilterPool('all');
                 }}
-                className="h-11 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
+                className="h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold"
               >
                 Practise all words
               </button>
@@ -355,7 +355,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
     const reviewed = sessionScore.easy + sessionScore.good + sessionScore.hard + sessionScore.again;
     return (
       <div className="max-w-xl mx-auto pt-6 sm:pt-12">
-        <div className="bg-white rounded-[20px] p-7 sm:p-9 text-center border border-slate-200/90">
+        <div className="bg-white rounded-[20px] p-7 sm:p-9 text-center surface">
           <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-5">
             <Check className="w-7 h-7" strokeWidth={2.5} />
           </div>
@@ -388,7 +388,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               <button
                 type="button"
                 onClick={onExit}
-                className="h-11 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold"
+                className="h-11 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold"
               >
                 Back to Today
               </button>
@@ -399,7 +399,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               className={`h-11 px-6 rounded-xl text-sm font-semibold ${
                 isSession
                   ? 'bg-white border border-slate-200 text-slate-800 hover:border-slate-300'
-                  : 'bg-slate-900 hover:bg-slate-800 text-white'
+                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
               }`}
             >
               {filterPool === 'today' ? 'Check for more cards' : 'Go through again'}
@@ -438,7 +438,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
         onClick={handleFlip}
         className={`cursor-pointer select-none touch-manipulation outline-none ${isSession ? 'flex-1 flex sm:flex-none' : ''}`}
       >
-        <div className="min-h-[360px] sm:min-h-[420px] w-full rounded-[24px] bg-white border border-slate-200/90 shadow-sm p-5 sm:p-7 flex flex-col">
+        <div className="min-h-[360px] sm:min-h-[420px] w-full rounded-[24px] surface p-5 sm:p-7 flex flex-col">
           <div className="flex items-center justify-between">
             <span className="text-[12px] text-slate-500">{currentWord.category}</span>
             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
@@ -542,7 +542,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           <button
             type="button"
             onClick={handleFlip}
-            className="w-full h-16 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-[15px] font-semibold transition-colors"
+            className="w-full h-16 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-semibold transition-colors"
           >
             Show answer
           </button>

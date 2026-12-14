@@ -11,7 +11,7 @@ interface LevelPickerProps {
 
 /** Four-part switch for wide screens (sidebar). */
 export const LevelSegments: React.FC<LevelPickerProps> = ({ level, onChange }) => (
-  <div role="radiogroup" aria-label="HSK level" className="grid grid-cols-4 gap-0.5 p-0.5 rounded-xl bg-slate-100">
+  <div role="radiogroup" aria-label="HSK level" className="grid grid-cols-4 gap-0.5 p-1 rounded-[14px] bg-[#efe8de]">
     {HSK_LEVELS.map((l) => {
       const selected = l.level === level;
       return (
@@ -22,8 +22,8 @@ export const LevelSegments: React.FC<LevelPickerProps> = ({ level, onChange }) =
           aria-checked={selected}
           title={`${l.name}: ${l.totalWords} words`}
           onClick={() => onChange(l.level)}
-          className={`h-8 rounded-[10px] text-[13px] font-semibold transition-colors ${
-            selected ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+          className={`h-9 rounded-[11px] text-[14px] font-bold transition-colors ${
+            selected ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
           }`}
         >
           {l.level}
@@ -54,7 +54,7 @@ export const LevelButton: React.FC<LevelPickerProps> = ({ level, onChange }) => 
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex items-center gap-1 h-9 pl-3 pr-2 rounded-full border border-slate-200 bg-white text-[13px] font-semibold text-slate-800"
+        className="flex items-center gap-1 h-8 pl-3 pr-2 rounded-full border border-[var(--card-border)] bg-white shadow-xs text-[13px] font-bold text-slate-800"
       >
         HSK {level}
         <ChevronDown className="w-4 h-4 text-slate-400" />

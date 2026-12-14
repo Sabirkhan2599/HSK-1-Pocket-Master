@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, Smartphone, Trash2, Upload } from 'lucide-react';
+import { Check, Copy, Download, Flame, Smartphone, Sparkles, Target, Trash2, Upload } from 'lucide-react';
 import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
@@ -96,47 +96,48 @@ export const MeScreen: React.FC<MeScreenProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const stat = (value: number | string, label: string) => (
-    <div>
-      <div className="text-[24px] font-semibold tracking-tight text-slate-900 font-mono">{value}</div>
-      <div className="text-[13px] text-slate-500">{label}</div>
-    </div>
-  );
-
   return (
     <Page>
       <ScreenHeader title="Me" subtitle="Your progress and settings." />
 
       {/* Summary */}
-      <Card className="p-5 sm:p-6 mb-4">
-        <div className="grid grid-cols-3 gap-4">
-          {stat(stats.streakDays, stats.streakDays === 1 ? 'day streak' : 'day streak')}
-          {stat(stats.todayReviewedCount, 'cards today')}
-          {stat(stats.xp.toLocaleString(), 'points')}
-        </div>
-      </Card>
+      <div className="grid grid-cols-3 gap-3 mb-4">
+        {[
+          { icon: Flame, value: stats.streakDays, label: 'day streak', bg: 'streak-glow', chip: 'flame-fill text-white' },
+          { icon: Target, value: stats.todayReviewedCount, label: 'cards today', bg: 'bg-[#fbe9e3]', chip: 'bg-indigo-600 text-white' },
+          { icon: Sparkles, value: stats.xp.toLocaleString(), label: 'points', bg: 'bg-[#fdf0da]', chip: 'bg-[#d98a1c] text-white' }
+        ].map((s) => (
+          <div key={s.label} className={`rounded-[22px] p-4 sm:p-5 ${s.bg}`}>
+            <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${s.chip}`}>
+              <s.icon className="w-[18px] h-[18px]" />
+            </span>
+            <div className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-slate-900 font-mono mt-3 leading-none">{s.value}</div>
+            <div className="text-[12.5px] sm:text-[13px] text-slate-600 mt-1">{s.label}</div>
+          </div>
+        ))}
+      </div>
 
       {/* Level progress */}
       <Card className="p-5 sm:p-6 mb-8">
         <div className="flex items-baseline justify-between mb-4">
-          <h2 className="text-[15px] font-semibold text-slate-900">{config.name} progress</h2>
+          <h2 className="text-[17px] font-bold tracking-tight text-slate-900">{config.name} progress</h2>
           <span className="text-[13px] text-slate-500 font-mono">
             {counts.mastered} / {words.length} known well
           </span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[
-            { label: 'Known well', value: counts.mastered, dot: 'bg-emerald-500', hint: 'Remembered for 3+ weeks' },
-            { label: 'Learning', value: counts.learning, dot: 'bg-indigo-300', hint: 'In your review schedule' },
-            { label: 'Hard', value: counts.difficult, dot: 'bg-rose-400', hint: 'Forgotten recently' },
-            { label: 'Not started', value: counts.fresh, dot: 'bg-slate-200', hint: 'Waiting in the queue' }
+            { label: 'Known well', value: counts.mastered, dot: 'bg-emerald-500', bg: 'bg-[#e4f3ea]', hint: 'Remembered for 3+ weeks' },
+            { label: 'Learning', value: counts.learning, dot: 'bg-indigo-400', bg: 'bg-[#fbe9e3]', hint: 'In your review schedule' },
+            { label: 'Hard', value: counts.difficult, dot: 'bg-rose-400', bg: 'bg-rose-50', hint: 'Forgotten recently' },
+            { label: 'Not started', value: counts.fresh, dot: 'bg-slate-300', bg: 'bg-slate-100', hint: 'Waiting in the queue' }
           ].map((s) => (
-            <div key={s.label} className="rounded-2xl bg-slate-50 p-3.5" title={s.hint}>
+            <div key={s.label} className={`rounded-2xl p-3.5 ${s.bg}`} title={s.hint}>
               <div className="flex items-center gap-1.5 text-[13px] text-slate-600">
                 <span className={`w-2 h-2 rounded-full ${s.dot}`} />
                 {s.label}
               </div>
-              <div className="text-[22px] font-semibold text-slate-900 font-mono mt-1">{s.value}</div>
+              <div className="text-[22px] font-extrabold text-slate-900 font-mono mt-1">{s.value}</div>
             </div>
           ))}
         </div>
@@ -151,9 +152,9 @@ export const MeScreen: React.FC<MeScreenProps> = ({
                   {t.mastered} / {t.total}
                 </span>
               </div>
-              <div className="flex h-1.5 rounded-full overflow-hidden bg-slate-100">
+              <div className="flex h-2 rounded-full overflow-hidden bg-slate-100">
                 <div className="bg-emerald-500" style={{ width: `${(t.mastered / t.total) * 100}%` }} />
-                <div className="bg-indigo-300" style={{ width: `${(t.learning / t.total) * 100}%` }} />
+                <div className="bg-indigo-400" style={{ width: `${(t.learning / t.total) * 100}%` }} />
               </div>
             </div>
           ))}
