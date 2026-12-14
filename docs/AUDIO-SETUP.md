@@ -55,12 +55,15 @@ GitHub keeps these hidden; nobody (including Claude) can read them back.
 
 ## Step 3: Record the audio
 
+GitHub only shows the **Run workflow** button once the workflow is on `main`,
+so merge the audio pull request first. That is safe: until clips are
+recorded, the app keeps using the browser voice.
+
 1. Open https://github.com/Sabirkhan2599/HSK-1-Pocket-Master/actions/workflows/generate-audio.yml
-2. Click **Run workflow**. In **Use workflow from**, pick the branch to save
-   the audio on (the audio pull request's branch, or `main` later).
+2. Click **Run workflow** (branch: `main`).
 3. First try a small test: type `20` in the **limit** box and run it. After a
-   minute or two it adds 20 files to `public/audio`. Open the Vercel preview,
-   tap a few words and listen.
+   minute or two it saves 20 clips to `public/audio` and Vercel redeploys.
+   Open the site, tap the first words in the word list (爱, 八...) and listen.
 4. If it sounds good, run it again with **limit** empty. It records everything
    that is missing (about 4 hours on the free tier) and saves the files.
    If it stops early, just run it again; it continues where it stopped.
