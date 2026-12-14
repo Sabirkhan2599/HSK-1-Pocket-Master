@@ -57,7 +57,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   const goalProgress = Math.min(100, Math.round((stats.todayReviewedCount / stats.dailyGoal) * 100));
   const currentConfig = getLevelConfig(settings.currentLevel || 1);
-  const isHSK2 = settings.currentLevel === 2;
 
   useEffect(() => {
     setMounted(true);
@@ -214,22 +213,16 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => handleSelectLevel(lvl.level)}
                   className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
                     isSelected
-                      ? lvl.level === 2
-                        ? 'bg-white text-emerald-800 shadow-xs border border-emerald-100/80'
-                        : 'bg-white text-indigo-900 shadow-xs border border-indigo-100/80'
+                      ? lvl.style.selectedPill
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
                   }`}
                 >
                   <GraduationCap className={`w-3.5 h-3.5 ${
-                    isSelected 
-                      ? lvl.level === 2 ? 'text-emerald-600' : 'text-indigo-600'
-                      : 'text-slate-400'
+                    isSelected ? lvl.style.icon : 'text-slate-400'
                   }`} />
                   <span>{lvl.name}</span>
                   <span className={`text-[10px] font-mono px-1 py-0.2 rounded font-medium ${
-                    isSelected 
-                      ? lvl.level === 2 ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-400'
+                    isSelected ? lvl.style.softBadge : 'text-slate-400'
                   }`}>
                     {lvl.totalWords}w
                   </span>
@@ -561,15 +554,13 @@ export const Header: React.FC<HeaderProps> = ({
                           onClick={() => handleSelectLevel(lvl.level)}
                           className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all border flex items-center justify-between cursor-pointer active:scale-98 ${
                             isSelected
-                              ? lvl.level === 2
-                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                                : 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                              ? lvl.style.solid
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             <span className={`w-2 h-2 rounded-full ${
-                              isSelected ? 'bg-white' : lvl.level === 2 ? 'bg-emerald-500' : 'bg-indigo-500'
+                              isSelected ? 'bg-white' : lvl.style.dot
                             }`} />
                             <span>{lvl.name}</span>
                           </div>

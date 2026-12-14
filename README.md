@@ -1,6 +1,6 @@
 # HSK Pocket
 
-A free web app for learning the vocabulary of **HSK 1 and HSK 2 on the HSK 3.0 syllabus (2025)**: 300 level-1 words and 200 level-2 words, with spaced-repetition flashcards, listening, reading, writing and speaking practice, dialogues and games.
+A free web app for learning the vocabulary of **HSK 1 to HSK 4 on the HSK 3.0 syllabus (2025)**: 2,000 words in total (300 at level 1, 200 at level 2, 500 at level 3 and 1,000 at level 4), with spaced-repetition flashcards, listening, reading, writing and speaking practice, dialogues and games.
 
 Everything runs in the browser. There is no server and no account: progress is saved in the browser's local storage, and learners can download a backup file and restore it on another device.
 
@@ -9,7 +9,8 @@ Everything runs in the browser. There is no server and no account: progress is s
 | Feature | Status |
 |---|---|
 | Spaced repetition | Real. Flashcards use the [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) scheduler (the same family Anki uses). Each word gets its own next review date. |
-| Word list | Checked word by word against the HSK 3.0 (2025) syllabus for levels 1 and 2. |
+| Word list | Levels 1 to 4 checked word by word against the HSK 3.0 (2025) syllabus. See [src/data/SOURCES.md](src/data/SOURCES.md) for sources and checks. |
+| Dialogues | Written for HSK 1 and HSK 2. Levels 3 and 4 show those dialogues for review until their own are written. |
 | Audio | The device's built-in Chinese voice. Quality depends on the device. |
 | Speaking check | Uses the browser's speech recognition, which compares characters only. It cannot judge tones, and in Chrome it relies on a Google service that does not work in mainland China. |
 | Writing | A free drawing canvas. Strokes are not checked yet. |
@@ -40,6 +41,6 @@ The app does not load anything from Google: the Latin fonts are bundled with the
 
 ## Credits
 
-- Word list: HSK 3.0 syllabus (2025), Chinese Testing International.
+- Word list: HSK 3.0 syllabus (2025), Chinese Testing International. Meanings and example sentences are original to this project. Details in [src/data/SOURCES.md](src/data/SOURCES.md).
 - Scheduler: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (MIT).
 - Fonts: Plus Jakarta Sans and JetBrains Mono (SIL Open Font License), via Fontsource.

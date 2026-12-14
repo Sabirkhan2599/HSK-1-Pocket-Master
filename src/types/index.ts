@@ -11,7 +11,7 @@ export type TabType =
   | 'games'
   | 'progress';
 
-export type HSKLevel = 1 | 2;
+export type HSKLevel = 1 | 2 | 3 | 4;
 
 export type WordCategory =
   | 'Greetings & Polite'
@@ -25,7 +25,9 @@ export type WordCategory =
   | 'Places & Transport'
   | 'Hospital & Health'
   | 'Feelings & Actions'
-  | 'Grammar & Core Words';
+  | 'Grammar & Core Words'
+  | 'Work & Society'
+  | 'Nature & Weather';
 
 export interface ExampleSentence {
   hanzi: string;

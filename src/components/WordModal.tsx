@@ -14,6 +14,7 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { HSKWord, WordProgress, LearningStatus, AppSettings } from '../types';
+import { getLevelStyle, getWordLevel } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
 
 interface WordModalProps {
@@ -40,7 +41,7 @@ export const WordModal: React.FC<WordModalProps> = ({
 
   const status = progress?.status || 'new';
   const isFavorite = progress?.isFavorite || false;
-  const wordLevel = word.level || (word.id > 1000 ? 2 : 1);
+  const wordLevel = getWordLevel(word);
 
   const handleSpeakWord = async (slow: boolean = false) => {
     setIsPlayingAudio(true);
@@ -127,9 +128,7 @@ export const WordModal: React.FC<WordModalProps> = ({
         <div className="bg-slate-50/80 border-b border-slate-200/80 px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border font-mono ${
-              wordLevel === 2 
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
-                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+              getLevelStyle(wordLevel).badge
             }`}>
               HSK {wordLevel} · #{word.id}
             </span>

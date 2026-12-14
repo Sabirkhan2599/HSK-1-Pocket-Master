@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { MessageSquare, Check, Copy, GraduationCap, Sparkles } from 'lucide-react';
 import { HSKLevel } from '../types';
 import { playSound } from '../utils/audio';
+import { HSK_LEVELS } from '../data/hskRegistry';
 
 interface FooterProps {
   currentLevel: HSKLevel;
@@ -55,47 +56,32 @@ export const Footer: React.FC<FooterProps> = ({ currentLevel, onSelectLevel }) =
           </div>
         </div>
 
-        {/* Center: Million-Dollar SaaS Segmented Pill Toggle (HSK 1 / HSK 2) */}
+        {/* Center: Segmented level toggle (HSK 1 to HSK 4) */}
         <div className="relative flex items-center p-1 bg-slate-100/90 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-inner">
-          {/* HSK 1 Button */}
-          <button
-            type="button"
-            id="footer-toggle-hsk-1"
-            onClick={() => handleLevelChange(1)}
-            className={`relative z-10 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer select-none ${
-              currentLevel === 1 ? 'text-indigo-950' : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            {currentLevel === 1 && (
-              <motion.div
-                layoutId="footerActiveLevelPill"
-                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                className="absolute inset-0 bg-white rounded-lg shadow-xs border border-indigo-100"
-              />
-            )}
-            <GraduationCap className={`w-3.5 h-3.5 relative z-10 transition-colors ${currentLevel === 1 ? 'text-indigo-600' : 'text-slate-400'}`} />
-            <span className="relative z-10">HSK 1</span>
-          </button>
-
-          {/* HSK 2 Button */}
-          <button
-            type="button"
-            id="footer-toggle-hsk-2"
-            onClick={() => handleLevelChange(2)}
-            className={`relative z-10 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer select-none ${
-              currentLevel === 2 ? 'text-emerald-950' : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            {currentLevel === 2 && (
-              <motion.div
-                layoutId="footerActiveLevelPill"
-                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                className="absolute inset-0 bg-white rounded-lg shadow-xs border border-emerald-100"
-              />
-            )}
-            <GraduationCap className={`w-3.5 h-3.5 relative z-10 transition-colors ${currentLevel === 2 ? 'text-emerald-600' : 'text-slate-400'}`} />
-            <span className="relative z-10">HSK 2</span>
-          </button>
+          {HSK_LEVELS.map((lvl) => {
+            const isSelected = currentLevel === lvl.level;
+            return (
+              <button
+                key={lvl.level}
+                type="button"
+                id={`footer-toggle-hsk-${lvl.level}`}
+                onClick={() => handleLevelChange(lvl.level)}
+                className={`relative z-10 flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer select-none ${
+                  isSelected ? lvl.style.strongText : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {isSelected && (
+                  <motion.div
+                    layoutId="footerActiveLevelPill"
+                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                    className={`absolute inset-0 bg-white rounded-lg shadow-xs border ${lvl.style.pillBorder}`}
+                  />
+                )}
+                <GraduationCap className={`w-3.5 h-3.5 relative z-10 transition-colors hidden sm:inline ${isSelected ? lvl.style.icon : 'text-slate-400'}`} />
+                <span className="relative z-10 whitespace-nowrap">{lvl.name}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Right: Animated "Sabir Khan" Credit & WeChat Badge */}
