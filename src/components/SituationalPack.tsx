@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { SituationDialogue, HSKWord, AppSettings } from '../types';
 import { SITUATIONAL_PACKS } from '../data/situations';
+import { getLevelStyle } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
 import { ScrollableRow } from './ScrollableRow';
 
@@ -52,6 +53,11 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
   }, [currentLevel, displayPacks, selectedSituationId]);
 
   const currentDialogue = SITUATIONAL_PACKS.find((s) => s.id === selectedSituationId) || displayPacks[0];
+  // Dialogues without a level are HSK 1 dialogues.
+  const dialogueLevel = currentDialogue.level || 1;
+  const levelStyle = getLevelStyle(dialogueLevel);
+  // There are no HSK 3 or HSK 4 dialogues yet, so those levels review the HSK 1-2 ones.
+  const showingReviewDialogues = relevantDialogues.length === 0;
 
   const handlePlayLine = async (lineIdx: number, text: string) => {
     setActiveLineIndex(lineIdx);
@@ -90,7 +96,9 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
       <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
         <div className="flex items-center justify-between">
           <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-            Select HSK {currentLevel} Real-World Situational Dialogue:
+            {showingReviewDialogues
+              ? `HSK ${currentLevel} dialogues are coming soon. Review these HSK 1-2 dialogues:`
+              : `Select HSK ${currentLevel} Real-World Situational Dialogue:`}
           </div>
           <span className="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
             {displayPacks.length} Dialogues
@@ -110,9 +118,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
                 }}
                 className={`flex items-center gap-2 px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold whitespace-nowrap border transition shrink-0 cursor-pointer select-none ${
                   isSelected
-                    ? currentLevel === 2
-                      ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs font-bold'
-                      : 'bg-indigo-600 text-white border-indigo-700 shadow-xs font-bold'
+                    ? levelStyle.solidStrong
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -130,12 +136,8 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-2">
-              <span className={`px-2.5 py-0.5 rounded-full border text-xs font-bold ${
-                currentLevel === 2
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-              }`}>
-                HSK {currentDialogue.level || currentLevel} Scenario
+              <span className={`px-2.5 py-0.5 rounded-full border text-xs font-bold ${levelStyle.badge}`}>
+                HSK {dialogueLevel} Scenario
               </span>
               <span className="text-xs font-medium text-slate-500">{currentDialogue.category}</span>
             </div>
@@ -151,9 +153,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
               onClick={handlePlayFullDialogue}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold shadow-xs transition cursor-pointer select-none ${
                 isPlayingFull
-                  ? currentLevel === 2
-                    ? 'bg-emerald-600 text-white animate-pulse'
-                    : 'bg-indigo-600 text-white animate-pulse'
+                  ? `${levelStyle.solid} animate-pulse`
                   : 'bg-slate-900 hover:bg-slate-800 text-white'
               }`}
             >
@@ -200,9 +200,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shadow-xs flex-shrink-0 ${
                     isSpeakerA
-                      ? currentLevel === 2
-                        ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                        : 'bg-indigo-100 text-indigo-700 border border-indigo-200'
+                      ? levelStyle.avatar
                       : 'bg-slate-100 text-slate-700 border border-slate-200'
                   }`}
                 >
@@ -214,14 +212,10 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
                   onClick={() => handlePlayLine(idx, line.hanzi)}
                   className={`max-w-lg p-4 rounded-2xl border transition cursor-pointer relative group ${
                     isActive
-                      ? currentLevel === 2
-                        ? 'bg-emerald-50 border-emerald-400 shadow-sm ring-2 ring-emerald-400'
-                        : 'bg-indigo-50 border-indigo-400 shadow-sm ring-2 ring-indigo-400'
+                      ? levelStyle.bubbleActive
                       : isSpeakerA
                       ? 'bg-slate-50 border-slate-200 hover:border-indigo-200 hover:bg-slate-100/80'
-                      : currentLevel === 2
-                      ? 'bg-emerald-50/40 border-emerald-100 hover:border-emerald-300 hover:bg-emerald-50/70'
-                      : 'bg-indigo-50/40 border-indigo-100 hover:border-indigo-300 hover:bg-indigo-50/70'
+                      : levelStyle.bubble
                   }`}
                 >
                   <div className="flex items-center justify-between gap-4 mb-1">
@@ -256,7 +250,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
         <div className="pt-4 border-t border-slate-200 space-y-2">
           <div className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Target HSK {currentDialogue.level || currentLevel} Vocabulary in this Scenario:</span>
+            <span>Target HSK {dialogueLevel} Vocabulary in this Scenario:</span>
           </div>
 
           <div className="flex flex-wrap gap-2">

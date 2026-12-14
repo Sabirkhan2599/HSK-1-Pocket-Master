@@ -40,7 +40,7 @@ export function App() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [selectedWord, setSelectedWord] = useState<HSKWord | null>(null);
 
-  // Words for the selected HSK 3.0 level (level 1: 300 words, level 2: 200 more words)
+  // Words for the selected HSK 3.0 level (300 / 200 / 500 / 1,000 new words for levels 1-4)
   const words = useMemo(() => {
     return getWordsByLevel(settings.currentLevel || 1);
   }, [settings.currentLevel]);
@@ -203,7 +203,7 @@ export function App() {
 
             {activeTab === 'situations' && (
               <SituationalPack
-                words={words}
+                words={allWords}
                 settings={settings}
                 onSelectWord={(w) => setSelectedWord(w)}
                 onRewardXP={handleRewardXP}

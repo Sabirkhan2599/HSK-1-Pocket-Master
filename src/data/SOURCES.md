@@ -1,0 +1,49 @@
+# Where the word lists come from
+
+## The word list itself (all levels)
+
+The headwords, their pinyin and their part of speech follow the **HSK 3.0 exam syllabus
+(2025 revision)** published by Chinese Testing International (chinesetest.cn).
+It has 300 words at level 1, 200 new words at level 2, 500 at level 3 and 1,000 at level 4
+(2,000 in total by the end of HSK 4).
+
+We read the list from the public data set
+[chelsea6502/hsk-2025-data](https://github.com/chelsea6502/hsk-2025-data) (`vocabulary.tsv`),
+which was transcribed from chinesetest.cn. That repository has no license file, so we only take
+from it what the official syllabus itself states (which word belongs to which level, its pinyin
+and its part of speech). This is factual information from a public exam standard, not creative
+writing. We did not copy any other content from it.
+
+## Meanings, example sentences and categories
+
+Written for HSK Pocket. They are not copied from any dictionary or textbook, so they belong to
+this project.
+
+## How HSK 3 and HSK 4 were checked (December 2026)
+
+- **Pinyin and tones**: every one of the 1,500 words was compared syllable by syllable with
+  [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) and with the
+  [pypinyin](https://github.com/mozillazg/python-pinyin) dictionary. All words agree with at
+  least one of them, apart from 28 where the syllabus deliberately differs (tone changes of
+  一 and 不 such as *yíyàng*, neutral tones such as *zǎochen*, erhua such as *yíkuàir*, and
+  the official spoken readings 血 *xiě*, 嗯 *ǹg* and 好处 *hǎochù*). In every case the app
+  follows the official syllabus.
+- **Example sentences**: each sentence was checked automatically to make sure it contains its
+  word and that its pinyin matches its characters one by one. The few differences the checker
+  flagged were all correct readings it does not know (for example 一场 *yì chǎng*,
+  照片 *zhàopiàn*, 得 *děi*).
+- **Stroke counts** were counted from the open stroke data in
+  [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data). Only the number is used.
+
+None of the tools above ship with the app; they were only used to check the data.
+
+## Ids
+
+| Level | Words | Ids |
+|---|---|---|
+| HSK 1 | 300 | 1-300 |
+| HSK 2 | 200 | 1001-1200 |
+| HSK 3 | 500 | 3001-3500 |
+| HSK 4 | 1,000 | 4001-5000 |
+
+Ids never change once published, because saved progress is stored by id.

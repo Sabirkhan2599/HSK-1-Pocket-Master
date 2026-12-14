@@ -1,5 +1,5 @@
 import { AppSettings, UserStats, WordProgress, LearningStatus } from '../types';
-import { ALL_COMBINED_WORDS } from '../data/hskRegistry';
+import { ALL_COMBINED_WORDS, normalizeLevel } from '../data/hskRegistry';
 import { localDateKey, daysBetweenKeys } from './date';
 import { applyReview, ReviewRating } from './srs';
 
@@ -64,7 +64,7 @@ export function loadWordProgressMap(): Record<number, WordProgress> {
     console.error('Failed to load progress from localStorage', e);
   }
 
-  // Make sure every word in the syllabus has an entry (e.g. newly added HSK 2 words).
+  // Make sure every word in the syllabus has an entry (e.g. newly added HSK 3 and HSK 4 words).
   let changed = false;
   ALL_COMBINED_WORDS.forEach((word) => {
     if (!map[word.id]) {
@@ -141,7 +141,8 @@ export function loadSettings(): AppSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (raw) {
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      const saved = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      return { ...saved, currentLevel: normalizeLevel(saved.currentLevel) };
     }
   } catch (e) {
     console.error('Failed to load settings', e);

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { HSKWord, WordProgress, AppSettings } from '../types';
+import { getWordLevel } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
 import {
   applyReview,
@@ -363,7 +364,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           />
         </div>
         <span className="text-slate-400 font-mono text-[11px]">
-          HSK {currentWord.level || (currentWord.id > 1000 ? 2 : 1)} #{currentWord.id}
+          HSK {getWordLevel(currentWord)} #{currentWord.id}
         </span>
       </div>
 

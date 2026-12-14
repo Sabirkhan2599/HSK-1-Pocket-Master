@@ -366,7 +366,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <h2 className="text-xl font-bold text-slate-900">60-Second Speed Sprint</h2>
-              <p className="text-xs text-slate-500">Answer as many HSK 1 words as fast as you can</p>
+              <p className="text-xs text-slate-500">Answer as many HSK words as fast as you can</p>
             </div>
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-xl text-xs font-bold">
