@@ -2,7 +2,7 @@
 
 A free web app for learning the vocabulary of **HSK 1 to HSK 4 on the HSK 3.0 syllabus (2025)**: 2,000 words in total (300 at level 1, 200 at level 2, 500 at level 3 and 1,000 at level 4), with spaced-repetition flashcards, listening, reading, writing and speaking practice, dialogues and games.
 
-Everything runs in the browser. There is no server and no account: progress is saved in the browser's local storage, and learners can download a backup file and restore it on another device.
+Everything runs in the browser and progress is saved in the browser's local storage, so the app works offline. Learners can download a backup file, or create an optional free account (Supabase) that syncs progress across their devices. See [docs/ACCOUNTS-SETUP.md](docs/ACCOUNTS-SETUP.md) to turn accounts on.
 
 ## What is real and what is not yet
 
@@ -32,6 +32,8 @@ bun run build      # builds the site into dist/
 - `src/data/` word lists and dialogues
 - `src/utils/srs.ts` spaced-repetition scheduling
 - `src/utils/storage.ts` saving progress, streaks and backup files
+- `src/utils/sync.ts` merging progress between devices; `src/utils/cloud.ts` optional accounts and sync (Supabase)
+- `supabase/setup.sql` the database table and security rules for accounts
 - `src/utils/date.ts` dates in the learner's own time zone
 - `src/components/` the screens
 

@@ -10,6 +10,32 @@ const SETTINGS_STORAGE_KEY = 'hsk_settings_v3';
 
 export const BACKUP_FORMAT_VERSION = 2;
 
+// ---------- Change notifications (used by cloud sync) ----------
+
+type ChangeListener = () => void;
+const changeListeners = new Set<ChangeListener>();
+
+/** Run `listener` whenever the learner's saved progress, stats or settings change. Returns an unsubscribe function. */
+export function onLocalDataChange(listener: ChangeListener): () => void {
+  changeListeners.add(listener);
+  return () => changeListeners.delete(listener);
+}
+
+function notifyChange() {
+  changeListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch (e) {
+      console.error('Change listener failed', e);
+    }
+  });
+}
+
+/** Options for the save functions. `silent` saves without telling cloud sync (used when sync itself writes). */
+export interface SaveOptions {
+  silent?: boolean;
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   showPinyin: true,
   showEnglish: true,
@@ -72,16 +98,18 @@ export function loadWordProgressMap(): Record<number, WordProgress> {
       changed = true;
     }
   });
-  if (changed) saveWordProgressMap(map);
+  // Filling in blank entries is not a change by the learner, so sync is not told.
+  if (changed) saveWordProgressMap(map, { silent: true });
   return map;
 }
 
-export function saveWordProgressMap(map: Record<number, WordProgress>) {
+export function saveWordProgressMap(map: Record<number, WordProgress>, options: SaveOptions = {}) {
   try {
     localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(map));
   } catch (e) {
     console.error('Failed to save progress to localStorage', e);
   }
+  if (!options.silent) notifyChange();
 }
 
 /**
@@ -129,12 +157,13 @@ export function loadUserStats(): UserStats {
   return createDefaultStats();
 }
 
-export function saveUserStats(stats: UserStats) {
+export function saveUserStats(stats: UserStats, options: SaveOptions = {}) {
   try {
     localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
   } catch (e) {
     console.error('Failed to save stats', e);
   }
+  if (!options.silent) notifyChange();
 }
 
 export function loadSettings(): AppSettings {
@@ -150,12 +179,15 @@ export function loadSettings(): AppSettings {
   return { ...DEFAULT_SETTINGS };
 }
 
-export function saveSettings(settings: AppSettings) {
+export function saveSettings(settings: AppSettings, options: SaveOptions = {}) {
+  // A learner's own change is time-stamped, so the newest settings win when devices sync.
+  const toSave = options.silent ? settings : { ...settings, updatedAt: new Date().toISOString() };
   try {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(toSave));
   } catch (e) {
     console.error('Failed to save settings', e);
   }
+  if (!options.silent) notifyChange();
 }
 
 /** Flashcard review: updates the word's schedule, XP, daily count and streak. */
@@ -164,7 +196,7 @@ export function reviewWord(
   rating: ReviewRating
 ): { progressMap: Record<number, WordProgress>; stats: UserStats } {
   const map = loadWordProgressMap();
-  map[wordId] = applyReview(map[wordId] || emptyProgress(wordId), rating);
+  map[wordId] = { ...applyReview(map[wordId] || emptyProgress(wordId), rating), updatedAt: new Date().toISOString() };
   saveWordProgressMap(map);
 
   const stats = markActiveToday(loadUserStats());
@@ -183,10 +215,11 @@ export function reviewWord(
 export function setWordStatus(wordId: number, status: LearningStatus): Record<number, WordProgress> {
   const map = loadWordProgressMap();
   const current = map[wordId] || emptyProgress(wordId);
+  const updatedAt = new Date().toISOString();
   map[wordId] =
     status === 'new'
-      ? { ...current, status, srs: undefined, nextReviewDate: undefined, firstStudied: undefined }
-      : { ...current, status };
+      ? { ...current, status, srs: undefined, nextReviewDate: undefined, firstStudied: undefined, updatedAt }
+      : { ...current, status, updatedAt };
   saveWordProgressMap(map);
   return map;
 }
@@ -195,6 +228,7 @@ export function toggleWordFavorite(wordId: number): boolean {
   const map = loadWordProgressMap();
   if (map[wordId]) {
     map[wordId].isFavorite = !map[wordId].isFavorite;
+    map[wordId].updatedAt = new Date().toISOString();
     saveWordProgressMap(map);
     return map[wordId].isFavorite;
   }
@@ -273,6 +307,9 @@ export function clearAllProgress() {
     localStorage.removeItem(key)
   );
 }
+
+/** Blank progress for one word (exported for cloud sync). */
+export { emptyProgress };
 
 // ---------- First visit ----------
 

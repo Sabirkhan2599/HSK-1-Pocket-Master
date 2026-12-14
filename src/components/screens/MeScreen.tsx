@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Check, Copy, Download, Monitor, Moon, Smartphone, Sun, Target, Trash2, Upload } from 'lucide-react';
 import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
@@ -9,6 +9,8 @@ import { Page, ScreenHeader } from '../shell/AppShell';
 import { Button, Card, Choices, Seal, SectionTitle } from '../ui';
 import { ShareCard } from './ShareCard';
 import { ThemeChoice, useTheme } from '../../utils/theme';
+import { AccountCard } from '../AccountCard';
+import { cloudConfigured } from '../../utils/cloud';
 
 interface MeScreenProps {
   words: HSKWord[];
@@ -39,6 +41,8 @@ export const MeScreen: React.FC<MeScreenProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [theme, setTheme] = useTheme();
   const [nameDraft, setNameDraft] = useState(settings.userName || '');
+  // The name can also arrive from the student's account or another device.
+  useEffect(() => setNameDraft(settings.userName || ''), [settings.userName]);
   const level = settings.currentLevel || 1;
   const config = getLevelConfig(level);
 
@@ -83,7 +87,7 @@ export const MeScreen: React.FC<MeScreenProps> = ({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!window.confirm('Restoring this backup replaces the progress saved in this browser. Continue?')) return;
+    if (!window.confirm('Restoring this backup replaces the progress saved in this browser (and in your account, if you are signed in). Continue?')) return;
     try {
       restoreBackup(await file.text());
       onDataRestored();
@@ -285,12 +289,17 @@ export const MeScreen: React.FC<MeScreenProps> = ({
         </label>
       </Card>
 
+      {/* Account (only shown when the site has Supabase set up) */}
+      {cloudConfigured && <SectionTitle>Account</SectionTitle>}
+      <AccountCard />
+
       {/* Data */}
       <SectionTitle>Your data</SectionTitle>
       <Card className="p-5 sm:p-6 mb-8">
         <p className="text-[14px] text-slate-600 leading-relaxed">
-          Your progress is saved only on this device, in this browser. Download a backup now and then, and restore it on a
-          new phone or computer.
+          {cloudConfigured
+            ? 'Your progress is always saved on this device first, so the app works offline. With an account it is also copied to the cloud. You can still download a backup file at any time.'
+            : 'Your progress is saved only on this device, in this browser. Download a backup now and then, and restore it on a new phone or computer.'}
         </p>
         <div className="flex flex-wrap gap-2 mt-4">
           <Button variant="secondary" onClick={handleExport}>
@@ -313,7 +322,9 @@ export const MeScreen: React.FC<MeScreenProps> = ({
             </Button>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[14px] text-rose-800 mr-1">Delete all progress on this device?</span>
+              <span className="text-[14px] text-rose-800 mr-1">
+                {cloudConfigured ? 'Delete all progress on this device (and in your account, if signed in)?' : 'Delete all progress on this device?'}
+              </span>
               <Button
                 variant="danger"
                 className="!bg-rose-600 !text-white !border-rose-600"

@@ -71,6 +71,8 @@ export interface WordProgress {
   srs?: SrsCardData;
   isFavorite: boolean;
   notes?: string;
+  /** When the learner last changed this word on any device (ISO). Used to merge progress between devices. */
+  updatedAt?: string;
 }
 
 export interface UserStats {
@@ -101,6 +103,8 @@ export interface AppSettings {
   currentLevel: HSKLevel;
   /** First name, used in the greeting. Optional. */
   userName?: string;
+  /** When the learner last changed a setting (ISO). Used to merge settings between devices. */
+  updatedAt?: string;
 }
 
 export interface DialogueLine {
