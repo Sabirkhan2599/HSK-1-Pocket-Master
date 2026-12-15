@@ -1,12 +1,12 @@
 {
   "kokoro-female": {
     "clips": 13,
-    "compute_seconds": 11.2,
-    "seconds_per_clip": 0.86
+    "compute_seconds": 10.0,
+    "seconds_per_clip": 0.77
   },
   "kokoro-male": {
     "clips": 13,
-    "compute_seconds": 10.7,
-    "seconds_per_clip": 0.82
+    "compute_seconds": 9.4,
+    "seconds_per_clip": 0.72
   }
 }

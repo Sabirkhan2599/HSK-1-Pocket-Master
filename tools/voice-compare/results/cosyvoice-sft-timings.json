@@ -1,0 +1,14 @@
+{
+  "cosyvoice-sft-female": {
+    "clips": 13,
+    "compute_seconds": 50.1,
+    "audio_seconds": 13.1,
+    "seconds_per_clip": 3.85
+  },
+  "cosyvoice-sft-male": {
+    "clips": 13,
+    "compute_seconds": 64.6,
+    "audio_seconds": 15.8,
+    "seconds_per_clip": 4.97
+  }
+}
