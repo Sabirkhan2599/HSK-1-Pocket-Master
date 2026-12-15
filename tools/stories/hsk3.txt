@@ -1,0 +1,356 @@
+# HSK 3 stories. Only HSK 1-3 words (and the names listed for each story).
+
+@story hsk3-short-umbrella
+level: 3
+kind: short
+title: 一把伞
+titleEn: An Umbrella
+summary: On a rainy evening, a stranger lends Li Jing an umbrella. Getting it back to its owner is harder than she thinks.
+cover: 伞
+names: 李静=Lǐ Jìng
+---
+那天下班的时候，突然下起了大雨。|| That day, just as work finished, it suddenly started pouring with rain.
+李静站在公司门口，没有带伞，非常着急。|| Li Jing stood at the office entrance without an umbrella, very anxious.
+这时，一个年轻的男人走过来，把自己的伞给了她。|| Just then a young man walked over and gave her his own umbrella.
+他说：“你用吧，我家就在附近。”|| He said, "Use it. My home is nearby."
+李静还没有说谢谢，他就跑进了雨里。|| Before Li Jing could say thank you, he ran off into the rain.
+
+第二天，李静想把伞还{huán}给他，但是她不知道他是谁。|| The next day, Li Jing wanted to return the umbrella, but she didn't know who he was.
+她每天下班都带着那把伞，在门口等一会儿。|| Every day after work she carried that umbrella and waited at the entrance for a while.
+一个星期过去了，她一直没有遇到他。|| A week went by, and she never ran into him.
+
+后来有一天，又下雨了。|| Then one day it rained again.
+李静看见一个老人站在路边，没有伞。|| Li Jing saw an old man standing at the side of the road without an umbrella.
+她走过去，把伞给了老人。|| She walked over and gave the umbrella to the old man.
+她想：“这把伞应该一直这样走下去。”|| She thought, "This umbrella should keep on travelling like this."
+???
+Why did the young man give Li Jing his umbrella? | *His home was nearby | He had two umbrellas | He worked in her office
+What did Li Jing do every day after work? | *Waited at the entrance with the umbrella | Bought a new umbrella | Took a taxi home
+What did she do with the umbrella in the end? | *Gave it to an old man in the rain | Gave it back to the young man | Kept it at home
+@end
+
+@story hsk3-short-wrong-bus
+level: 3
+kind: short
+title: 坐错车
+titleEn: The Wrong Bus
+summary: Ben is new in the city and gets on the wrong bus. He ends up somewhere he never planned to go.
+cover: 路
+names: 本=Běn
+---
+本是一个留学生，刚来这个城市两个星期。|| Ben is an international student who arrived in this city just two weeks ago.
+周末，他想去图书馆借书，就上了一辆公交车。|| At the weekend, he wanted to go to the library to borrow books, so he got on a bus.
+他一边听音乐，一边看外面的街，觉得这个城市很漂亮。|| He listened to music while looking at the streets outside, thinking how beautiful the city was.
+
+过{guò}了四十分钟，车上的人越来越少，外面的房子也越来越少。|| After forty minutes, there were fewer and fewer people on the bus, and fewer and fewer buildings outside.
+本觉得有点儿奇怪，就问司机：“请问，图书馆还有几站？”|| Ben thought it was a bit strange, so he asked the driver, "Excuse me, how many more stops to the library?"
+司机笑了：“图书馆？你坐错方向了！这是去山里的车。”|| The driver laughed: "The library? You're going in the wrong direction! This bus goes to the mountains."
+
+本下了车，发现自己在山下面。|| Ben got off and found himself at the foot of a mountain.
+他决定不去图书馆了。|| He decided not to go to the library.
+他爬上了山，从山上看到了这个城市。|| He climbed the mountain and looked down at the city from the top.
+那天，他照了很多照片，也认识了几个爬山的中国朋友。|| That day he took lots of photos and also got to know a few Chinese friends who were hiking.
+他想：“坐错车，有时也不错。”|| He thought, "Sometimes taking the wrong bus isn't so bad."
+???
+Where did Ben want to go? | *The library | The mountains | The train station
+How did Ben find out he was on the wrong bus? | *He asked the driver | He looked at a map | A friend called him
+What did Ben do in the end? | *Climbed the mountain | Took a taxi to the library | Went straight home
+@end
+
+@story hsk3-short-the-old-photo
+level: 3
+kind: short
+title: 一张旧照片
+titleEn: An Old Photo
+summary: While moving house, Zhang Yu finds a photo of her grandparents when they were young.
+cover: 照
+names: 张雨=Zhāng Yǔ
+---
+上个月，张雨家要搬家。|| Last month, Zhang Yu's family was moving house.
+在打扫房间的时候，她在一个旧箱子里发现了一张很旧的照片。|| While cleaning a room, she found a very old photo in an old box.
+照片上有一个年轻的男人和一个年轻的女人，他们站在大树下面，笑得很开心。|| In the photo were a young man and a young woman. They were standing under a big tree, smiling happily.
+
+张雨问奶奶：“奶奶，这是谁？”|| Zhang Yu asked her grandma, "Grandma, who's this?"
+奶奶看了很久，说：“这是我和你爷爷，那年我们二十岁。”|| Grandma looked at it for a long time and said, "That's me and your grandpa. We were twenty that year."
+“那时候我们刚认识，他每天骑自行车来看我。”|| "We had just met. He rode his bicycle to see me every day."
+
+张雨觉得这张照片非常特别。|| Zhang Yu felt this photo was very special.
+搬家以后，她把照片放在了新家的桌子上。|| After they moved, she put the photo on a table in their new home.
+每次奶奶看到它，都会笑。|| Every time Grandma sees it, she smiles.
+???
+Where did Zhang Yu find the photo? | *In an old box | In a book | Under a bed
+How old were her grandparents in the photo? | *Twenty | Thirty | Sixteen
+How did Grandpa visit Grandma when they met? | *By bicycle | By bus | On foot
+@end
+
+@story hsk3-short-panda
+level: 3
+kind: short
+title: 看熊猫
+titleEn: Seeing the Pandas
+summary: Lucy has wanted to see a panda since she was a child. At the zoo, the panda won't come out.
+cover: 熊
+names: 露西=Lùxī, 成都=Chéngdū
+---
+露西从小就喜欢大熊猫。|| Lucy has loved giant pandas since she was little.
+今年夏天，她终于有机会来中国，第一个地方就是成都。|| This summer she finally had the chance to come to China, and her first stop was Chengdu.
+
+她早上七点就到了动物园，想第一个看到大熊猫。|| She arrived at the zoo at seven in the morning, wanting to be the first to see the pandas.
+但是大熊猫一直在睡觉，一个小时、两个小时……它都没有动。|| But the panda just kept sleeping. One hour, two hours... it didn't move.
+旁边的游客说：“天气太热了，大熊猫不愿意出来。”|| A tourist nearby said, "It's too hot. The pandas don't want to come out."
+
+露西有点儿难过，但她没有离开。|| Lucy was a bit sad, but she didn't leave.
+她买了一些水，坐在树下面等。|| She bought some water and sat under a tree to wait.
+到了下午四点，天气凉快了一些。|| By four in the afternoon, it had become a little cooler.
+那只大熊猫终于站起来了，慢慢地走到草地上，开始吃东西。|| The panda finally got up, walked slowly onto the grass, and started eating.
+露西高兴得想哭。|| Lucy was so happy she wanted to cry.
+???
+Why didn't the panda come out? | *It was too hot | It was ill | There were too many people
+What did Lucy do while she waited? | *Sat under a tree | Went shopping | Watched other animals
+When did the panda come out? | *Around four in the afternoon | At seven in the morning | At noon
+@end
+
+@story hsk3-short-noisy-neighbor
+level: 3
+kind: short
+title: 楼上的声音
+titleEn: The Noise Upstairs
+summary: Every night, Mr Wu hears noise from the flat upstairs. One evening he goes up to complain.
+cover: 声
+names: 吴=Wú
+---
+吴先生最近睡得很不好。|| Mr Wu hasn't been sleeping well lately.
+每天晚上十点以后，他都能听到楼上有声音，好像有人在跑来跑去。|| Every night after ten, he can hear noise upstairs, as if someone is running back and forth.
+
+一天晚上，他终于生气了，决定上楼去说一说。|| One evening he finally got angry and decided to go upstairs and say something.
+开门的是一位年轻的妈妈，她看起来非常累。|| The door was opened by a young mother, who looked very tired.
+她旁边站着一个三岁左右的男孩儿。|| Beside her stood a boy of about three.
+妈妈说：“对不起，我丈夫在外地工作，我一个人照顾孩子，他晚上总是不想睡觉。”|| The mother said, "I'm sorry. My husband works in another city, and I look after our child on my own. He never wants to sleep at night."
+
+吴先生听了，不生气了。|| When Mr Wu heard this, he wasn't angry anymore.
+第二天，他买了一本故事书，送给了那个男孩儿。|| The next day he bought a storybook and gave it to the little boy.
+他说：“睡觉以前，让妈妈给你讲故事吧。”|| He said, "Before you go to sleep, ask your mum to tell you a story."
+从那以后，楼上安静多了。|| From then on, it was much quieter upstairs.
+???
+What did Mr Wu hear at night? | *Someone running around upstairs | Loud music | A dog barking
+Why was the mother so tired? | *She was looking after her child alone | She worked at night | She was ill
+What did Mr Wu give the boy? | *A storybook | A toy car | Some sweets
+@end
+
+@story hsk3-long-cooking-class
+level: 3
+kind: long
+title: 做饭课
+titleEn: The Cooking Class
+summary: Liu Yang can't cook at all, so his girlfriend's family dinner makes him nervous. He signs up for a cooking class.
+cover: 菜
+names: 刘阳=Liú Yáng, 小美=Xiǎoměi, 黄=Huáng
+---
+刘阳今年二十八岁，在一家银行工作。|| Liu Yang is twenty-eight and works at a bank.
+他工作很认真，可是有一个问题：他一点儿也不会做饭。|| He works hard, but he has one problem: he can't cook at all.
+平时他不是吃外卖，就是吃方便面。|| Usually he either orders takeaway or eats instant noodles.
+
+一天，他的女朋友小美对他说：“下个月是我爸爸的生日，我爸爸想让你来我家做一个菜。”|| One day his girlfriend Xiaomei said to him, "Next month is my dad's birthday. He wants you to come to our home and cook a dish."
+刘阳听了以后非常担心。|| After hearing this, Liu Yang was very worried.
+他知道小美的爸爸做菜做得特别好，是饭店的经理。|| He knew Xiaomei's dad was an excellent cook and the manager of a restaurant.
+
+第二天，刘阳在网上找了一个做饭课，每个周末上两个小时。|| The next day, Liu Yang found a cooking class online, two hours every weekend.
+老师姓黄，是一位五十多岁的阿姨。|| The teacher's surname was Huang, a woman in her fifties.
+第一节课，黄老师让大家做鸡蛋面。|| In the first lesson, Teacher Huang had everyone make egg noodles.
+这是最简单的菜，但是刘阳在面里放了太多糖，非常甜，大家都笑了。|| It was the simplest dish, but Liu Yang put far too much sugar in his noodles. They were very sweet, and everyone laughed.
+
+黄老师没有笑。|| Teacher Huang didn't laugh.
+她说：“做饭跟学习一样，要多练习，也要认真。”|| She said, "Cooking is like studying. You need to practise a lot, and be serious about it."
+从那天开始，刘阳每天下班以后都在家练习。|| From that day on, Liu Yang practised at home every day after work.
+有时做得好，有时做得不好，但是他一直坚持。|| Sometimes it went well, sometimes it didn't, but he kept at it.
+他的邻居说：“最近你家天天做饭，我都饿了！”|| His neighbour said, "You've been cooking every day lately. You're making me hungry!"
+
+一个月以后，小美爸爸的生日到了。|| A month later, Xiaomei's dad's birthday arrived.
+刘阳做了一条鱼，这是他练习了很多次的菜。|| Liu Yang cooked a fish, a dish he had practised many times.
+小美的爸爸尝了一口，没有说话。|| Xiaomei's dad tasted a mouthful and said nothing.
+刘阳非常着急。|| Liu Yang was very anxious.
+过{guò}了一会儿，小美的爸爸笑着说：“不错！比我第一次做的好/多了。”|| After a moment, Xiaomei's dad smiled and said, "Not bad! Much better than the first one I ever made."
+
+后来，刘阳还常常去看黄老师。|| Later, Liu Yang still often went to visit Teacher Huang.
+他说：“我学会的不只是做饭，还有坚持。”|| He said, "What I learned wasn't just cooking. It was also not giving up."
+???
+What did Liu Yang usually eat before? | *Takeaway or instant noodles | His mother's cooking | Food from the bank canteen
+What was wrong with his first noodles? | *Too much sugar | They were cold | They had no eggs
+What did Liu Yang cook for the birthday? | *A fish | Egg noodles | Dumplings
+@end
+
+@story hsk3-long-lost-wallet
+level: 3
+kind: long
+title: 钱包
+titleEn: The Wallet
+summary: Taxi driver Lao Zhao finds a wallet full of money on his back seat. The owner has a flight to catch.
+cover: 包
+names: 老赵=Lǎo Zhào, 孙小红=Sūn Xiǎohóng
+---
+老赵是一位出租车司机，开出租车已经十五年了。|| Lao Zhao is a taxi driver and has been driving a taxi for fifteen years.
+这个城市的每一条路，他都很清楚。|| He knows every road in this city very well.
+
+一天早上，他送一位客人去机场。|| One morning, he took a passenger to the airport.
+客人是一个年轻的女人，一直在打电话，看起来很着急。|| The passenger was a young woman who was on the phone the whole time and looked very anxious.
+到了机场，她给了钱，就很快地下车走了。|| At the airport she paid and quickly got out and left.
+
+老赵开车离开机场的时候，突然发现车里有一个黑色的钱包。|| As Lao Zhao drove away from the airport, he suddenly noticed a black wallet in the car.
+他打开一看，里面有很多钱，还有一本护照和几张银行卡。|| He opened it and saw lots of money inside, as well as a passport and several bank cards.
+护照上的名字是孙小红。|| The name on the passport was Sun Xiaohong.
+
+老赵想：“没有护照，她不能坐飞机！”|| Lao Zhao thought, "Without her passport, she can't fly!"
+他马上把车开回了机场。|| He immediately drove back to the airport.
+机场里人很多，他不知道应该去哪儿找她。|| The airport was crowded, and he didn't know where to look for her.
+他找到一位机场的工作人员，把事情讲了一遍。|| He found an airport staff member and explained what had happened.
+工作人员帮他查了一下：孙小红的飞机还有四十分钟就要起飞了！|| The staff member checked for him: Sun Xiaohong's plane was taking off in forty minutes!
+
+工作人员很快找到了孙小红。|| The staff quickly found Sun Xiaohong.
+她正在着急地找护照，快要哭了。|| She was anxiously looking for her passport and was close to tears.
+看到老赵手里的钱包，她非常开心。|| When she saw the wallet in Lao Zhao's hand, she was overjoyed.
+她说：“太谢谢您了！我要去国外参加一个很重要的会议，没有护照就完了。”|| She said, "Thank you so much! I'm going abroad for a very important meeting. Without my passport it would all be over."
+
+她想给老赵一些钱，老赵笑着说：“不用了，快去吧，别晚点了！”|| She wanted to give Lao Zhao some money, but he smiled and said, "No need. Hurry up, don't miss your flight!"
+
+一个星期以后，老赵收到了一封信。|| A week later, Lao Zhao received a letter.
+信是孙小红写的，她说会议开得很好，她非常谢谢老赵。|| It was from Sun Xiaohong. She said the meeting went very well and thanked Lao Zhao warmly.
+老赵把这封信放在了车里。|| Lao Zhao kept the letter in his car.
+他说：“这是我开出租车十五年，收到的最好的礼物。”|| He said, "In fifteen years of driving a taxi, this is the best gift I've received."
+???
+What was in the wallet? | *Money, a passport and bank cards | Only money | A plane ticket and a phone
+How did Lao Zhao find the woman in the airport? | *An airport worker helped him | He called her phone | He waited at the taxi stand
+What did Lao Zhao receive a week later? | *A letter | Some money | A new car
+@end
+
+@story hsk3-long-two-cities
+level: 3
+kind: long
+title: 南方和北方
+titleEn: South and North
+summary: Chen Chen from the south moves to the north for university. Everything is different, even the dumplings.
+cover: 北
+names: 陈晨=Chén Chén, 广州=Guǎngzhōu, 哈尔滨=Hā'ěrbīn, 王丽=Wáng Lì
+---
+陈晨是广州人，从小在南方长{zhǎng}大。|| Chen Chen is from Guangzhou and grew up in the south.
+去年九月，她去北方的哈尔滨上大学。|| Last September, she went to Harbin in the north for university.
+这是她第一次离开家，也是她第一次去北方。|| It was the first time she had left home, and her first time in the north.
+
+刚到哈尔滨的时候，陈晨觉得什么都很奇怪。|| When she first arrived in Harbin, everything seemed strange to Chen Chen.
+在广州，人们早饭吃得很慢，喜欢喝茶；在哈尔滨，大家早上吃大包子，吃得很快。|| In Guangzhou, people eat breakfast slowly and like drinking tea. In Harbin, everyone eats big buns in the morning, and they eat fast.
+这里的碗特别大，菜也特别多。|| The bowls here are especially big, and the portions are huge too.
+陈晨说：“一个菜，在广州可以三个人吃，在这里一个人吃！”|| Chen Chen said, "One dish here would feed three people in Guangzhou, but here it's for one!"
+
+十一月，哈尔滨下雪了。|| In November, it snowed in Harbin.
+陈晨从来没有见过这么大的雪。|| Chen Chen had never seen such heavy snow.
+她非常开心，跑到外面照了很多照片，发给了妈妈。|| She was very excited, ran outside, took lots of photos and sent them to her mum.
+可是第二天，她就感冒发烧了。|| But the next day she caught a cold and had a fever.
+因为在外面的时候，她穿得太少了。|| Because she had worn too little when she was outside.
+
+她的同学王丽是哈尔滨人。|| Her classmate Wang Li is from Harbin.
+王丽给她送来了药和热水，还带她去买了一件冬天穿的大衣。|| Wang Li brought her medicine and hot water and also took her to buy a very warm coat.
+王丽说：“在北方，冬天一定要多穿衣服。”|| Wang Li said, "In the north, you must wear lots of clothes in winter."
+
+新年快到的时候，王丽请陈晨去她家过节。|| When the New Year was coming, Wang Li invited Chen Chen to her home for the holiday.
+王丽的妈妈包了很多饺子。|| Wang Li's mum made lots of dumplings.
+陈晨说：“在我家，过年的时候不一定吃饺子。”|| Chen Chen said, "In my family, we don't always eat dumplings at New Year."
+王丽的妈妈笑着说：“那今年你就跟我们一起吃吧！”|| Wang Li's mum smiled and said, "Then this year you'll eat them with us!"
+
+那天晚上，陈晨给妈妈打电话。|| That evening, Chen Chen called her mum.
+她说：“妈妈，北方和南方真的很不一样。|| She said, "Mum, the north and the south really are very different.
+但是在这里，我也找到了一个家。”|| But here, I've found a home too."
+???
+What surprised Chen Chen about food in Harbin? | *The big bowls and big portions | The tea | The spicy food
+Why did Chen Chen get ill? | *She wore too little in the snow | She ate too much | She studied too late
+What did Wang Li help her buy? | *A warm coat | Medicine | A train ticket home
+@end
+
+@story hsk3-long-the-interview
+level: 3
+kind: long
+title: 第一次见面
+titleEn: The Interview
+summary: Wei Ming is on his way to the most important interview of his life when he sees an old man who needs help.
+cover: 面
+names: 魏明=Wèi Míng
+---
+魏明今年二十三岁，刚从大学出来，正在找工作。|| Wei Ming is twenty-three, has just left university, and is looking for a job.
+他已经找了三个月，还没有找到。|| He has been looking for three months and still hasn't found one.
+这天上午，他要去一家很有名的公司见经理，这对他来说非常重要。|| This morning he is going to meet the manager of a very well-known company. It is extremely important to him.
+
+为了不迟到，他七点就出发了。|| So as not to be late, he set off at seven.
+他穿了新买的衬衫，带着自己的笔记本，在地铁上又复习了一遍要说的话。|| He wore a newly bought shirt, brought his notebook, and went over what he wanted to say once more on the subway.
+
+下了地铁，离公司还有十分钟的路。|| After getting off the subway, the company was still ten minutes' walk away.
+他走到一个路口，看见一位老人坐在地{dì}上，看起来很不舒服。|| He reached a crossroads and saw an old man sitting on the ground, looking very unwell.
+旁边有很多人，但是大家都很忙，没有人走过去。|| There were lots of people around, but everyone was busy, and nobody went over to him.
+
+魏明看了看手机：八点四十，会议九点开始。|| Wei Ming looked at his phone: 8:40. The meeting started at nine.
+他想了一下，还是走了过去。|| He thought for a moment, and then walked over.
+“爷爷，您怎么了？”|| "Grandpa, what's wrong?"
+老人说：“我的腿突然很疼，站不起来。”|| The old man said, "My leg suddenly hurts a lot. I can't stand up."
+魏明给老人买了一些水，又打电话叫了车，把老人送到了附近的医院。|| Wei Ming bought the old man some water, called a car, and took him to a nearby hospital.
+医生检查以后说：“没有大问题，还好你送来得早。”|| After the examination, the doctor said, "Nothing serious. Luckily you brought him in early."
+
+这时候已经九点半了。|| By then it was already half past nine.
+魏明想：“这次的机会没有了。”|| Wei Ming thought, "This chance is gone."
+但是他还是去了那家公司，想说一声对不起。|| But he still went to the company, wanting to apologise.
+
+经理是一位中年女人。|| The manager was a middle-aged woman.
+她听了魏明的话，问：“你说的这位老人，是不是穿着一件蓝衬衫？”|| After hearing Wei Ming out, she asked, "This old man you're talking about, was he wearing a blue shirt?"
+魏明说：“是啊，您怎么知道？”|| Wei Ming said, "Yes. How did you know?"
+经理笑了：“十分钟以前，医院给我打了电话。他是我爸爸。”|| The manager smiled: "Ten minutes ago, the hospital called me. He's my father."
+
+经理说：“我们公司需要的，不只是聪明的人，还需要关心别人的人。|| The manager said, "Our company doesn't just need clever people. We need people who care about others.
+你下个星期一来上班吧。”|| You can start next Monday."
+???
+How long had Wei Ming been looking for a job? | *Three months | One year | Three weeks
+What was wrong with the old man? | *His leg suddenly hurt | He was lost | He was hungry
+Who was the old man? | *The manager's father | A company worker | Wei Ming's teacher
+@end
+
+@story hsk3-long-math-teacher
+level: 3
+kind: long
+title: 数学老师
+titleEn: The Maths Teacher
+summary: Xiaojun is the worst at maths in his class. One teacher refuses to give up on him.
+cover: 师
+names: 小军=Xiǎojūn, 何=Hé
+---
+小军上初中的时候，数学成绩非常差。|| When Xiaojun was in middle school, his maths grades were terrible.
+每次考试，他都是班里的最后一名。|| In every exam he came last in his class.
+同学们常常笑他，他也认为自己学不好数学。|| His classmates often laughed at him, and he believed he could never be good at maths.
+
+初中二年级的时候，班里来了一位新的数学老师，姓何。|| In his second year, a new maths teacher came to the class. His surname was He.
+何老师四十多岁，个子不高，说话的声音很小，但是非常认真。|| Teacher He was in his forties, not very tall, and spoke softly, but he was very serious about his work.
+
+第一次考试以后，何老师让小军放学以后去办公室。|| After the first test, Teacher He asked Xiaojun to come to the office after school.
+小军很害怕，他想：“老师一定很生气。”|| Xiaojun was scared. He thought, "The teacher must be angry."
+但是何老师没有生气。|| But Teacher He wasn't angry.
+他拿出小军的作业，说：“你看，这个题你的方法是对的，只是最后写错了。|| He took out Xiaojun's homework and said, "Look, your method for this question is right. You just made a mistake at the end.
+你不是学不好，你只是还不太认真。”|| It's not that you can't learn it. You're just not careful enough yet."
+
+小军听了，心里很奇怪。|| Xiaojun felt strange hearing this.
+从来没有老师对他这样说过。|| No teacher had ever said that to him before.
+
+从那天开始，何老师每个星期都给小军讲两次题。|| From that day on, Teacher He went through problems with Xiaojun twice a week.
+他讲得很慢，一个题讲一遍不懂，就讲两遍、三遍。|| He explained slowly. If Xiaojun didn't understand a problem the first time, he would explain it twice, three times.
+小军也开始努力了。|| Xiaojun started to work hard too.
+他每天晚上做完作业，还要多练习半个小时。|| Every evening after finishing his homework, he practised for another half hour.
+
+一个学期以后，小军的数学成绩提高了很多，从最后一名变成了第二十名。|| A term later, Xiaojun's maths grades had improved a lot, from last place to twentieth.
+到了初中三年级，他的数学成绩已经是班里的前五名了。|| By his third year, he was among the top five in maths in his class.
+
+很多年过去了。|| Many years passed.
+小军上了大学，学的是数学。|| Xiaojun went to university and studied maths.
+后来，他也变成了一名中学数学老师。|| Later, he became a secondary school maths teacher himself.
+
+他的班里也有一个数学很差的学生。|| In his class there was also a student who was terrible at maths.
+有一天，小军让那个孩子放学以后来办公室。|| One day, Xiaojun asked that child to come to the office after school.
+孩子很害怕。|| The child was scared.
+小军拿出他的作业，笑着说：“你看，这个题你的方法是对的……”|| Xiaojun took out the child's homework, smiled and said, "Look, your method for this question is right..."
+???
+What did Teacher He say about Xiaojun's homework? | *His method was right but he made a mistake at the end | He copied it from a classmate | It was all wrong
+How often did Teacher He help Xiaojun? | *Twice a week | Every day | Once a month
+What did Xiaojun become when he grew up? | *A maths teacher | A doctor | A bank manager
+@end

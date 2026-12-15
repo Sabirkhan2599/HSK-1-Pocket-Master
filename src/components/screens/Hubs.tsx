@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookMarked, BookOpen, Gamepad2, Headphones, Layers, MessageSquareQuote, Mic, PenTool } from 'lucide-react';
+import { BookMarked, BookOpen, BookOpenText, Gamepad2, Headphones, Layers, MessageSquareQuote, Mic, PenTool } from 'lucide-react';
 import { HSKLevel } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { SITUATIONAL_PACKS } from '../../data/situations';
@@ -36,6 +36,14 @@ export const LearnHub: React.FC<HubProps> = ({ level, onNavigate }) => {
           badge={`${dialogueCount}`}
           description="Short real-life conversations: shops, taxis, doctors, work. Tap any line to hear it."
           onClick={() => onNavigate('learn/dialogues')}
+        />
+        <NavRow
+          icon={BookOpenText}
+          tone="plum"
+          title="Stories"
+          meta={`5 short + 5 long at ${config.name}`}
+          description="Graded reading with pinyin, English and audio. Every story uses only words up to your level."
+          onClick={() => onNavigate('learn/stories')}
         />
       </div>
     </Page>
