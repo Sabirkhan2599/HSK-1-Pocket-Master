@@ -1,7 +1,7 @@
 # Native Chinese audio: setup
 
 HSK Pocket plays real recordings made with Microsoft Azure's neural Mandarin
-voices (Xiaoxiao, Yunxi, Xiaochen, Yunyang). We record them **once** and keep
+voices (Xiaochen as the main voice, plus Xiaoxiao, Yunxi and Yunyang in dialogues). We record them **once** and keep
 the MP3 files in `public/audio`, so:
 
 - every learner hears the same natural voice, on every phone and computer
@@ -91,7 +91,7 @@ US$15 per million characters, all current content costs well under US$1.
 - Files are named by a short code made from the text (`src/utils/voices.ts`),
   so changing a sentence makes a new file. Run the script with `--prune` to
   delete clips nobody uses any more.
-- In dialogues each speaker gets their own voice: women Xiaoxiao or Xiaochen,
+- In dialogues each speaker gets their own voice: women Xiaochen or Xiaoxiao,
   men Yunxi or Yunyang. Names are matched in `src/utils/voices.ts`.
 - Microsoft asks apps to be open that the voices are computer generated. The
   app's Me screen says so in small print.

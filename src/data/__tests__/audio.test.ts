@@ -33,11 +33,11 @@ describe('recorded audio', () => {
 
   it('matches voices to men and women', () => {
     expect(assignSpeakerVoices(['小红 (Xiao Hong)', '大卫 (David)'])).toEqual({
-      '小红 (Xiao Hong)': 'xiaoxiao',
+      '小红 (Xiao Hong)': 'xiaochen',
       '大卫 (David)': 'yunxi',
     });
     const v = assignSpeakerVoices(['医生 (Doctor)', '妈妈 (Mum)']);
-    expect(v['妈妈 (Mum)']).toBe('xiaoxiao');
+    expect(v['妈妈 (Mum)']).toBe('xiaochen');
     expect(v['医生 (Doctor)']).toBe('yunxi');
   });
 });

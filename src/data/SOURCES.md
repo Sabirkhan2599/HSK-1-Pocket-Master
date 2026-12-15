@@ -61,7 +61,7 @@ Ids never change once published, because saved progress is stored by id.
 ## Audio
 
 Recorded audio in `public/audio` is generated with Microsoft Azure AI Speech
-prebuilt neural voices (zh-CN Xiaoxiao, Yunxi, Xiaochen, Yunyang) by
+prebuilt neural voices (zh-CN Xiaochen, Xiaoxiao, Yunxi, Yunyang) by
 `scripts/generate-audio.ts`. See `docs/AUDIO-SETUP.md`.
 
 ## Stories

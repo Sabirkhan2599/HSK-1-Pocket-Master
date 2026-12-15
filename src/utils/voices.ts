@@ -11,14 +11,14 @@ export type VoiceId = 'xiaoxiao' | 'yunxi' | 'xiaochen' | 'yunyang';
 
 /** Azure voice names. Changing one means generating its audio again. */
 export const AZURE_VOICES: Record<VoiceId, string> = {
-  xiaoxiao: 'zh-CN-XiaoxiaoNeural', // female, warm, clear (main voice)
+  xiaoxiao: 'zh-CN-XiaoxiaoNeural', // female, bright (second female in a dialogue)
   yunxi: 'zh-CN-YunxiNeural', // male, young and natural
-  xiaochen: 'zh-CN-XiaochenNeural', // female, relaxed (second female in a dialogue)
+  xiaochen: 'zh-CN-XiaochenNeural', // female, relaxed and natural (main voice, chosen by ear)
   yunyang: 'zh-CN-YunyangNeural', // male, newsreader standard (second male)
 };
 
 /** Voice for words, example sentences and anything without a speaker. */
-export const DEFAULT_VOICE: VoiceId = 'xiaoxiao';
+export const DEFAULT_VOICE: VoiceId = 'xiaochen';
 
 /**
  * A short, stable file name for a piece of text (cyrb53 hash, 14 hex digits).
@@ -54,7 +54,7 @@ function speakerGender(speaker: string): 'f' | 'm' | null {
 
 /**
  * Gives every speaker in a conversation a voice, so two people never sound
- * the same. Women get Xiaoxiao or Xiaochen, men get Yunxi or Yunyang.
+ * the same. Women get Xiaochen or Xiaoxiao, men get Yunxi or Yunyang.
  * Used for dialogues now, and for stories with characters later.
  */
 export function assignSpeakerVoices(speakers: string[]): Record<string, VoiceId> {
@@ -67,7 +67,7 @@ export function assignSpeakerVoices(speakers: string[]): Record<string, VoiceId>
   for (const s of unique) {
     const g = speakerGender(s);
     if (!g) continue;
-    result[s] = pick(g === 'f' ? ['xiaoxiao', 'xiaochen'] : ['yunxi', 'yunyang']);
+    result[s] = pick(g === 'f' ? ['xiaochen', 'xiaoxiao'] : ['yunxi', 'yunyang']);
     used.add(result[s]);
   }
   for (const s of unique) {
@@ -75,10 +75,10 @@ export function assignSpeakerVoices(speakers: string[]): Record<string, VoiceId>
     const hasFemale = [...used].some((v) => v === 'xiaoxiao' || v === 'xiaochen');
     const hasMale = [...used].some((v) => v === 'yunxi' || v === 'yunyang');
     const order: VoiceId[] = hasFemale && !hasMale
-      ? ['yunxi', 'yunyang', 'xiaoxiao', 'xiaochen']
+      ? ['yunxi', 'yunyang', 'xiaochen', 'xiaoxiao']
       : hasMale && !hasFemale
-      ? ['xiaoxiao', 'xiaochen', 'yunxi', 'yunyang']
-      : ['xiaoxiao', 'yunxi', 'xiaochen', 'yunyang'];
+      ? ['xiaochen', 'xiaoxiao', 'yunxi', 'yunyang']
+      : ['xiaochen', 'yunxi', 'xiaoxiao', 'yunyang'];
     result[s] = pick(order);
     used.add(result[s]);
   }
