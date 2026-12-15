@@ -42,8 +42,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 }) => {
   const active = sectionOf(screen);
   const openSettings = () => {
-    onNavigate('me');
-    setTimeout(() => document.getElementById('settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    onNavigate('me/settings');
   };
   const actions = (
     <>

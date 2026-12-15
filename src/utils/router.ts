@@ -20,7 +20,9 @@ export type Screen =
   | 'practice/writing'
   | 'practice/speaking'
   | 'practice/games'
-  | 'me';
+  | 'me'
+  | 'me/progress'
+  | 'me/settings';
 
 export type Section = 'today' | 'learn' | 'practice' | 'me';
 
@@ -39,7 +41,9 @@ const SCREENS: Screen[] = [
   'practice/writing',
   'practice/speaking',
   'practice/games',
-  'me'
+  'me',
+  'me/progress',
+  'me/settings'
 ];
 
 export function parseHash(hash: string): Screen {

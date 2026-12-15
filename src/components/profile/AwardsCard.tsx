@@ -17,6 +17,7 @@ import {
 } from '../../utils/awards';
 import { Button, Card } from '../ui';
 import { ProfileAvatar } from './ProfileAvatar';
+import { TitlePlaque } from './TitlePlaque';
 
 /** Fired by other parts of the app (the title under your name, a new-title toast) to open the picker. */
 export const OPEN_TITLES_EVENT = 'hsk-open-titles';
@@ -103,19 +104,14 @@ export const AwardsCard: React.FC<{
       <div className="p-4 sm:p-5 flex items-center gap-4">
         <ProfileAvatar size={56} frame={shownFrame} name={settings.userName} />
         <div className="min-w-0 flex-1">
-          {shownTitle ? (
-            <div className="flex items-baseline gap-2 min-w-0">
-              <span lang="zh-CN" className="font-hanzi text-[17px] font-bold text-[#a07421] shrink-0">
-                {shownTitle.hanzi}
-              </span>
-              <span className="text-[15px] font-semibold text-slate-900 truncate">{shownTitle.title}</span>
-            </div>
+          <div className="text-[15px] font-bold text-slate-900">Titles &amp; frames</div>
+          {open && shownTitle ? (
+            <TitlePlaque award={shownTitle} className="mt-1.5" />
           ) : (
-            <div className="text-[15px] font-semibold text-slate-500">No title shown</div>
+            <div className="text-[12.5px] text-slate-500 mt-0.5 truncate">
+              {earnedCount} of {AWARDS.length} titles · {frameName} frame
+            </div>
           )}
-          <div className="text-[12.5px] text-slate-500 mt-0.5 truncate">
-            {frameName} frame · {earnedCount} of {AWARDS.length} titles earned
-          </div>
         </div>
         <AnimatePresence>
           {justSaved && (
@@ -208,9 +204,7 @@ export const AwardsCard: React.FC<{
                       );
                     })}
                   </div>
-                  <p className="text-[12.5px] text-slate-500 mt-2.5">{AWARD_GROUPS.find((g) => g.id === group)?.subtitle}</p>
-
-                  <div role="radiogroup" aria-label="Title" className="mt-2 divide-y divide-[var(--card-border)]">
+                  <div role="radiogroup" aria-label="Title" className="mt-3 divide-y divide-[var(--card-border)]">
                     {AWARDS.filter((a) => a.group === group).map((a) => (
                       <TitleRow
                         key={a.id}
@@ -312,21 +306,6 @@ function shortRequirement(a: Award): string {
   return r;
 }
 
-const Seal: React.FC<{ award: Award; earned: boolean; size?: 'sm' | 'md' }> = ({ award, earned, size = 'md' }) => (
-  <span
-    lang="zh-CN"
-    className={`shrink-0 rounded-xl flex items-center justify-center font-hanzi font-bold ${
-      size === 'sm' ? 'w-8 h-8 text-[12px]' : 'w-10 h-10 text-[14px]'
-    } ${
-      earned
-        ? 'text-[#7a4b0c] bg-[linear-gradient(135deg,#fbecc4,#e8c877)] shadow-[inset_0_0_0_1px_rgb(150_100_20/0.25)]'
-        : 'text-slate-400 bg-slate-100'
-    }`}
-  >
-    {award.hanzi.slice(0, 2)}
-  </span>
-);
-
 const ProgressLine: React.FC<{ done: number; needed: number }> = ({ done, needed }) => {
   const pct = Math.min(100, Math.round((done / needed) * 100));
   return (
@@ -364,12 +343,11 @@ const TitleRow: React.FC<{
         earned ? 'hover:bg-slate-50 cursor-pointer' : 'cursor-default'
       } ${selected ? 'bg-[var(--soft-amber)]' : ''}`}
     >
-      <Seal award={award} earned={earned} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-1.5 min-w-0">
-          <span className={`text-[14px] font-semibold leading-snug ${earned ? 'text-slate-900' : 'text-slate-500'}`}>{award.title}</span>
-          <span className="hidden sm:inline text-[12px] text-slate-400 shrink-0">
-            <span lang="zh-CN" className="font-hanzi">{award.hanzi}</span> {award.pinyin}
+          <span className={`text-[15px] font-bold leading-snug ${earned ? 'text-slate-900' : 'text-slate-500'}`}>{award.title}</span>
+          <span lang="zh-CN" className={`font-hanzi text-[14px] font-semibold shrink-0 ${earned ? 'text-[#a07421]' : 'text-slate-400'}`}>
+            {award.hanzi}
           </span>
         </span>
         <span className="block mt-1">
@@ -404,8 +382,7 @@ const TitleRow: React.FC<{
 const NextUp: React.FC<{ award: Award; measure: ProgressMeasure }> = ({ award, measure }) => {
   const [done, needed] = award.progress(measure);
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3 py-2.5">
-      <Seal award={award} earned={false} size="sm" />
+    <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3.5 py-2.5">
       <div className="min-w-0 flex-1">
         <div className="text-[12.5px] text-slate-600 truncate">
           <span className="text-slate-400">Next: </span>

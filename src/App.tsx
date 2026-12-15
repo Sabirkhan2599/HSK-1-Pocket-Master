@@ -80,7 +80,7 @@ export function App() {
   useEffect(() => {
     setSelectedWord(null);
     const sub = SUB_SCREENS[screen]?.title;
-    const section = screen === 'review' ? 'Review' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
+    const section = screen === 'review' ? 'Review' : screen === 'me/settings' ? 'Settings' : screen === 'me/progress' ? 'Progress' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
     document.title = `${section} · HSK Pocket`;
   }, [screen]);
 
@@ -121,7 +121,7 @@ export function App() {
     startCloud(reloadAllData);
     // A password-reset link opens the app; take the learner to Me, where the new-password form is.
     return subscribeAccount(() => {
-      if (getAccountState().recovering) navigate('me');
+      if (getAccountState().recovering) navigate('me/settings');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -222,8 +222,12 @@ export function App() {
       case 'practice':
         return <PracticeHub level={level} onNavigate={navigate} />;
       case 'me':
+      case 'me/progress':
+      case 'me/settings':
         return (
           <MeScreen
+            tab={screen === 'me/progress' ? 'progress' : screen === 'me/settings' ? 'settings' : 'profile'}
+            onNavigate={navigate}
             words={words}
             progressMap={progressMap}
             stats={stats}
@@ -311,7 +315,7 @@ export function App() {
         sessionLeft={queue.due + queue.fresh}
         focus={screen === 'review'}
       >
-        <div key={screen} className="animate-[fadein_.18s_ease-out]">
+        <div key={screen.startsWith('me') ? 'me' : screen} className="animate-[fadein_.18s_ease-out]">
           {renderScreen()}
         </div>
       </AppShell>
@@ -321,6 +325,8 @@ export function App() {
         progressMap={progressMap}
         stats={stats}
         onUpdateStats={handleUpdateStats}
+        onUpdateSettings={handleUpdateSettings}
+        settings={settings}
         onOpenProfile={() => {
           navigate('me');
           setTimeout(openTitlesPicker, 350);
