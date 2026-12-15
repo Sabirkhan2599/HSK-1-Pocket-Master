@@ -24,7 +24,7 @@ import { AppSettings, HSKLevel, HSKWord } from '../types';
 import { STORIES } from '../data/stories';
 import type { Story, StorySentence, StoryToken } from '../data/storyTypes';
 import { getLevelConfig } from '../data/hskRegistry';
-import { speakChinese, playSound } from '../utils/audio';
+import { speakChinese, stopSpeaking, playSound } from '../utils/audio';
 import { Button, TONES, Tone } from './ui';
 import { usePinyin } from '../utils/pinyin';
 
@@ -117,7 +117,7 @@ export const StoriesScreen: React.FC<StoriesScreenProps> = ({ words, settings, o
   }, [settings.currentLevel]);
 
   const open = (id: string | null) => {
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     setOpenId(id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -274,7 +274,7 @@ const StoryReader: React.FC<StoryReaderProps> = ({
   useEffect(
     () => () => {
       stopRef.current = true;
-      window.speechSynthesis?.cancel();
+      stopSpeaking();
     },
     []
   );
@@ -299,7 +299,7 @@ const StoryReader: React.FC<StoryReaderProps> = ({
 
   const stop = () => {
     stopRef.current = true;
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     setSpeaking(null);
     setPlayingAll(false);
   };

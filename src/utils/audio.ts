@@ -1,5 +1,7 @@
 // Web Speech and Audio synthesis utilities
 
+import { DEFAULT_VOICE, VoiceId, audioKey } from './voices';
+
 let audioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext {
@@ -128,8 +130,93 @@ export function playSound(type: SoundType) {
   }
 }
 
-// Speak Chinese text using browser TTS
-export function speakChinese(text: string, rate: number = 0.9, pitch: number = 1.0): Promise<void> {
+// ---------------------------------------------------------------------------
+// Chinese speech
+//
+// Recorded MP3s from natural neural voices live in public/audio (see
+// docs/AUDIO-SETUP.md). public/audio/manifest.json lists which exist. Text
+// without a recording falls back to the browser's own voice.
+// ---------------------------------------------------------------------------
+
+let recorded: Set<string> | null = null;
+let manifestRequest: Promise<Set<string>> | null = null;
+
+function loadManifest(): Promise<Set<string>> {
+  if (!manifestRequest) {
+    manifestRequest = fetch('/audio/manifest.json', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m: { files?: Record<string, string[]> } | null) => {
+        const set = new Set<string>();
+        Object.entries(m?.files ?? {}).forEach(([voice, keys]) => keys.forEach((k) => set.add(`${voice}/${k}`)));
+        return set;
+      })
+      .catch(() => new Set<string>())
+      .then((set) => {
+        recorded = set;
+        return set;
+      });
+  }
+  return manifestRequest;
+}
+
+// Load the list early so the first tap can play straight away. iPhones only
+// allow sound that starts directly from a tap, so playback must not wait.
+if (typeof window !== 'undefined') {
+  setTimeout(loadManifest, 300);
+}
+
+/** Whether a recorded file exists for this text and voice (false until the list has loaded). */
+export function hasRecordedAudio(text: string, voice: VoiceId = DEFAULT_VOICE): boolean {
+  return !!recorded?.has(`${voice}/${audioKey(text)}`);
+}
+
+// One shared player: once a tap has started it, iPhones let it play again later.
+let player: HTMLAudioElement | null = null;
+let finishCurrent: (() => void) | null = null;
+let playToken = 0;
+
+/** Stops whatever Chinese audio is playing (recorded or browser voice). */
+export function stopSpeaking() {
+  playToken++;
+  if (player) {
+    player.pause();
+  }
+  if (finishCurrent) {
+    const done = finishCurrent;
+    finishCurrent = null;
+    done();
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function playRecorded(url: string, rate: number, token: number): Promise<boolean> {
+  if (!player) {
+    player = new Audio();
+    player.preload = 'auto';
+  }
+  const audio = player;
+  return new Promise((resolve) => {
+    const finish = (ok: boolean) => {
+      audio.onended = null;
+      audio.onerror = null;
+      if (finishCurrent === stop) finishCurrent = null;
+      resolve(ok);
+    };
+    // Stopped by the app: counts as played, so no fallback voice starts.
+    const stop = () => finish(true);
+    finishCurrent = stop;
+    audio.onended = () => finish(true);
+    audio.onerror = () => finish(token !== playToken);
+    audio.src = url;
+    audio.playbackRate = rate;
+    (audio as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true;
+    audio.play().catch(() => finish(token !== playToken));
+  });
+}
+
+function speakWithBrowser(text: string, rate: number): Promise<void> {
   return new Promise((resolve) => {
     if (!('speechSynthesis' in window)) {
       console.warn('Speech synthesis not supported');
@@ -141,8 +228,7 @@ export function speakChinese(text: string, rate: number = 0.9, pitch: number = 1
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'zh-CN';
-    utterance.rate = Math.max(0.5, Math.min(1.5, rate));
-    utterance.pitch = Math.max(0.5, Math.min(1.5, pitch));
+    utterance.rate = rate;
 
     // Try to pick a Chinese voice
     const voices = window.speechSynthesis.getVoices();
@@ -158,6 +244,38 @@ export function speakChinese(text: string, rate: number = 0.9, pitch: number = 1
 
     window.speechSynthesis.speak(utterance);
   });
+}
+
+export interface SpeakOptions {
+  /** Which recorded voice to use, e.g. a dialogue speaker's. Defaults to Xiaoxiao. */
+  voice?: VoiceId;
+}
+
+/**
+ * Speaks Chinese text. Uses the recorded native voice when there is a file
+ * for it, otherwise the browser's voice. Resolves when speaking ends.
+ */
+export async function speakChinese(
+  text: string,
+  rate: number = 0.9,
+  options: SpeakOptions = {}
+): Promise<void> {
+  stopSpeaking();
+  const token = playToken;
+  const speed = Math.max(0.5, Math.min(1.5, rate));
+  const key = audioKey(text);
+  const wanted = options.voice ?? DEFAULT_VOICE;
+
+  // Usually the list is already loaded, so this starts in the same tap.
+  const files = recorded ?? (await loadManifest());
+  if (token !== playToken) return;
+
+  const voice = files.has(`${wanted}/${key}`) ? wanted : files.has(`${DEFAULT_VOICE}/${key}`) ? DEFAULT_VOICE : null;
+  if (voice) {
+    const played = await playRecorded(`/audio/${voice}/${key}.mp3`, speed, token);
+    if (played || token !== playToken) return;
+  }
+  await speakWithBrowser(text, speed);
 }
 
 // Speech Recognition helper

@@ -35,6 +35,26 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           // The word lists make the main file large; allow it to be cached.
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          // Recorded audio (public/audio) is not downloaded up front, it is
+          // thousands of files. Each clip is saved the first time it plays,
+          // so it then works offline too.
+          runtimeCaching: [
+            {
+              urlPattern: ({url}) => url.pathname === '/audio/manifest.json',
+              handler: 'StaleWhileRevalidate',
+              options: {cacheName: 'audio-manifest'},
+            },
+            {
+              urlPattern: ({url}) => url.pathname.startsWith('/audio/') && url.pathname.endsWith('.mp3'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'audio-clips',
+                expiration: {maxEntries: 6000},
+                cacheableResponse: {statuses: [0, 200]},
+                rangeRequests: true,
+              },
+            },
+          ],
           // A new version takes over at once instead of waiting for every tab to close.
           skipWaiting: true,
           clientsClaim: true,

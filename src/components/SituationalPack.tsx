@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   MessageSquareQuote, 
   Volume2, 
@@ -16,7 +16,8 @@ import {
 import { SituationDialogue, HSKWord, AppSettings } from '../types';
 import { SITUATIONAL_PACKS } from '../data/situations';
 import { getLevelStyle } from '../data/hskRegistry';
-import { speakChinese, playSound } from '../utils/audio';
+import { speakChinese, stopSpeaking, playSound } from '../utils/audio';
+import { dialogueVoices } from '../utils/voices';
 import { TONES, Tone } from './ui';
 import { usePinyin } from '../utils/pinyin';
 
@@ -54,6 +55,8 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
   );
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
   const [isPlayingFull, setIsPlayingFull] = useState(false);
+  // Lets "Pause" stop the play-all loop between lines.
+  const playingFullRef = useRef(false);
   const { show: showPinyin, setShow: setShowPinyin } = usePinyin();
   const [showEnglish, setShowEnglish] = useState(true);
 
@@ -72,25 +75,40 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
   // There are no HSK 3 or HSK 4 dialogues yet, so those levels review the HSK 1-2 ones.
   const showingReviewDialogues = relevantDialogues.length === 0;
 
+  // Stop the voice when leaving the dialogues screen.
+  useEffect(() => () => {
+    playingFullRef.current = false;
+    stopSpeaking();
+  }, []);
+
+  // Each speaker has their own recorded voice.
+  const voices = dialogueVoices(currentDialogue);
+
   const handlePlayLine = async (lineIdx: number, text: string) => {
     setActiveLineIndex(lineIdx);
-    await speakChinese(text, settings.audioSpeed);
+    await speakChinese(text, settings.audioSpeed, { voice: voices[currentDialogue.lines[lineIdx].speaker] });
     setActiveLineIndex(null);
   };
 
   const handlePlayFullDialogue = async () => {
     if (isPlayingFull) {
+      playingFullRef.current = false;
       setIsPlayingFull(false);
-      window.speechSynthesis?.cancel();
+      stopSpeaking();
+      setActiveLineIndex(null);
       return;
     }
 
+    playingFullRef.current = true;
     setIsPlayingFull(true);
     for (let i = 0; i < currentDialogue.lines.length; i++) {
+      if (!playingFullRef.current) return;
       setActiveLineIndex(i);
-      await speakChinese(currentDialogue.lines[i].hanzi, settings.audioSpeed);
+      const line = currentDialogue.lines[i];
+      await speakChinese(line.hanzi, settings.audioSpeed, { voice: voices[line.speaker] });
       await new Promise((r) => setTimeout(r, 600));
     }
+    playingFullRef.current = false;
     setActiveLineIndex(null);
     setIsPlayingFull(false);
     onRewardXP(25);
@@ -104,7 +122,8 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
   };
 
   const open = (id: string | null) => {
-    window.speechSynthesis?.cancel();
+    playingFullRef.current = false;
+    stopSpeaking();
     setSelectedSituationId(id);
     setActiveLineIndex(null);
     setIsPlayingFull(false);

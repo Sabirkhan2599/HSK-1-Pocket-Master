@@ -500,7 +500,7 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
       </Group>
 
       <Group title="Sound">
-        <Row label="Voice speed">
+        <Row label="Voice speed" hint="Natural Mandarin voices, computer generated with Microsoft Azure.">
           <Segmented
             label="Voice speed"
             value={settings.audioSpeed}

@@ -58,6 +58,12 @@ at or below the dialogue's level.
 
 Ids never change once published, because saved progress is stored by id.
 
+## Audio
+
+Recorded audio in `public/audio` is generated with Microsoft Azure AI Speech
+prebuilt neural voices (zh-CN Xiaoxiao, Yunxi, Xiaochen, Yunyang) by
+`scripts/generate-audio.ts`. See `docs/AUDIO-SETUP.md`.
+
 ## Stories
 
 The 40 graded stories in `stories.ts` (5 short and 5 long for each of HSK 1 to 4) were written
