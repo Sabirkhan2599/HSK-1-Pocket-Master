@@ -62,7 +62,7 @@ const AccountChip: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
         problem ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-[var(--card-border)] bg-[var(--surface-solid)] text-slate-600 hover:text-slate-900'
       }`}
     >
-      {problem ? <CloudOff className="w-3.5 h-3.5 shrink-0" /> : <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600" fill="currentColor" />}
+      {problem ? <CloudOff className="w-3.5 h-3.5 shrink-0" /> : <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600" />}
       <span className="truncate">{account.email}</span>
     </button>
   );

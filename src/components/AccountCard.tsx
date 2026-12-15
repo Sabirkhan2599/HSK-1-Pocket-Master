@@ -84,8 +84,8 @@ const SignedIn: React.FC = () => {
   return (
     <Card className="p-5 sm:p-6 mb-8">
       <div className="flex items-center gap-3">
-        <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#c4553a] to-[#8e3220] text-white shadow-[0_8px_18px_-8px_rgb(168_69_44/0.8)] flex items-center justify-center shrink-0">
-          <UserRound className="w-6 h-6" fill="currentColor" strokeWidth={1.5} />
+        <span className="w-11 h-11 rounded-full bg-[var(--soft-red)] text-indigo-600 flex items-center justify-center shrink-0">
+          <UserRound className="w-5 h-5" />
         </span>
         <div className="min-w-0">
           <div className="text-[15px] font-semibold text-slate-900 truncate">{account.name || 'Signed in'}</div>
@@ -179,8 +179,8 @@ const SignInForm: React.FC = () => {
     return (
       <Card className="p-5 sm:p-6 mb-8">
         <div className="flex items-start gap-3">
-          <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#c4553a] to-[#8e3220] text-white shadow-[0_8px_18px_-8px_rgb(168_69_44/0.8)] flex items-center justify-center shrink-0">
-            <Cloud className="w-6 h-6" fill="currentColor" strokeWidth={1.5} />
+          <span className="w-11 h-11 rounded-full bg-[var(--soft-red)] text-indigo-600 flex items-center justify-center shrink-0">
+            <Cloud className="w-5 h-5" />
           </span>
           <div>
             <div className="text-[15px] font-semibold text-slate-900">Save your progress to the cloud</div>
