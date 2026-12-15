@@ -259,12 +259,12 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
                       if (e.key === 'Enter' && !isAnswered) handleCheckAnswer();
                     }}
                     disabled={isAnswered}
-                    className="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-base font-medium focus:outline-hidden focus:border-indigo-500 focus:bg-white"
+                    className="flex-1 min-w-0 px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-base font-medium focus:outline-hidden focus:border-indigo-500 focus:bg-white"
                   />
                   {!isAnswered && (
                     <button
                       onClick={handleCheckAnswer}
-                      className="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-semibold text-sm shadow-xs transition"
+                      className="shrink-0 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-semibold text-sm shadow-xs transition"
                     >
                       Check
                     </button>
