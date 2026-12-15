@@ -110,8 +110,19 @@ export function mergeStats(local: UserStats, remote: UserStats, base?: SyncBase)
     streakDays,
     lastActiveDate,
     todayReviewedCount,
-    highScores
+    highScores,
+    bestStreak: Math.max(l.bestStreak || 0, r.bestStreak || 0, l.streakDays || 0, r.streakDays || 0),
+    awards: mergeAwards(l.awards, r.awards)
   };
+}
+
+/** Earned titles from both devices; if both earned one, keep the earlier day. */
+export function mergeAwards(a?: Record<string, string>, b?: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = { ...(a || {}) };
+  for (const [id, day] of Object.entries(b || {})) {
+    if (!out[id] || (day && day < out[id])) out[id] = day;
+  }
+  return out;
 }
 
 /** The newest settings win. A device whose settings were never changed always takes the cloud's. */

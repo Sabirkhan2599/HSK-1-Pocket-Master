@@ -134,6 +134,7 @@ export function markActiveToday(stats: UserStats, today: string = localDateKey()
     ...stats,
     todayReviewedCount: 0,
     streakDays: continues ? stats.streakDays + 1 : 1,
+    bestStreak: Math.max(stats.bestStreak || 0, stats.streakDays || 0, continues ? stats.streakDays + 1 : 1),
     lastActiveDate: today
   };
 }

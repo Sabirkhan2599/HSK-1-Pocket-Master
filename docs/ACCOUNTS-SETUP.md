@@ -67,6 +67,24 @@ Then set where the app lives:
 2. Create an account, study a few cards, then open the app on another phone or browser and sign in with the same email. Your progress appears there too.
 3. In Supabase, **Table Editor** → `study_progress` shows one row per student.
 
+## Step 7: Profile photos (one extra SQL file)
+
+Students can add a profile photo on the **Me** screen. Without an account the photo stays on their device. With an account it is also saved in Supabase Storage so it appears on their other devices. To turn that on:
+
+1. Open your project at supabase.com → **SQL Editor** (left menu) → **New query**.
+2. Open `supabase/avatars.sql` from this repository, copy everything, paste it in, and click **Run**. You should see "Success. No rows returned". It is safe to run again.
+3. Check it worked: left menu → **Storage**. You should see a bucket called **avatars** marked *Private*. Under **Storage → Policies** you should see four policies starting with "Students … own avatar".
+4. Try it: sign in on the live site, go to **Me**, tap the round photo, choose a picture, position it and tap **Save photo**. A few seconds later a file `<long id>/avatar.jpg` appears inside the avatars bucket. Sign in on a second device (or a private browser window) and the photo appears there too.
+
+Nothing to add in Vercel: the photo uses the same keys as accounts.
+
+Notes:
+
+- The bucket is **private**: a photo can only be downloaded by the student who owns it, never through a public link. (If we build a friend club later, we will add a rule that lets friends see each other's photo.)
+- The app shrinks photos to 320 × 320 pixels (about 20 to 40 KB) before uploading, and the bucket refuses files over 512 KB. The free plan's 1 GB of storage holds photos for tens of thousands of students.
+- "Delete account" also deletes the photo. Removing a photo in the app removes it from Storage at the next sync.
+- If you skip this step, everything else still works: photos simply stay on each device, and the browser console shows "Profile photo could not be synced".
+
 ## Later: "Forgot password" emails (optional)
 
 Password-reset emails need your own email sender, because Supabase's built-in one only emails your team. Free options include [Brevo](https://www.brevo.com) (300 emails a day) and [Resend](https://resend.com) (3,000 a month, needs your own domain).
@@ -88,6 +106,7 @@ Supabase shows what happened under **Logs** (left menu) → **API** or **Postgre
 | Creating an account fails, and the API log shows `POST /auth/v1/signup` with status **500** | Supabase couldn't send the confirmation email: "Confirm email" is on and the custom SMTP settings are wrong, or no custom SMTP is set. | Either turn **off** "Confirm email" (Step 3), or fix the SMTP settings (see below) and send yourself a test sign-up. |
 | Status **422** on sign-up | The email already has an account, or the password is too short. | The app shows a message; sign in instead. |
 | Status **429** | Too many tries in a short time (rate limit). | Wait a few minutes. |
+| Photo doesn't appear on the other device, and the browser console says "Profile photo could not be synced" | The avatars bucket or its policies are missing. | Run `supabase/avatars.sql` (Step 7). |
 
 ## Free plan limits to know
 
@@ -105,6 +124,6 @@ Supabase shows what happened under **Logs** (left menu) → **API** or **Postgre
 ## How sync works (for the curious)
 
 - Every change is saved on the device first, then uploaded about 4 seconds later.
-- When a student opens the app or comes back to it, the cloud copy is downloaded and merged: for each word, the most recent change wins; points earned on different devices are added up; the streak comes from the device that studied most recently; the newest settings win.
+- When a student opens the app or comes back to it, the cloud copy is downloaded and merged: for each word, the most recent change wins; points earned on different devices are added up; the streak comes from the device that studied most recently; the newest settings win; earned titles from every device are kept; the newest profile photo wins.
 - "Reset all progress" and "Restore backup" replace the cloud copy too, when signed in.
 - If someone else signs in on a device that held another student's progress, the new student's own cloud progress replaces it, so two students' progress is never mixed.
