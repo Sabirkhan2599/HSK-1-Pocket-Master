@@ -2,7 +2,7 @@
 import json, os, sys, time
 sys.path.append('CosyVoice')
 sys.path.append('CosyVoice/third_party/Matcha-TTS')
-import torchaudio
+import soundfile as sf
 from cosyvoice.cli.cosyvoice import AutoModel
 
 samples = json.load(open('tools/voice-compare/samples.json'))
@@ -22,7 +22,7 @@ def run(name, gen):
             continue
         import torch
         wav = torch.cat(chunks, dim=1)
-        torchaudio.save(f'out/{name}/{s["id"]}.wav', wav, model.sample_rate)
+        sf.write(f'out/{name}/{s["id"]}.wav', wav.squeeze(0).numpy(), model.sample_rate)
         per.append(time.time() - t0)
         audio_secs += wav.shape[1] / model.sample_rate
         print(name, s['id'], f'{per[-1]:.1f}s')
