@@ -1,11 +1,10 @@
 import React from 'react';
-import { BookOpen, ChevronLeft, CircleUser, Moon, Sun, Target } from 'lucide-react';
+import { BookOpen, ChevronLeft, CircleUser, Sun, Target } from 'lucide-react';
 import { HSKLevel, UserStats } from '../../types';
 import { Screen, Section, sectionOf } from '../../utils/router';
 import { LevelButton, LevelSegments } from './LevelPicker';
 import { LogoMark, Wordmark } from './LogoMark';
-import { Seal } from '../ui';
-import { useTheme } from '../../utils/theme';
+import { SettingsButton, StreakButton, ThemeButton } from './TopActions';
 
 const TABS: Array<{ id: Section; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }> = [
   { id: 'today', label: 'Today', icon: Sun },
@@ -42,17 +41,16 @@ export const AppShell: React.FC<AppShellProps> = ({
   children
 }) => {
   const active = sectionOf(screen);
-  const [, setTheme, dark] = useTheme();
-  const themeButton = (
-    <button
-      type="button"
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
-      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={dark ? 'Light mode' : 'Dark mode'}
-      className="w-9 h-9 shrink-0 rounded-full surface flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors"
-    >
-      {dark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
-    </button>
+  const openSettings = () => {
+    onNavigate('me');
+    setTimeout(() => document.getElementById('settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+  };
+  const actions = (
+    <>
+      <StreakButton stats={stats} />
+      <ThemeButton />
+      <SettingsButton onClick={openSettings} />
+    </>
   );
 
   if (focus) {
@@ -67,7 +65,6 @@ export const AppShell: React.FC<AppShellProps> = ({
           <button type="button" onClick={() => onNavigate('today')} className="text-left" aria-label="HSK Pocket, go to Today">
             <Wordmark />
           </button>
-          {themeButton}
         </div>
 
         <nav aria-label="Main" className="space-y-0.5">
@@ -101,19 +98,6 @@ export const AppShell: React.FC<AppShellProps> = ({
           <LevelSegments level={level} onChange={onChangeLevel} />
         </div>
 
-        <div className="mt-auto surface !rounded-[20px] p-4 flex items-center gap-3">
-          <Seal size={44} state={stats.streakDays > 0 ? 'on' : 'off'}>
-            <span className="font-sans font-extrabold text-[18px]">{stats.streakDays}</span>
-          </Seal>
-          <div className="min-w-0">
-            <div className="text-[15px] font-extrabold text-slate-900 leading-tight">
-              {stats.streakDays === 0 ? "No streak yet" : stats.streakDays === 1 ? "1 day streak" : `${stats.streakDays} day streak`}
-            </div>
-            <div className="text-[12px] text-slate-500 mt-0.5">
-              {stats.streakDays > 0 ? 'Study today to add a stamp' : 'Study today to start one'}
-            </div>
-          </div>
-        </div>
       </aside>
 
       {/* Phone / tablet top bar */}
@@ -123,22 +107,18 @@ export const AppShell: React.FC<AppShellProps> = ({
             <LogoMark className="w-7 h-7" />
             <span className="text-[15px] font-semibold tracking-tight">HSK Pocket</span>
           </button>
-          <div className="flex items-center gap-2">
-            {stats.streakDays > 0 && (
-              <span className="flex items-center gap-1.5 h-8 pl-1 pr-2.5 rounded-full surface text-[13px] font-bold text-slate-800" title={`${stats.streakDays} day streak`}>
-                <Seal size={24} state="on" className="!animate-none">
-                  印
-                </Seal>
-                <span className="font-mono">{stats.streakDays}</span>
-              </span>
-            )}
-            {themeButton}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {actions}
             <LevelButton level={level} onChange={onChangeLevel} />
           </div>
         </div>
       </header>
 
-      <main className="flex-1 min-w-0 pb-28 lg:pb-12">{children}</main>
+      <main className="flex-1 min-w-0 pb-28 lg:pb-12">
+        {/* Wide screens: streak, theme and settings at the top right */}
+        <div className="hidden lg:flex relative z-30 h-16 items-center justify-end gap-2 px-8">{actions}</div>
+        {children}
+      </main>
 
       {/* Phone / tablet bottom tabs */}
       <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-[var(--card-border)] pb-safe">
@@ -176,7 +156,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
 /** Page width wrapper with consistent padding. */
 export const Page: React.FC<{ children: React.ReactNode; wide?: boolean }> = ({ children, wide }) => (
-  <div className={`page-enter mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 lg:pt-10 ${wide ? 'max-w-[1180px]' : 'max-w-4xl'}`}>{children}</div>
+  <div className={`page-enter mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 lg:pt-2 ${wide ? 'max-w-[1180px]' : 'max-w-4xl'}`}>{children}</div>
 );
 
 /** Title row for a screen; sub-screens get a back link to their section. */
