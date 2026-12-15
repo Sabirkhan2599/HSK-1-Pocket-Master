@@ -39,12 +39,15 @@ import { GamesHub } from './components/GamesHub';
 
 // Stories are loaded only when opened, so their texts don't slow down the first load.
 const StoriesScreen = lazy(() => import('./components/StoriesScreen'));
+// The grammar guide is large, so it loads only when opened.
+const GrammarGuide = lazy(() => import('./components/GrammarGuide'));
 
 /** Titles for screens inside Learn and Practice. */
 const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
   'learn/words': { title: 'Words', back: 'learn' },
   'learn/dialogues': { title: 'Dialogues', subtitle: 'Tap a line to hear it. Tap a highlighted word to look it up.', back: 'learn' },
   'learn/stories': { title: 'Stories', subtitle: 'Graded reading. Tap any word to look it up.', back: 'learn' },
+  'learn/grammar': { title: 'Grammar', subtitle: 'How Chinese sentences work, level by level.', back: 'learn' },
   'practice/flashcards': { title: 'Flashcards', back: 'practice' },
   'practice/listening': { title: 'Listening', back: 'practice' },
   'practice/reading': { title: 'Reading', back: 'practice' },
@@ -234,7 +237,7 @@ export function App() {
     }
 
     if (!sub) return null;
-    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'learn/stories' || screen === 'practice/games';
+    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'learn/stories' || screen === 'learn/grammar' || screen === 'practice/games';
     return (
       <Page wide={wide}>
         <ScreenHeader
@@ -265,6 +268,11 @@ export function App() {
         {screen === 'learn/stories' && (
           <Suspense fallback={<div className="py-16 text-center text-sm text-slate-500">Loading stories…</div>}>
             <StoriesScreen words={allWords} settings={settings} onSelectWord={(w) => setSelectedWord(w)} />
+          </Suspense>
+        )}
+        {screen === 'learn/grammar' && (
+          <Suspense fallback={<div className="surface h-48 animate-pulse" aria-label="Loading grammar" />}>
+            <GrammarGuide level={level} settings={settings} />
           </Suspense>
         )}
         {screen === 'practice/flashcards' && (

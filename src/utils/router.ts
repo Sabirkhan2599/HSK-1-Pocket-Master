@@ -12,6 +12,7 @@ export type Screen =
   | 'learn/words'
   | 'learn/dialogues'
   | 'learn/stories'
+  | 'learn/grammar'
   | 'practice'
   | 'practice/flashcards'
   | 'practice/listening'
@@ -30,6 +31,7 @@ const SCREENS: Screen[] = [
   'learn/words',
   'learn/dialogues',
   'learn/stories',
+  'learn/grammar',
   'practice',
   'practice/flashcards',
   'practice/listening',
