@@ -9,6 +9,7 @@
 // signed in, so learners who never use accounts never contact Supabase at all.
 
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { resetInstallAnswer } from './install';
 import {
   clearAllProgress,
   createDefaultStats,
@@ -242,6 +243,7 @@ export async function signUp(email: string, password: string, displayName: strin
     }
   });
   if (error) throw error;
+  if (data.session) resetInstallAnswer();
   // When "Confirm email" is turned off in Supabase, the learner is signed in straight away.
   return { needsEmailConfirm: !data.session };
 }
@@ -250,6 +252,8 @@ export async function signIn(email: string, password: string): Promise<void> {
   const client = await getClient();
   const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw error;
+  // A fresh sign-in asks once more to add the app to the home screen.
+  resetInstallAnswer();
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
@@ -276,6 +280,7 @@ export async function signOut(clearDevice: boolean): Promise<void> {
   const client = await getClient();
   await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
   userId = null;
+  resetInstallAnswer();
   writeLocal(BASE_KEY, null);
   if (clearDevice) {
     writeLocal(OWNER_KEY, null);

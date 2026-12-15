@@ -1,20 +1,30 @@
 /**
  * "Add to Home Screen" support.
- * Android and desktop Chrome/Edge fire `beforeinstallprompt`, which we keep so a
- * button can open the real install dialog. iPhone Safari has no such event, so
- * we show the Share > Add to Home Screen steps instead.
+ *
+ * Browsers decide how a web app is installed, so we can't install it for the
+ * learner. What we can do:
+ * - Chrome, Edge and Samsung Internet (Android and computers) fire
+ *   `beforeinstallprompt`; we keep it so our button opens the real install dialog.
+ * - Everywhere else (iPhone, WeChat, Huawei/Xiaomi/QQ/UC browsers, Firefox...)
+ *   we show the exact taps for that browser.
+ *
+ * The learner sees the install screen until they install it or tap "I've added
+ * it". "Remind me later" hides it until they come back to the app (30 minutes or more later). Signing out and
+ * signing in again asks once more. Opening the installed app never shows it.
  */
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const STATE_KEY = 'hsk_install_v1';
+// v2: everyone, signed in or not, is asked again once after this update.
+const STATE_KEY = 'hsk_install_v2';
+const LATER_KEY = 'hsk_install_later_at';
+/** After "Remind me later", ask again when the learner comes back after this long. */
+const LATER_MS = 30 * 60 * 1000;
 interface InstallState {
-  /** Days the app was opened (local date keys), newest last, at most 3 kept. */
-  days: string[];
-  dismissedAt?: string;
-  installed?: boolean;
+  /** Installed through our button, or the learner said it is already on the home screen. */
+  added?: boolean;
 }
 
 let deferred: InstallPromptEvent | null = null;
@@ -30,9 +40,10 @@ export function initInstallCapture() {
   });
   window.addEventListener('appinstalled', () => {
     deferred = null;
-    saveState({ ...loadState(), installed: true });
-    notify();
+    markAdded();
   });
+  // Opened from the home screen: it is installed.
+  if (isStandalone()) saveState({ added: true });
 }
 
 export function subscribeInstall(fn: () => void) {
@@ -42,14 +53,14 @@ export function subscribeInstall(fn: () => void) {
   };
 }
 
-export function loadState(): InstallState {
+function loadState(): InstallState {
   try {
     const raw = localStorage.getItem(STATE_KEY);
-    if (raw) return { days: [], ...JSON.parse(raw) };
+    if (raw) return JSON.parse(raw) as InstallState;
   } catch {
     /* storage blocked */
   }
-  return { days: [] };
+  return {};
 }
 
 function saveState(s: InstallState) {
@@ -60,36 +71,63 @@ function saveState(s: InstallState) {
   }
 }
 
-/** Remember that the app was opened today. */
-export function recordVisit(today: string) {
-  const s = loadState();
-  if (s.days[s.days.length - 1] === today) return;
-  saveState({ ...s, days: [...s.days, today].slice(-3) });
+/** The learner installed it or says it is already on their home screen. */
+export function markAdded() {
+  saveState({ ...loadState(), added: true });
+  notify();
 }
 
-export function dismissInstall(today: string) {
-  saveState({ ...loadState(), dismissedAt: today });
+/** "Remind me later": hide until the learner comes back. */
+export function remindLater() {
+  try {
+    localStorage.setItem(LATER_KEY, String(Date.now()));
+  } catch {
+    /* storage blocked */
+  }
+  notify();
+}
+
+/** After signing out or signing in, ask once more. */
+export function resetInstallAnswer() {
+  saveState({ ...loadState(), added: false });
+  try {
+    localStorage.removeItem(LATER_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  notify();
 }
 
 export function isStandalone() {
+  if (typeof window === 'undefined') return false;
   return (
     window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.matchMedia?.('(display-mode: fullscreen)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
 }
 
-export type InstallPlatform = 'native' | 'ios' | 'none';
+/** Which install steps fit this browser. */
+export type InstallGuide =
+  | 'native' // our button opens the browser's own install dialog
+  | 'ios-safari'
+  | 'ios-other' // Chrome, Edge, Firefox on iPhone (iOS 16.4+: Share > Add to Home Screen)
+  | 'wechat' // WeChat / QQ in-app browser: open in the phone's browser first
+  | 'android' // other Android browsers: menu > Add to Home screen
+  | 'mac-safari'
+  | 'desktop'
+  | 'none'; // already running as the installed app
 
-/** How this browser can install the app right now. */
-export function installPlatform(): InstallPlatform {
+export function installGuide(): InstallGuide {
   if (typeof window === 'undefined' || isStandalone()) return 'none';
-  const ua = navigator.userAgent;
-  // WeChat's in-app browser can't add web apps to the home screen.
-  if (/MicroMessenger/i.test(ua)) return 'none';
   if (deferred) return 'native';
+  const ua = navigator.userAgent;
+  if (/MicroMessenger|QQ\//i.test(ua)) return 'wechat';
   const iOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const safari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
-  return iOS && safari ? 'ios' : 'none';
+  if (iOS) return /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua) ? 'ios-other' : 'ios-safari';
+  if (/Android/i.test(ua)) return 'android';
+  if (/Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg/i.test(ua)) return 'mac-safari';
+  return 'desktop';
 }
 
 /** Open the browser's own install dialog. Returns true if the learner accepted. */
@@ -99,18 +137,20 @@ export async function promptInstall(): Promise<boolean> {
   deferred = null;
   await e.prompt();
   const { outcome } = await e.userChoice;
-  if (outcome === 'accepted') saveState({ ...loadState(), installed: true });
-  notify();
+  if (outcome === 'accepted') markAdded();
+  else notify();
   return outcome === 'accepted';
 }
 
-/**
- * Offer the install card from the first visit (new learners also see it as the
- * last welcome step), and not again for 14 days after "Not now".
- */
-export function shouldOfferInstall(today: string, daysBetween: (a: string, b: string) => number): boolean {
-  const s = loadState();
-  if (s.installed || installPlatform() === 'none') return false;
-  if (s.dismissedAt && daysBetween(s.dismissedAt, today) < 14) return false;
+/** Show the install screen now? */
+export function shouldOfferInstall(): boolean {
+  if (installGuide() === 'none') return false;
+  if (loadState().added) return false;
+  try {
+    const later = Number(localStorage.getItem(LATER_KEY) || 0);
+    if (later && Date.now() - later < LATER_MS) return false;
+  } catch {
+    /* storage blocked */
+  }
   return true;
 }

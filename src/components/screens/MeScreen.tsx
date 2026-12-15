@@ -18,7 +18,7 @@ import { activeFrame, activeTitle, measureProgress } from '../../utils/awards';
 import { ProfilePhotoButton } from '../profile/ProfilePhotoButton';
 import { AwardsCard, openTitlesPicker } from '../profile/AwardsCard';
 import { TitlePlaque } from '../profile/TitlePlaque';
-import { installPlatform, isStandalone, promptInstall, subscribeInstall } from '../../utils/install';
+import { isStandalone, resetInstallAnswer } from '../../utils/install';
 
 export type MeTab = 'profile' | 'progress' | 'settings';
 
@@ -433,8 +433,7 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
     saveFeedbackPrefs(next);
     if (patch.sound || patch.vibration) playSound('correct');
   };
-  const [canInstall, setCanInstall] = useState(() => installPlatform() === 'native');
-  useEffect(() => subscribeInstall(() => setCanInstall(installPlatform() === 'native')), []);
+  const installed = isStandalone();
   const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -598,14 +597,10 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
       <Group title="About">
         <Row
           label="Install the app"
-          hint={
-            isStandalone()
-              ? 'Installed. You are using the home-screen app.'
-              : "iPhone: Share, then Add to Home Screen. Android or computer: the browser's Install option."
-          }
+          hint={installed ? 'Installed. You are using the home-screen app.' : 'Add HSK Pocket to your home screen so it opens like a real app.'}
         >
-          {canInstall && (
-            <Button variant="secondary" onClick={() => void promptInstall()} className="!h-9 !px-3">
+          {!installed && (
+            <Button variant="secondary" onClick={resetInstallAnswer} className="!h-9 !px-3">
               <Download className="w-4 h-4" /> Install
             </Button>
           )}
