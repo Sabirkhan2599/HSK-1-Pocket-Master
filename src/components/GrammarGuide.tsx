@@ -107,15 +107,6 @@ function stableOrder(seed: string, n: number): number[] {
 
 const LEVELS: HSKLevel[] = [1, 2, 3, 4];
 
-/** Smaller type for longer key forms so the card tile never wraps. */
-function keySize(key: string): string {
-  const n = [...key].length;
-  if (n <= 2) return 'text-[22px]';
-  if (n <= 3) return 'text-[19px]';
-  if (n <= 4) return 'text-[16px]';
-  return 'text-[14px]';
-}
-
 // ── Screen ─────────────────────────────────────────────────────────
 
 interface GrammarGuideProps {
@@ -190,7 +181,7 @@ export const GrammarGuide: React.FC<GrammarGuideProps> = ({ level, settings }) =
       <section className="hero-card relative overflow-hidden rounded-[28px] p-5 sm:p-7">
         <span
           aria-hidden="true"
-          className="font-hanzi pointer-events-none select-none absolute -right-3 -top-6 text-[150px] sm:text-[180px] leading-none font-bold text-[rgb(255_255_255/0.09)]"
+          className="calligraphy-mark calligraphy-mark-light hidden sm:block pointer-events-none select-none absolute right-6 -top-3 text-[150px]"
         >
           语法
         </span>
@@ -318,7 +309,6 @@ const TopicList: React.FC<{
         return (
           <section key={cat.id}>
             <div className="flex items-center gap-3 mb-3">
-              <span className="seal seal-on !animate-none w-9 h-9 text-[16px] rounded-[10px]">{cat.hanzi}</span>
               <div className="min-w-0 flex-1">
                 <h3 className="text-[17px] font-bold tracking-tight text-slate-900 leading-tight">{cat.name}</h3>
                 <p className="text-[12.5px] text-slate-500">{cat.blurb}</p>
@@ -353,12 +343,12 @@ const PointCard: React.FC<{ point: GrammarPoint; learned: boolean; showLevel: bo
         playSound('click');
         onOpen(point.id);
       }}
-      className="surface lift group text-left p-4 flex items-start gap-3.5 min-w-0"
+      className="surface lift group text-left p-4 sm:p-5 flex min-w-0"
     >
-      <span className="min-w-[56px] h-14 px-2.5 shrink-0 rounded-2xl bg-[var(--soft-red)] flex items-center justify-center">
-        <span className={`font-hanzi font-bold text-indigo-700 leading-none whitespace-nowrap ${keySize(point.key)}`}>{point.key}</span>
-      </span>
       <span className="min-w-0 flex-1">
+        <span lang="zh-CN" className="block font-hanzi text-[20px] font-bold text-indigo-700 leading-tight tracking-wide mb-1.5 truncate">
+          {point.key}
+        </span>
         <span className="flex items-start gap-2">
           <span className="text-[14.5px] font-bold text-slate-900 leading-snug flex-1">{point.title}</span>
           {learned && (
@@ -539,7 +529,7 @@ const GrammarDetail: React.FC<{
       <section className="surface p-5 sm:p-7 relative overflow-hidden">
         <span
           aria-hidden="true"
-          className="font-hanzi pointer-events-none select-none absolute right-4 -top-2 text-[96px] sm:text-[120px] leading-none font-bold text-slate-900/[0.05] whitespace-nowrap"
+          className="calligraphy-mark pointer-events-none select-none absolute right-4 sm:right-6 -top-1 text-[96px] sm:text-[120px] whitespace-nowrap"
         >
           {point.key}
         </span>

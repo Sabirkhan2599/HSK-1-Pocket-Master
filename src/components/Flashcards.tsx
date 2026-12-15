@@ -501,7 +501,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
                 <div className="text-[60px] sm:text-[76px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
                 <div className="text-[22px] text-indigo-700 mt-3">{currentWord.pinyin}</div>
                 <div className="text-[19px] sm:text-[21px] text-slate-700 mt-1.5">{currentWord.english}</div>
-                <div className="mt-6 text-left rounded-2xl bg-slate-50 p-4 max-w-md mx-auto">
+                <div className="mt-6 text-center rounded-2xl bg-slate-50 px-5 py-4 max-w-md mx-auto">
                   <div className="text-[17px] text-slate-900 font-hanzi leading-relaxed">{currentWord.example.hanzi}</div>
                   <Pinyin zh={currentWord.example.hanzi} py={currentWord.example.pinyin} hint className="text-[13px] mt-1" />
                   <div className="text-[14px] text-slate-700 mt-1">{currentWord.example.english}</div>
