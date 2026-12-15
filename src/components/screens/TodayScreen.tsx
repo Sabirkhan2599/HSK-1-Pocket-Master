@@ -1,4 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   BookMarked,
@@ -9,7 +11,8 @@ import {
   Mic,
   PenTool,
   PartyPopper,
-  Volume2
+  Volume2,
+  X
 } from 'lucide-react';
 import { HSKLevel, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
@@ -34,6 +37,8 @@ interface TodayScreenProps {
   queue: { due: number; fresh: number; nextIds?: number[] };
   onNavigate: (screen: Screen) => void;
   onOpenDialogue: (id: string) => void;
+  /** Open a word's details. */
+  onSelectWord?: (word: HSKWord) => void;
 }
 
 /** New words come in the order of the word list, so a unit is the next 20 of them. */
@@ -109,7 +114,9 @@ const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 /** Chinese weekday names: 日 Sunday, 一 Monday ... 六 Saturday */
 const WEEKDAY_HANZI = ['日', '一', '二', '三', '四', '五', '六'];
 
-export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, progressMap, stats, queue, onNavigate, onOpenDialogue }) => {
+export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, progressMap, stats, queue, onNavigate, onOpenDialogue, onSelectWord }) => {
+  const [openUnit, setOpenUnit] = useState<number | null>(null);
+  const [lockedHint, setLockedHint] = useState<number | null>(null);
   const now = new Date();
   const todayKey = localDateKey(now);
   const config = getLevelConfig(level);
@@ -130,7 +137,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
 
   // The level split into units of 20 words, in the order new words are taught
   const units = useMemo(() => {
-    const list: Array<{ index: number; name: string; started: number; total: number; preview: string[] }> = [];
+    const list: Array<{ index: number; name: string; started: number; total: number; preview: string[]; words: HSKWord[] }> = [];
     for (let i = 0; i < words.length; i += UNIT_SIZE) {
       const slice = words.slice(i, i + UNIT_SIZE);
       list.push({
@@ -138,7 +145,8 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
         name: unitName(slice),
         started: slice.filter((w) => !isNewWord(progressMap[w.id])).length,
         total: slice.length,
-        preview: slice.slice(0, 3).map((w) => w.hanzi)
+        preview: slice.slice(0, 3).map((w) => w.hanzi),
+        words: slice
       });
     }
     return list;
@@ -356,10 +364,28 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
               {visibleUnits.map((u) => {
                 const state = u.started === u.total ? 'done' : u.index === currentUnit ? 'current' : u.started > 0 ? 'partial' : 'locked';
                 const pct = Math.round((u.started / u.total) * 100);
+                const open = () => {
+                  if (state === 'current') onNavigate('review');
+                  else if (state === 'locked') {
+                    setLockedHint(u.index);
+                    window.setTimeout(() => setLockedHint((h) => (h === u.index ? null : h)), 2200);
+                  } else setOpenUnit(u.index);
+                };
                 return (
-                  <li
-                    key={u.index}
-                    className={`lift min-w-0 rounded-[22px] p-4 flex flex-col gap-3 ${
+                  <li key={u.index} className="min-w-0 flex">
+                  <button
+                    type="button"
+                    onClick={open}
+                    aria-label={
+                      state === 'current'
+                        ? `Unit ${u.index + 1}, ${u.name}: continue learning`
+                        : state === 'locked'
+                          ? `Unit ${u.index + 1}, ${u.name}: locked`
+                          : `Unit ${u.index + 1}, ${u.name}: see its words`
+                    }
+                    className={`lift w-full text-left min-w-0 rounded-[22px] p-4 flex flex-col gap-3 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                      lockedHint === u.index ? 'answer-wrong ' : ''
+                    }${
                       state === 'current'
                         ? 'surface !border-2 !border-indigo-500 shadow-[0_10px_24px_-12px_rgb(168_69_44/0.45)]'
                         : state === 'locked'
@@ -403,9 +429,16 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
                         />
                       </div>
                       <div className="text-[11.5px] text-slate-500 mt-1.5 font-mono">
-                        {u.started}/{u.total} words
+                        {lockedHint === u.index ? (
+                          <span className="font-sans font-semibold text-slate-600">Finish Unit {currentUnit + 1} first</span>
+                        ) : (
+                          <>
+                            {u.started}/{u.total} words
+                          </>
+                        )}
                       </div>
                     </div>
+                  </button>
                   </li>
                 );
               })}
@@ -474,6 +507,95 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
           )}
         </div>
       </div>
+      <UnitSheet unit={openUnit === null ? null : units[openUnit]} progressMap={progressMap} onClose={() => setOpenUnit(null)} onSelectWord={onSelectWord} />
     </Page>
+  );
+};
+
+/** The words of a unit, opened from its card on the path. */
+const UnitSheet: React.FC<{
+  unit: { index: number; name: string; started: number; total: number; words: HSKWord[] } | null | undefined;
+  progressMap: Record<number, WordProgress>;
+  onClose: () => void;
+  onSelectWord?: (w: HSKWord) => void;
+}> = ({ unit, progressMap, onClose, onSelectWord }) => {
+  React.useEffect(() => {
+    if (!unit) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [unit, onClose]);
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <AnimatePresence>
+      {unit && (
+        <motion.div
+          className="fixed inset-0 z-[65] flex items-end sm:items-center justify-center bg-black/40 sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Unit ${unit.index + 1}: ${unit.name}`}
+            onClick={(e) => e.stopPropagation()}
+            initial={{ y: 60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 40, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            className="w-full sm:max-w-[480px] max-h-[85dvh] flex flex-col rounded-t-[28px] sm:rounded-[28px] bg-[var(--surface-solid)] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
+          >
+            <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Unit {unit.index + 1}</p>
+                <h2 className="text-[20px] font-bold text-slate-900 leading-tight">{unit.name}</h2>
+                <p className="text-[12.5px] text-slate-500 mt-0.5">
+                  {unit.started}/{unit.total} words started
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="w-9 h-9 shrink-0 rounded-full grid place-items-center text-slate-500 hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <ul className="overflow-y-auto px-3 pb-[max(1rem,env(safe-area-inset-bottom))] divide-y divide-[var(--card-border)]">
+              {unit.words.map((w) => {
+                const started = !isNewWord(progressMap[w.id]);
+                return (
+                  <li key={w.id} className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSelectWord?.(w)}
+                      className="flex-1 min-w-0 flex items-center gap-3 px-2 py-2.5 rounded-xl text-left hover:bg-slate-50"
+                    >
+                      <span className={`font-hanzi text-[22px] w-16 shrink-0 ${started ? 'text-slate-900' : 'text-slate-400'}`}>{w.hanzi}</span>
+                      <span className="min-w-0">
+                        <span className="block text-[13px] text-indigo-700">{w.pinyin}</span>
+                        <span className="block text-[13.5px] text-slate-600 truncate">{w.english}</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => speakChinese(w.hanzi)}
+                      aria-label={`Play ${w.hanzi}`}
+                      className="w-9 h-9 shrink-0 rounded-full grid place-items-center text-slate-500 hover:text-indigo-700 hover:bg-indigo-50"
+                    >
+                      <Volume2 className="w-[18px] h-[18px]" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
 };
