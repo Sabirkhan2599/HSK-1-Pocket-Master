@@ -8,7 +8,7 @@ import { localDateKey } from '../../utils/date';
 import { loadFeedbackPrefs, playSound, saveFeedbackPrefs } from '../../utils/audio';
 import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
-import { Button, Card } from '../ui';
+import { Button, Card, CountUp } from '../ui';
 import { ShareCard } from './ShareCard';
 import { ThemeChoice, useTheme } from '../../utils/theme';
 import { AccountCard } from '../AccountCard';
@@ -88,7 +88,7 @@ export const MeScreen: React.FC<MeScreenProps> = (props) => {
             { label: 'Words known', value: knownAll }
           ].map((s, i) => (
             <div key={s.label} className={`py-3.5 text-center ${i > 0 ? 'border-l border-[var(--card-border)]' : ''}`}>
-              <dd className="text-[20px] sm:text-[22px] font-extrabold font-mono text-slate-900 leading-none">{s.value}</dd>
+              <dd className="text-[20px] sm:text-[22px] font-extrabold font-mono text-slate-900 leading-none"><CountUp value={s.value} /></dd>
               <dt className="text-[12px] text-slate-500 mt-1.5">{s.label}</dt>
             </div>
           ))}
@@ -249,7 +249,7 @@ const ProgressTab: React.FC<MeScreenProps> = ({ words, progressMap, settings }) 
                 <span className={`w-2 h-2 rounded-full ${s.color}`} />
                 {s.label}
               </dt>
-              <dd className="text-[20px] font-extrabold font-mono text-slate-900 mt-0.5">{s.value}</dd>
+              <dd className="text-[20px] font-extrabold font-mono text-slate-900 mt-0.5"><CountUp value={s.value} /></dd>
             </div>
           ))}
         </dl>

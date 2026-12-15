@@ -366,7 +366,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
           {isAnswered && (
             <div
               className={`p-4 rounded-2xl border space-y-3 animate-in fade-in ${
-                isCorrect ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'
+                isCorrect ? 'bg-emerald-50 border-emerald-300 answer-right' : 'bg-rose-50 border-rose-300 answer-wrong'
               }`}
             >
               <div className="flex items-center justify-between">

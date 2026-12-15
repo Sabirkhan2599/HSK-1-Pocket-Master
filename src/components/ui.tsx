@@ -1,6 +1,6 @@
 // Small shared building blocks so every screen looks and behaves the same.
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 
 export const Card: React.FC<{ className?: string; children: React.ReactNode; as?: 'div' | 'section' }> = ({
@@ -199,3 +199,39 @@ export const Seal: React.FC<{
     {children}
   </span>
 );
+
+/** Animate a number from its last value (0 at first) to `value`. */
+export function useCountUp(value: number, duration = 900): number {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const start = from.current;
+    if (reduce || start === value) {
+      from.current = value;
+      setShown(value);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setShown(Math.round(start + (value - start) * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      from.current = value;
+    };
+  }, [value, duration]);
+  return shown;
+}
+
+/** A whole number that counts up when it first appears or changes. */
+export const CountUp: React.FC<{ value: number; className?: string; duration?: number }> = ({ value, className = '', duration }) => {
+  const n = useCountUp(value, duration);
+  return <span className={`count-up ${className}`}>{n.toLocaleString()}</span>;
+};

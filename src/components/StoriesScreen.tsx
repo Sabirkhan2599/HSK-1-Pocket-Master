@@ -622,9 +622,9 @@ const Quiz: React.FC<{
                       }}
                       className={`text-left min-h-11 px-3.5 py-2.5 rounded-xl border text-[13.5px] font-medium transition-colors ${
                         state === 'right'
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800 answer-right'
                           : state === 'wrong'
-                          ? 'bg-rose-50 border-rose-300 text-rose-800'
+                          ? 'bg-rose-50 border-rose-300 text-rose-800 answer-wrong'
                           : state === 'other'
                           ? 'bg-white border-slate-200 text-slate-400'
                           : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'

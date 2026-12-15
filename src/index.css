@@ -706,3 +706,43 @@ html.dark .calligraphy-mark.calligraphy-mark-light {
 @media (prefers-reduced-motion: reduce) {
   .flame-flicker, .flame-core { animation: none; }
 }
+
+/* ---------- Motion polish (Dec 15) ---------- */
+/* Tappable cards rise a little under the pointer and press in on tap. */
+button.surface,
+a.surface {
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+}
+@media (hover: hover) {
+  button.surface:hover,
+  a.surface:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 2px rgb(60 30 10 / 0.05),
+      0 18px 40px -16px rgb(60 30 10 / 0.24),
+      inset 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+}
+button.surface:active,
+a.surface:active {
+  transform: scale(0.985);
+}
+
+/* Answer feedback: the right answer pops with a green glow, a wrong pick shakes. */
+@keyframes answer-pop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(16 185 129 / 0.45); }
+  40% { transform: scale(1.035); }
+  100% { transform: scale(1); box-shadow: 0 0 0 10px rgb(16 185 129 / 0); }
+}
+@keyframes answer-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.answer-right { animation: answer-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.answer-wrong { animation: answer-shake 0.45s ease both; }
+
+/* Numbers that count up get steady widths so the layout doesn't jump. */
+.count-up { font-variant-numeric: tabular-nums; }

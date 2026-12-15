@@ -220,9 +220,9 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
               let btnClass = 'bg-slate-50 hover:bg-indigo-50/40 text-slate-800 border-slate-200';
               if (isAnswered) {
                 if (isCorrect) {
-                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold answer-right';
                 } else if (isSelected) {
-                  btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold';
+                  btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold answer-wrong';
                 } else {
                   btnClass = 'bg-slate-50 text-slate-400 border-slate-200 opacity-60';
                 }

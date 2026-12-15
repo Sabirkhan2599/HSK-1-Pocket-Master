@@ -84,6 +84,7 @@ export const StreakButton: React.FC<{ stats: UserStats }> = ({ stats }) => {
           {/* Soft breathing glow while the streak still needs today's stamp */}
           {lit && !studiedToday && !reduce && <span aria-hidden className="streak-halo" />}
           <motion.span
+            key={studiedToday ? 'stamped' : 'waiting'}
             initial={reduce ? false : { scale: 1.5, rotate: -14, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 420, damping: 16, delay: 0.15 }}

@@ -19,7 +19,7 @@ import { daysBetweenKeys, localDateKey } from '../../utils/date';
 import { speakChinese } from '../../utils/audio';
 import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
-import { Card, NavRow, SectionTitle, SkillTile } from '../ui';
+import { Card, CountUp, NavRow, SectionTitle, SkillTile } from '../ui';
 import { MapBackdrop, RouteMap, RouteStop } from './RouteMap';
 import { Pinyin } from '../../utils/pinyin';
 import { Flame } from '../shell/Flame';
@@ -290,7 +290,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
                   ].map((s) => (
                     <div key={s.label} className="px-3 py-2.5 text-center">
                       <dt className="sr-only">{s.label}</dt>
-                      <dd className="text-[20px] font-extrabold font-mono leading-none">{s.value}</dd>
+                      <dd className="text-[20px] font-extrabold font-mono leading-none"><CountUp value={s.value} /></dd>
                       <dd className="text-[11.5px] opacity-80 mt-1">{s.label}</dd>
                     </div>
                   ))}

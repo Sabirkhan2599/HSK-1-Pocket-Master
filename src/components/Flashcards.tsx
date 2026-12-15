@@ -438,9 +438,16 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
         tabIndex={0}
         aria-label={isFlipped ? 'Answer shown' : 'Show answer'}
         onClick={handleFlip}
-        className={`cursor-pointer select-none touch-manipulation outline-none ${isSession ? 'flex-1 flex sm:flex-none' : ''}`}
+        className={`cursor-pointer select-none touch-manipulation outline-none [perspective:1400px] ${isSession ? 'flex-1 flex sm:flex-none' : ''}`}
       >
-        <div className="min-h-[360px] sm:min-h-[420px] w-full rounded-[24px] surface p-5 sm:p-7 flex flex-col">
+        {/* A new card slides in; tapping turns it over like a real card. */}
+        <motion.div
+          key={`${currentWord.id}-${isFlipped ? 'back' : 'front'}`}
+          initial={isFlipped ? { rotateY: -75, opacity: 0.4 } : { x: 36, opacity: 0, scale: 0.98 }}
+          animate={{ rotateY: 0, x: 0, opacity: 1, scale: 1 }}
+          transition={isFlipped ? { type: 'spring', stiffness: 260, damping: 24 } : { type: 'spring', stiffness: 320, damping: 30 }}
+          className="min-h-[360px] sm:min-h-[420px] w-full rounded-[24px] surface p-5 sm:p-7 flex flex-col [transform-origin:center] will-change-transform"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[12px] text-slate-500">{currentWord.category}</span>
             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
@@ -518,7 +525,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             )}
             {isFlipped && <span className="capitalize">{currentWord.partOfSpeech}</span>}
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Answer buttons */}

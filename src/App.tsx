@@ -60,6 +60,17 @@ const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; ba
   'practice/games': { title: 'Games', back: 'practice' }
 };
 
+/** A short burst of red and gold confetti from both sides when the daily goal is reached. */
+function celebrateGoal() {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  void import('canvas-confetti').then(({ default: confetti }) => {
+    const colors = ['#a8452c', '#d9694a', '#e8b04a', '#f5d78e', '#ffffff'];
+    const base = { particleCount: 60, spread: 62, startVelocity: 48, ticks: 180, colors, zIndex: 60 };
+    confetti({ ...base, angle: 60, origin: { x: 0, y: 0.75 } });
+    confetti({ ...base, angle: 120, origin: { x: 1, y: 0.75 } });
+  });
+}
+
 export function App() {
   const [screen, navigate] = useScreen();
   const [progressMap, setProgressMap] = useState<Record<number, WordProgress>>(() => loadWordProgressMap());
@@ -116,7 +127,10 @@ export function App() {
     const wasToday = before.lastActiveDate === result.stats.lastActiveDate;
     const prevCount = wasToday ? before.todayReviewedCount : 0;
     if (!wasToday) window.setTimeout(() => playSound('stamp'), 260);
-    else if (prevCount < goal && result.stats.todayReviewedCount >= goal) window.setTimeout(() => playSound('win'), 260);
+    else if (prevCount < goal && result.stats.todayReviewedCount >= goal) {
+      window.setTimeout(() => playSound('win'), 260);
+      celebrateGoal();
+    }
   };
 
   const reloadAllData = () => {

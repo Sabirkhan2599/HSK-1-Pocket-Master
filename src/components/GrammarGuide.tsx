@@ -728,8 +728,8 @@ const GrammarQuiz: React.FC<{ point: GrammarPoint; onAllCorrect: () => void }> =
                   const isRight = oi === 0;
                   const isChosen = chosen === oi;
                   let cls = 'bg-white border-[var(--card-border)] text-slate-800 hover:border-indigo-300';
-                  if (done && isRight) cls = 'bg-emerald-50 border-emerald-200 text-emerald-800';
-                  else if (done && isChosen) cls = 'bg-rose-50 border-rose-200 text-rose-800';
+                  if (done && isRight) cls = 'bg-emerald-50 border-emerald-200 text-emerald-800 answer-right';
+                  else if (done && isChosen) cls = 'bg-rose-50 border-rose-200 text-rose-800 answer-wrong';
                   else if (done) cls = 'bg-white border-[var(--card-border)] text-slate-400';
                   return (
                     <button
