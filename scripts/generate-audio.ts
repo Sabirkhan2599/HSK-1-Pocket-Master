@@ -38,7 +38,7 @@ const prune = args.has('prune');
 const key = process.env.AZURE_SPEECH_KEY;
 const region = process.env.AZURE_SPEECH_REGION;
 // Only for testing against a stand-in server.
-const endpoint = process.env.AZURE_SPEECH_ENDPOINT ?? `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
+const endpoint = process.env.AZURE_SPEECH_ENDPOINT ?? `https://${region?.trim()}.tts.speech.microsoft.com/cognitiveservices/v1`;
 
 function escapeXml(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -55,7 +55,7 @@ async function synthesize(text: string, voice: VoiceId): Promise<ArrayBuffer> {
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
-        'Ocp-Apim-Subscription-Key': key!,
+        'Ocp-Apim-Subscription-Key': key!.trim(),
         'Content-Type': 'application/ssml+xml',
         'X-Microsoft-OutputFormat': FORMAT,
         'User-Agent': 'hsk-pocket-audio',
@@ -128,12 +128,23 @@ async function main() {
     console.error('Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION first (see docs/AUDIO-SETUP.md).');
     process.exit(1);
   }
+  // A region is a short lowercase name like "eastasia". Catch a key pasted
+  // into the region box before it ends up in a web address (and in the log).
+  if (!process.env.AZURE_SPEECH_ENDPOINT && !/^[a-z0-9]{3,30}$/.test(region.trim())) {
+    console.error(
+      'AZURE_SPEECH_REGION does not look like a region. It should be a short name such as "eastasia" ' +
+        '(Azure portal > your Speech resource > Keys and Endpoint > Location/Region). ' +
+        'If you pasted the key there by mistake, put the region in AZURE_SPEECH_REGION and the key in AZURE_SPEECH_KEY.'
+    );
+    process.exit(1);
+  }
 
   const todo = missing.slice(0, limit);
   const gap = 60000 / rpm;
   const deadline = Date.now() + maxMinutes * 60000;
   let done = 0;
   let failed = 0;
+  let failedInARow = 0;
   const started = Date.now();
 
   for (const it of todo) {
@@ -148,10 +159,16 @@ async function main() {
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, `${audioKey(it.text)}.mp3`), Buffer.from(audio));
       done++;
+      failedInARow = 0;
     } catch (e) {
       failed++;
+      failedInARow++;
       console.error(`  ${(e as Error).message}`);
       if (/refused the key/.test((e as Error).message)) break;
+      if (failedInARow >= 3) {
+        console.error('Stopping: 3 failures in a row. Check the region and key secrets.');
+        break;
+      }
     }
     if ((done + failed) % 50 === 0) {
       const mins = ((Date.now() - started) / 60000).toFixed(1);
