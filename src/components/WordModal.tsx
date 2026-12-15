@@ -126,7 +126,7 @@ export const WordModal: React.FC<WordModalProps> = ({
   return (
     <div 
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto"
     >
       <motion.div 
         initial={{ opacity: 0, scale: 0.95, y: 10 }}

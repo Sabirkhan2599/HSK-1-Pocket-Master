@@ -8,9 +8,11 @@ import '@fontsource-variable/manrope/wght.css';
 import '@fontsource-variable/outfit/wght.css';
 import './index.css';
 import { initInstallCapture } from './utils/install';
+import { startUpdateChecks } from './utils/updates';
 
 // Catch the browser's install offer before React starts, so it isn't missed.
 initInstallCapture();
+startUpdateChecks();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

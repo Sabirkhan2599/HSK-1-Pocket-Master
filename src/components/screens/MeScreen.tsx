@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { motion } from 'motion/react';
-import { BarChart3, Check, Cloud, CloudOff, LogIn, ChevronDown, Copy, Download, Monitor, Moon, Pencil, Settings, Sun, Trash2, Upload, UserRound } from 'lucide-react';
+import { BarChart3, Check, Cloud, LogIn, ChevronDown, Copy, Download, Monitor, Moon, Pencil, Settings, Sun, Trash2, Upload, UserRound } from 'lucide-react';
 import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
@@ -18,7 +18,7 @@ import { activeFrame, activeTitle, measureProgress } from '../../utils/awards';
 import { ProfilePhotoButton } from '../profile/ProfilePhotoButton';
 import { AwardsCard, openTitlesPicker } from '../profile/AwardsCard';
 import { TitlePlaque } from '../profile/TitlePlaque';
-import { installPlatform, isStandalone, promptInstall, subscribeInstall } from '../../utils/install';
+import { isStandalone, resetInstallAnswer } from '../../utils/install';
 
 export type MeTab = 'profile' | 'progress' | 'settings';
 
@@ -52,17 +52,14 @@ const AccountChip: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
       </button>
     );
   }
-  const problem = account.status === 'offline' || account.status === 'error';
   return (
     <button
       type="button"
       onClick={onOpen}
       title="Account settings"
-      className={`mt-2.5 max-w-full inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-[12.5px] font-medium transition-colors ${
-        problem ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-[var(--card-border)] bg-[var(--surface-solid)] text-slate-600 hover:text-slate-900'
-      }`}
+      className="mt-2.5 max-w-full inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--card-border)] bg-[var(--surface-solid)] text-[12.5px] font-medium text-slate-600 hover:text-slate-900 transition-colors"
     >
-      {problem ? <CloudOff className="w-3.5 h-3.5 shrink-0" /> : <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600" />}
+      <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
       <span className="truncate">{account.email}</span>
     </button>
   );
@@ -433,8 +430,7 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
     saveFeedbackPrefs(next);
     if (patch.sound || patch.vibration) playSound('correct');
   };
-  const [canInstall, setCanInstall] = useState(() => installPlatform() === 'native');
-  useEffect(() => subscribeInstall(() => setCanInstall(installPlatform() === 'native')), []);
+  const installed = isStandalone();
   const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -598,14 +594,10 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
       <Group title="About">
         <Row
           label="Install the app"
-          hint={
-            isStandalone()
-              ? 'Installed. You are using the home-screen app.'
-              : "iPhone: Share, then Add to Home Screen. Android or computer: the browser's Install option."
-          }
+          hint={installed ? 'Installed. You are using the home-screen app.' : 'Add HSK Pocket to your home screen so it opens like a real app.'}
         >
-          {canInstall && (
-            <Button variant="secondary" onClick={() => void promptInstall()} className="!h-9 !px-3">
+          {!installed && (
+            <Button variant="secondary" onClick={resetInstallAnswer} className="!h-9 !px-3">
               <Download className="w-4 h-4" /> Install
             </Button>
           )}

@@ -223,6 +223,7 @@ export function App() {
               setDialogueId(id);
               navigate('learn/dialogues');
             }}
+            onSelectWord={(w) => setSelectedWord(w)}
           />
         );
       case 'review':

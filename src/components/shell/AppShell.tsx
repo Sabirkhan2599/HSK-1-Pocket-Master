@@ -109,7 +109,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       </aside>
 
       {/* Phone / tablet top bar */}
-      <header className="lg:hidden sticky top-0 z-30 glass border-b border-[var(--card-border)]">
+      <header className="app-topbar lg:hidden sticky top-0 z-30 glass border-b border-[var(--card-border)]">
         <div className="max-w-3xl mx-auto h-14 px-4 flex items-center justify-between gap-3">
           <button type="button" onClick={() => onNavigate('today')} aria-label="HSK Pocket, go to Today" className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
@@ -122,14 +122,14 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 min-w-0 pb-28 lg:pb-12">
+      <main className="app-main flex-1 min-w-0 pb-28 lg:pb-12">
         {/* Wide screens: streak, theme and settings at the top right */}
         <div className="hidden lg:flex relative z-30 h-16 items-center justify-end gap-2 px-8">{actions}</div>
         {children}
       </main>
 
       {/* Phone / tablet bottom tabs */}
-      <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-[var(--card-border)] pb-safe">
+      <nav aria-label="Main" className="app-tabbar lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-[var(--card-border)] pb-safe">
         <div className="max-w-md mx-auto grid grid-cols-4">
           {TABS.map((t) => {
             const Icon = t.icon;

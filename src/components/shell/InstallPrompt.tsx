@@ -1,132 +1,209 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Share, SquarePlus, X } from 'lucide-react';
+import { Check, Compass, EllipsisVertical, MoreHorizontal, Monitor, Share, SquarePlus } from 'lucide-react';
 import { LogoMark } from './LogoMark';
-import { localDateKey, daysBetweenKeys } from '../../utils/date';
 import {
-  dismissInstall,
-  installPlatform,
+  installGuide,
+  InstallGuide,
+  markAdded,
   promptInstall,
-  recordVisit,
+  remindLater,
   shouldOfferInstall,
   subscribeInstall
 } from '../../utils/install';
 import { playSound } from '../../utils/audio';
 
+/** Keep the install guide in step with the browser (the install offer can arrive late). */
+export function useInstallGuide(): InstallGuide {
+  const [guide, setGuide] = useState(installGuide);
+  useEffect(() => subscribeInstall(() => setGuide(installGuide())), []);
+  return guide;
+}
+
+const Step: React.FC<{ n: number; children: React.ReactNode }> = ({ n, children }) => (
+  <li className="flex items-center gap-3 px-4 py-3">
+    <span className="w-7 h-7 shrink-0 rounded-full bg-[var(--soft-red)] text-indigo-700 grid place-items-center text-[13px] font-bold">{n}</span>
+    <span className="inline-flex items-center gap-1.5 flex-wrap text-[14.5px] text-slate-700 leading-snug">{children}</span>
+  </li>
+);
+const B: React.FC<{ children: React.ReactNode }> = ({ children }) => <b className="font-semibold text-slate-900">{children}</b>;
+const Ico: React.FC<{ icon: typeof Share }> = ({ icon: I }) => <I className="w-[18px] h-[18px] text-indigo-600" aria-hidden />;
+
+/** The taps for this browser. Nothing for 'native', where our button does it. */
+export const InstallSteps: React.FC<{ guide: InstallGuide }> = ({ guide }) => {
+  let steps: React.ReactNode[] = [];
+  switch (guide) {
+    case 'ios-safari':
+      steps = [
+        <>Tap <Ico icon={Share} /> <B>Share</B> at the bottom of Safari</>,
+        <>Scroll down and tap <Ico icon={SquarePlus} /> <B>Add to Home Screen</B></>,
+        <>Tap <B>Add</B> in the top corner</>
+      ];
+      break;
+    case 'ios-other':
+      steps = [
+        <>Tap <Ico icon={Share} /> <B>Share</B> next to the address bar</>,
+        <>Tap <Ico icon={SquarePlus} /> <B>Add to Home Screen</B>, then <B>Add</B></>,
+        <>Don't see it? Open this page in <Ico icon={Compass} /> <B>Safari</B> and do the same</>
+      ];
+      break;
+    case 'wechat':
+      steps = [
+        <>Tap <Ico icon={MoreHorizontal} /> in the top right corner</>,
+        <>Choose <B>Open in Browser</B> (在浏览器打开)</>,
+        <>In the browser, choose <B>Add to Home Screen</B> (添加到主屏幕)</>
+      ];
+      break;
+    case 'android':
+      steps = [
+        <>Open the browser menu <Ico icon={EllipsisVertical} /> (top or bottom corner)</>,
+        <>Tap <B>Add to Home screen</B> or <B>Install app</B> (添加到主屏幕)</>,
+        <>Tap <B>Add</B> to confirm</>
+      ];
+      break;
+    case 'mac-safari':
+      steps = [
+        <>In the menu bar, open <B>File</B></>,
+        <>Choose <B>Add to Dock</B>, then <B>Add</B></>
+      ];
+      break;
+    case 'desktop':
+      steps = [
+        <>Click the install icon <Ico icon={Monitor} /> at the right of the address bar</>,
+        <>Or open the browser menu and choose <B>Install HSK Pocket</B></>
+      ];
+      break;
+    default:
+      return null;
+  }
+  return (
+    <ol className="surface !rounded-2xl divide-y divide-[var(--card-border)] overflow-hidden text-left">
+      {steps.map((s, i) => (
+        <Step key={i} n={i + 1}>
+          {s}
+        </Step>
+      ))}
+    </ol>
+  );
+};
+
+/** Title and pitch shared by the welcome step and the reminder. */
+export const InstallHeader: React.FC<{ done?: boolean }> = ({ done }) => (
+  <div className="text-center">
+    <div className="flex justify-center mb-5">
+      <div className="relative">
+        <LogoMark className="w-20 h-20 drop-shadow-[0_14px_28px_rgba(168,69,44,0.45)] floaty" />
+        {done && (
+          <span className="absolute -right-2 -bottom-2 w-8 h-8 rounded-full bg-emerald-500 text-white grid place-items-center ring-4 ring-white">
+            <Check className="w-4 h-4" strokeWidth={3} />
+          </span>
+        )}
+      </div>
+    </div>
+    <h2 className="text-[24px] font-bold tracking-tight text-slate-900 text-balance">Add HSK Pocket to your home screen</h2>
+    <p className="text-[14.5px] text-slate-500 mt-2 text-balance">
+      It opens full screen like a real app, works offline, and your daily cards are one tap away.
+    </p>
+  </div>
+);
+
 /**
- * A one-time card that suggests adding HSK Pocket to the home screen.
- * It appears a few seconds after the app loads (new learners see it in onboarding first),
- * and stays away for two weeks after "Not now".
+ * The install screen for people who already use the app. It opens a moment
+ * after the app starts, until they install it or say it's already added.
  */
 export const InstallPrompt: React.FC = () => {
   const [open, setOpen] = useState(false);
-  const [platform, setPlatform] = useState(installPlatform);
+  const guide = useInstallGuide();
 
   useEffect(() => {
-    const today = localDateKey();
-    recordVisit(today);
     let timer = 0;
+    let first = true;
     const check = () => {
-      setPlatform(installPlatform());
       window.clearTimeout(timer);
-      if (shouldOfferInstall(today, daysBetweenKeys)) timer = window.setTimeout(() => setOpen(true), 4000);
+      // A moment after the app opens; at once when asked again (e.g. from Settings or after signing in).
+      if (shouldOfferInstall()) timer = window.setTimeout(() => setOpen(shouldOfferInstall()), first ? 1500 : 300);
+      else setOpen(false);
+      first = false;
     };
     check();
     const off = subscribeInstall(check);
+    // Coming back to the app (from another app or tab) is when "Remind me later" asks again.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        first = true;
+        check();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       off();
+      document.removeEventListener('visibilitychange', onVisible);
       window.clearTimeout(timer);
     };
   }, []);
 
-  const close = () => {
-    dismissInstall(localDateKey());
-    setOpen(false);
-  };
-
   const install = async () => {
-    const ok = await promptInstall();
-    if (ok) playSound('win');
-    setOpen(false);
+    if (await promptInstall()) playSound('win');
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <AnimatePresence>
-      {open && platform !== 'none' && (
-        <motion.aside
-          role="dialog"
-          aria-label="Add HSK Pocket to your home screen"
-          initial={{ opacity: 0, y: 40, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 30, scale: 0.97 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-          className="fixed z-40 inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] lg:inset-x-auto lg:right-8 lg:bottom-8 lg:w-[380px] rounded-[26px] bg-white/95 dark:bg-white backdrop-blur-xl border border-[var(--card-border)] shadow-[0_24px_60px_-20px_rgba(40,20,10,0.45)] p-4 sm:p-5"
+      {open && guide !== 'none' && (
+        <motion.div
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
         >
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close"
-            className="absolute top-3 right-3 w-8 h-8 rounded-full grid place-items-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Add HSK Pocket to your home screen"
+            initial={{ y: 60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 40, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            className="w-full sm:max-w-[420px] max-h-[92dvh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-[var(--surface-solid)] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)] px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-7"
           >
-            <X className="w-4 h-4" />
-          </button>
-          <div className="flex items-start gap-3.5 pr-8">
-            <motion.div
-              initial={{ rotate: -8, scale: 0.8 }}
-              animate={{ rotate: 0, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.15 }}
-              className="shrink-0 rounded-[18px] shadow-[0_10px_24px_-10px_rgba(168,69,44,0.6)]"
-            >
-              <LogoMark className="w-14 h-14" />
-            </motion.div>
-            <div className="min-w-0">
-              <h2 className="text-[17px] font-bold text-slate-900 leading-tight">Keep HSK Pocket on your phone</h2>
-              <p className="text-[13.5px] text-slate-500 leading-snug mt-1">
-                Opens full screen like a normal app, works offline, and is one tap away for your daily cards.
-              </p>
+            <InstallHeader />
+            <div className="mt-5">
+              <InstallSteps guide={guide} />
             </div>
-          </div>
-
-          {platform === 'ios' ? (
-            <ol className="mt-4 rounded-2xl bg-slate-50 divide-y divide-[var(--card-border)] text-[14px] text-slate-700">
-              <li className="flex items-center gap-3 px-4 py-2.5">
-                <span className="w-6 h-6 rounded-full bg-white grid place-items-center text-[12px] font-bold text-slate-500 border border-[var(--card-border)]">1</span>
-                <span className="inline-flex items-center gap-1.5 flex-wrap">
-                  Tap <Share className="w-4 h-4 text-sky-600" aria-label="Share" /> at the bottom of Safari
-                </span>
-              </li>
-              <li className="flex items-center gap-3 px-4 py-2.5">
-                <span className="w-6 h-6 rounded-full bg-white grid place-items-center text-[12px] font-bold text-slate-500 border border-[var(--card-border)]">2</span>
-                <span className="inline-flex items-center gap-1.5 flex-wrap">
-                  Choose <SquarePlus className="w-4 h-4 text-slate-600" aria-hidden /> <b className="font-semibold">Add to Home Screen</b>
-                </span>
-              </li>
-              <li className="px-4 py-2.5">
-                <button type="button" onClick={close} className="w-full inline-flex items-center justify-center gap-1.5 h-9 rounded-xl font-semibold text-indigo-600 hover:bg-white transition-colors">
-                  <Check className="w-4 h-4" /> Got it
+            <div className="mt-5 space-y-2">
+              {guide === 'native' && (
+                <button
+                  type="button"
+                  onClick={install}
+                  className="w-full h-12 rounded-2xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-[0_10px_22px_-12px_rgba(168,69,44,0.9)] active:scale-[0.98] transition inline-flex items-center justify-center gap-2"
+                >
+                  <SquarePlus className="w-5 h-5" /> Install the app
                 </button>
-              </li>
-            </ol>
-          ) : (
-            <div className="mt-4 flex gap-2">
+              )}
               <button
                 type="button"
-                onClick={close}
-                className="flex-1 h-11 rounded-2xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+                onClick={markAdded}
+                className={`w-full h-12 rounded-2xl font-semibold active:scale-[0.98] transition inline-flex items-center justify-center gap-2 ${
+                  guide === 'native'
+                    ? 'text-slate-700 bg-slate-100 hover:bg-slate-200'
+                    : 'text-white bg-indigo-600 hover:bg-indigo-700 shadow-[0_10px_22px_-12px_rgba(168,69,44,0.9)]'
+                }`}
               >
-                Not now
+                <Check className="w-5 h-5" /> I've already added it
               </button>
               <button
                 type="button"
-                onClick={install}
-                className="flex-[1.4] h-11 rounded-2xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-[0_10px_22px_-12px_rgba(168,69,44,0.9)] active:scale-[0.98] transition-[transform,background-color]"
+                onClick={remindLater}
+                className="w-full h-11 rounded-2xl text-[14px] font-semibold text-slate-500 hover:text-slate-800 transition-colors"
               >
-                Add to Home Screen
+                Remind me later
               </button>
             </div>
-          )}
-        </motion.aside>
+          </motion.div>
+        </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

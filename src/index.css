@@ -746,3 +746,17 @@ a.surface:active {
 
 /* Numbers that count up get steady widths so the layout doesn't jump. */
 .count-up { font-variant-numeric: tabular-nums; }
+
+/* ---------- Fit every screen ---------- */
+/* Keep content clear of the notch and rounded corners when a phone is turned sideways. */
+.app-canvas {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+/* Phones held sideways have little height: the top bar scrolls away and the tab bar slims down. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app-topbar { position: static; }
+  .app-tabbar button { height: 2.75rem; flex-direction: row; gap: 0.375rem; }
+  .app-tabbar button > span:first-child { width: 2.25rem; height: 1.75rem; }
+  .app-main { padding-bottom: 4.5rem; }
+}
