@@ -18,6 +18,7 @@ import { activeFrame, activeTitle, measureProgress } from '../../utils/awards';
 import { ProfilePhotoButton } from '../profile/ProfilePhotoButton';
 import { AwardsCard, openTitlesPicker } from '../profile/AwardsCard';
 import { TitlePlaque } from '../profile/TitlePlaque';
+import { installPlatform, isStandalone, promptInstall, subscribeInstall } from '../../utils/install';
 
 export type MeTab = 'profile' | 'progress' | 'settings';
 
@@ -396,6 +397,8 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
     saveFeedbackPrefs(next);
     if (patch.sound || patch.vibration) playSound('correct');
   };
+  const [canInstall, setCanInstall] = useState(() => installPlatform() === 'native');
+  useEffect(() => subscribeInstall(() => setCanInstall(installPlatform() === 'native')), []);
   const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -556,7 +559,20 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
       </Group>
 
       <Group title="About">
-        <Row label="Install the app" hint="iPhone: Share, then Add to Home Screen. Android or computer: the browser's Install option." />
+        <Row
+          label="Install the app"
+          hint={
+            isStandalone()
+              ? 'Installed. You are using the home-screen app.'
+              : "iPhone: Share, then Add to Home Screen. Android or computer: the browser's Install option."
+          }
+        >
+          {canInstall && (
+            <Button variant="secondary" onClick={() => void promptInstall()} className="!h-9 !px-3">
+              <Download className="w-4 h-4" /> Install
+            </Button>
+          )}
+        </Row>
         <Row label="Feedback" hint={`WeChat: ${FEEDBACK_WECHAT}`}>
           <Button variant="secondary" onClick={copyWechat} aria-label="Copy WeChat ID" className="!h-9 !px-3">
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}

@@ -27,6 +27,7 @@ import { TodayScreen } from './components/screens/TodayScreen';
 import { LearnHub, PracticeHub } from './components/screens/Hubs';
 import { MeScreen } from './components/screens/MeScreen';
 import { AwardWatcher } from './components/profile/AwardWatcher';
+import { InstallPrompt } from './components/shell/InstallPrompt';
 import { Onboarding } from './components/screens/Onboarding';
 import { WordList } from './components/WordList';
 import { WordModal } from './components/WordModal';
@@ -327,6 +328,8 @@ export function App() {
           {renderScreen()}
         </div>
       </AppShell>
+
+      <InstallPrompt />
 
       <AwardWatcher
         allWords={allWords}
