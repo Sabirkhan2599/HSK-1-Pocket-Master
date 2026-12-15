@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   BookOpen, 
   CheckCircle2, 
@@ -7,12 +7,11 @@ import {
   Award, 
   Sparkles, 
   Flame, 
-  Eye, 
-  EyeOff, 
   Volume2 
 } from 'lucide-react';
 import { HSKWord, AppSettings } from '../types';
 import { speakChinese, playSound } from '../utils/audio';
+import { maskPinyin, Pinyin } from '../utils/pinyin';
 import { ScrollableRow } from './ScrollableRow';
 
 interface ReadingPracticeProps {
@@ -35,9 +34,9 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
   const [correctAnswer, setCorrectAnswer] = useState<string>('');
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
+  const pinyinByHanzi = useMemo(() => new Map(words.map((w) => [w.hanzi, w.pinyin])), [words]);
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [showPinyinHint, setShowPinyinHint] = useState(false);
   const [trueFalseData, setTrueFalseData] = useState<{ statement: string; isTrue: boolean }>({ statement: '', isTrue: true });
 
   const TOTAL_QUESTIONS = 10;
@@ -48,7 +47,6 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
     setCurrentWord(target);
     setSelectedOption(null);
     setIsAnswered(false);
-    setShowPinyinHint(false);
 
     const distractors = words
       .filter((w) => w.id !== target.id)
@@ -134,17 +132,6 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
           ))}
         </ScrollableRow>
 
-        <button
-          onClick={() => setShowPinyinHint(!showPinyinHint)}
-          className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border transition shrink-0 cursor-pointer ${
-            showPinyinHint
-              ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-          }`}
-        >
-          {showPinyinHint ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-          <span>{showPinyinHint ? 'Hide Pinyin' : 'Hint'}</span>
-        </button>
       </div>
 
       {!isFinished ? (
@@ -198,12 +185,16 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
             </div>
 
             {/* Optional Pinyin Hint */}
-            {(showPinyinHint || settings.showPinyin) && (
-              <div className="text-sm font-medium text-slate-400">
-                {mode === 'fill-blank'
-                  ? currentWord.example.pinyin.replace(currentWord.pinyin, `[ ${currentWord.pinyin} ]`)
-                  : currentWord.example.pinyin}
-              </div>
+            {mode === 'fill-blank' && !isAnswered ? (
+              <Pinyin
+                key={currentWord.id}
+                zh={currentWord.example.hanzi.replace(currentWord.hanzi, '＿＿')}
+                py={maskPinyin(currentWord.example.pinyin, currentWord.pinyin) ?? undefined}
+                hint
+                className="text-sm font-medium"
+              />
+            ) : (
+              <Pinyin key={currentWord.id} zh={currentWord.example.hanzi} py={currentWord.example.pinyin} hint className="text-sm font-medium" />
             )}
 
             {/* True/False Statement prompt */}
@@ -244,7 +235,12 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
                   disabled={isAnswered}
                   className={`p-4 rounded-2xl border text-center text-lg font-medium transition shadow-xs flex items-center justify-between ${btnClass}`}
                 >
-                  <span className="w-full text-center">{opt}</span>
+                  <span className="w-full text-center">
+                    {opt}
+                    {isAnswered && pinyinByHanzi.has(opt) && (
+                      <span className="block text-[12.5px] font-normal text-slate-500 mt-0.5">{pinyinByHanzi.get(opt)}</span>
+                    )}
+                  </span>
                   {isAnswered && isCorrect && <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />}
                   {isAnswered && isSelected && !isCorrect && <XCircle className="w-5 h-5 text-rose-600 flex-shrink-0" />}
                 </button>

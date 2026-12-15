@@ -12,6 +12,7 @@ export type Screen =
   | 'learn/words'
   | 'learn/dialogues'
   | 'learn/stories'
+  | 'learn/grammar'
   | 'practice'
   | 'practice/flashcards'
   | 'practice/listening'
@@ -19,7 +20,9 @@ export type Screen =
   | 'practice/writing'
   | 'practice/speaking'
   | 'practice/games'
-  | 'me';
+  | 'me'
+  | 'me/progress'
+  | 'me/settings';
 
 export type Section = 'today' | 'learn' | 'practice' | 'me';
 
@@ -30,6 +33,7 @@ const SCREENS: Screen[] = [
   'learn/words',
   'learn/dialogues',
   'learn/stories',
+  'learn/grammar',
   'practice',
   'practice/flashcards',
   'practice/listening',
@@ -37,7 +41,9 @@ const SCREENS: Screen[] = [
   'practice/writing',
   'practice/speaking',
   'practice/games',
-  'me'
+  'me',
+  'me/progress',
+  'me/settings'
 ];
 
 export function parseHash(hash: string): Screen {

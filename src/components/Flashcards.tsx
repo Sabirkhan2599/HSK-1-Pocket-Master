@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Pinyin, PinyinToggle } from '../utils/pinyin';
 import { motion } from 'motion/react';
 import { Volume2, Shuffle, Check, Star, Layers, X } from 'lucide-react';
 import { HSKWord, WordProgress, AppSettings } from '../types';
@@ -238,9 +239,10 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           style={{ width: `${deck.length ? (currentIndex / deck.length) * 100 : 0}%` }}
         />
       </div>
-      <span className="text-[13px] text-slate-500 font-mono w-14 text-right">
+      <span className="text-[13px] text-slate-500 font-mono w-12 text-right">
         {Math.min(currentIndex + 1, deck.length)} / {deck.length}
       </span>
+      <PinyinToggle compact />
     </div>
   ) : (
     <div className="flex flex-wrap items-center gap-2 mb-5">
@@ -468,7 +470,10 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             {!isFlipped ? (
               <motion.div key="front" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {mode === 'hanzi-to-english' && (
-                  <div className="text-[76px] sm:text-[96px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
+                  <div>
+                    <div className="text-[76px] sm:text-[96px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
+                    <Pinyin zh={currentWord.hanzi} py={currentWord.pinyin} hint className="mt-4 text-[22px] !text-indigo-700" />
+                  </div>
                 )}
                 {mode === 'english-to-hanzi' && (
                   <div>
@@ -496,9 +501,9 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
                 <div className="text-[60px] sm:text-[76px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
                 <div className="text-[22px] text-indigo-700 mt-3">{currentWord.pinyin}</div>
                 <div className="text-[19px] sm:text-[21px] text-slate-700 mt-1.5">{currentWord.english}</div>
-                <div className="mt-6 text-left rounded-2xl bg-slate-50 p-4 max-w-md mx-auto">
+                <div className="mt-6 text-center rounded-2xl bg-slate-50 px-5 py-4 max-w-md mx-auto">
                   <div className="text-[17px] text-slate-900 font-hanzi leading-relaxed">{currentWord.example.hanzi}</div>
-                  <div className="text-[13px] text-slate-500 mt-1">{currentWord.example.pinyin}</div>
+                  <Pinyin zh={currentWord.example.hanzi} py={currentWord.example.pinyin} hint className="text-[13px] mt-1" />
                   <div className="text-[14px] text-slate-700 mt-1">{currentWord.example.english}</div>
                 </div>
               </motion.div>

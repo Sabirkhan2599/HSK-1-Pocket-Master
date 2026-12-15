@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Check, Copy, Download, Monitor, Moon, Smartphone, Sun, Target, Trash2, Upload } from 'lucide-react';
+import { motion } from 'motion/react';
+import { BarChart3, Check, ChevronDown, Copy, Download, Monitor, Moon, Pencil, Settings, Sun, Trash2, Upload, UserRound } from 'lucide-react';
 import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
 import { localDateKey } from '../../utils/date';
 import { playSound } from '../../utils/audio';
-import { Page, ScreenHeader } from '../shell/AppShell';
-import { Button, Card, Choices, Seal, SectionTitle } from '../ui';
+import { Screen } from '../../utils/router';
+import { Page } from '../shell/AppShell';
+import { Button, Card } from '../ui';
 import { ShareCard } from './ShareCard';
 import { ThemeChoice, useTheme } from '../../utils/theme';
 import { AccountCard } from '../AccountCard';
@@ -14,9 +16,14 @@ import { cloudConfigured } from '../../utils/cloud';
 import { getAllWords, getWordLevel } from '../../data/hskRegistry';
 import { activeFrame, activeTitle, measureProgress } from '../../utils/awards';
 import { ProfilePhotoButton } from '../profile/ProfilePhotoButton';
-import { AwardsCard } from '../profile/AwardsCard';
+import { AwardsCard, openTitlesPicker } from '../profile/AwardsCard';
+import { TitlePlaque } from '../profile/TitlePlaque';
+
+export type MeTab = 'profile' | 'progress' | 'settings';
 
 interface MeScreenProps {
+  tab: MeTab;
+  onNavigate: (screen: Screen) => void;
   words: HSKWord[];
   progressMap: Record<number, WordProgress>;
   stats: UserStats;
@@ -29,29 +36,147 @@ interface MeScreenProps {
 
 const FEEDBACK_WECHAT = 'dylan2599';
 
-export const MeScreen: React.FC<MeScreenProps> = ({
-  words,
-  progressMap,
-  stats,
-  settings,
-  onUpdateSettings,
-  onUpdateStats,
-  onResetAllProgress,
-  onDataRestored
-}) => {
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [importMessage, setImportMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [copied, setCopied] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [theme, setTheme] = useTheme();
-  const [nameDraft, setNameDraft] = useState(settings.userName || '');
-  // The name can also arrive from the student's account or another device.
-  useEffect(() => setNameDraft(settings.userName || ''), [settings.userName]);
-  const level = settings.currentLevel || 1;
-  const config = getLevelConfig(level);
+const TABS: Array<{ id: MeTab; label: string; screen: Screen; icon: typeof UserRound }> = [
+  { id: 'profile', label: 'Profile', screen: 'me', icon: UserRound },
+  { id: 'progress', label: 'Progress', screen: 'me/progress', icon: BarChart3 },
+  { id: 'settings', label: 'Settings', screen: 'me/settings', icon: Settings }
+];
+
+/**
+ * Me: a profile header (photo, name, title, key numbers) and three tabs, like the
+ * profile screens of big apps: Profile, Progress and Settings.
+ */
+export const MeScreen: React.FC<MeScreenProps> = (props) => {
+  const { tab, onNavigate, progressMap, stats, settings, onUpdateSettings } = props;
+  const config = getLevelConfig(settings.currentLevel || 1);
   const awardMeasure = useMemo(() => measureProgress(getAllWords(), progressMap, stats, getWordLevel), [progressMap, stats]);
   const frame = activeFrame(settings.profileFrame, stats.awards);
   const title = activeTitle(settings.profileTitle, stats.awards);
+  const knownAll = awardMeasure.knownWell;
+  const showTitles = () => {
+    if (tab !== 'profile') onNavigate('me');
+    setTimeout(openTitlesPicker, tab !== 'profile' ? 150 : 0);
+  };
+
+  return (
+    <Page>
+      {/* Profile header */}
+      <Card className="relative z-20 mb-5 overflow-visible">
+        <div aria-hidden className="absolute inset-x-0 top-0 h-36 rounded-t-[1.5rem] bg-[radial-gradient(120%_100%_at_0%_0%,var(--soft-red),transparent_70%),radial-gradient(80%_100%_at_100%_0%,var(--soft-amber),transparent_70%)]" />
+        <div className="relative px-5 sm:px-7 pt-10 pb-5 flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
+          <ProfilePhotoButton size={104} frame={frame} name={settings.userName} onUpdateSettings={onUpdateSettings} />
+          <div className="min-w-0 flex-1 sm:pb-1">
+            <NameField settings={settings} onUpdateSettings={onUpdateSettings} />
+            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+              {title ? (
+                <TitlePlaque award={title} onClick={showTitles} />
+              ) : (
+                <button type="button" onClick={showTitles} className="text-[13px] font-semibold text-slate-500 hover:text-slate-800">
+                  Choose a title
+                </button>
+              )}
+              <span className="text-[13px] text-slate-500">{config.name} learner</span>
+            </div>
+          </div>
+        </div>
+        <dl className="relative grid grid-cols-3 border-t border-[var(--card-border)]">
+          {[
+            { label: 'Day streak', value: stats.streakDays },
+            { label: 'Cards today', value: stats.todayReviewedCount },
+            { label: 'Words known', value: knownAll }
+          ].map((s, i) => (
+            <div key={s.label} className={`py-3.5 text-center ${i > 0 ? 'border-l border-[var(--card-border)]' : ''}`}>
+              <dd className="text-[20px] sm:text-[22px] font-extrabold font-mono text-slate-900 leading-none">{s.value}</dd>
+              <dt className="text-[12px] text-slate-500 mt-1.5">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </Card>
+
+      {/* Tabs */}
+      <div role="tablist" aria-label="Me" className="sticky top-14 lg:top-2 z-10 mb-5 grid grid-cols-3 p-1 rounded-2xl glass border border-[var(--card-border)]">
+        {TABS.map((t) => {
+          const on = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => (window.location.hash = `#/${t.screen}`)}
+              className="relative h-10 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2"
+            >
+              {on && (
+                <motion.span
+                  layoutId="me-tab"
+                  className="absolute inset-0 rounded-xl bg-[var(--surface-solid)] shadow-[0_1px_3px_rgb(0_0_0/0.12)] ring-1 ring-[var(--card-border)]"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                />
+              )}
+              <t.icon className={`relative w-4 h-4 ${on ? 'text-indigo-600' : 'text-slate-400'}`} />
+              <span className={`relative ${on ? 'text-slate-900' : 'text-slate-500'}`}>{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === 'profile' && (
+        <div className="page-enter">
+          <div id="titles" className="scroll-mt-28" />
+          <AwardsCard measure={awardMeasure} stats={stats} settings={settings} onUpdateSettings={onUpdateSettings} />
+          <ShareCard />
+        </div>
+      )}
+      {tab === 'progress' && <ProgressTab {...props} />}
+      {tab === 'settings' && <SettingsTab {...props} />}
+    </Page>
+  );
+};
+
+/** The name, shown big; tap the pencil to edit. */
+const NameField: React.FC<{ settings: AppSettings; onUpdateSettings: (s: Partial<AppSettings>) => void }> = ({ settings, onUpdateSettings }) => {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(settings.userName || '');
+  useEffect(() => setDraft(settings.userName || ''), [settings.userName]);
+  const save = () => {
+    onUpdateSettings({ userName: draft.trim() || undefined });
+    setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <input
+        autoFocus
+        aria-label="Your name"
+        value={draft}
+        maxLength={30}
+        placeholder="Your first name"
+        autoComplete="given-name"
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={save}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') save();
+          if (e.key === 'Escape') setEditing(false);
+        }}
+        className="w-full max-w-sm h-11 px-3 -ml-3 rounded-xl bg-[var(--surface-solid)] border border-[var(--card-border)] text-[24px] font-extrabold tracking-tight text-slate-900 outline-none focus:border-slate-400"
+      />
+    );
+  }
+  return (
+    <button type="button" onClick={() => setEditing(true)} className="group flex items-center gap-2 text-left max-w-full" aria-label="Edit your name">
+      <span className={`text-[26px] sm:text-[28px] font-extrabold tracking-tight truncate ${settings.userName ? 'text-slate-900' : 'text-slate-400'}`}>
+        {settings.userName || 'Add your name'}
+      </span>
+      <Pencil className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-slate-700 transition-colors" />
+    </button>
+  );
+};
+
+// ---------- Progress ----------
+
+const ProgressTab: React.FC<MeScreenProps> = ({ words, progressMap, settings }) => {
+  const [allTopics, setAllTopics] = useState(false);
+  const config = getLevelConfig(settings.currentLevel || 1);
 
   const counts = useMemo(() => {
     const c = { mastered: 0, learning: 0, difficult: 0, fresh: 0 };
@@ -77,8 +202,181 @@ export const MeScreen: React.FC<MeScreenProps> = ({
         }).length;
         return { name, total: inTopic.length, mastered, learning };
       })
-      .sort((a, b) => b.total - a.total);
+      .sort((a, b) => b.mastered + b.learning - (a.mastered + a.learning) || b.total - a.total);
   }, [words, progressMap]);
+
+  const total = words.length || 1;
+  const segments = [
+    { label: 'Known well', value: counts.mastered, color: 'bg-emerald-500', hint: 'Remembered for 3+ weeks' },
+    { label: 'Learning', value: counts.learning, color: 'bg-indigo-500', hint: 'In your review schedule' },
+    { label: 'Hard', value: counts.difficult, color: 'bg-rose-400', hint: 'Forgotten recently' },
+    { label: 'Not started', value: counts.fresh, color: 'bg-slate-200', hint: 'Waiting in the queue' }
+  ];
+  const shown = allTopics ? topics : topics.slice(0, 5);
+
+  return (
+    <div className="page-enter space-y-5 mb-8">
+      <Card className="p-5 sm:p-6">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-[17px] font-bold tracking-tight text-slate-900">{config.name}</h2>
+          <span className="text-[13px] text-slate-500 font-mono">
+            {counts.mastered} / {words.length} known well
+          </span>
+        </div>
+        <div className="mt-4 flex h-3 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="Words by stage">
+          {segments.map((s) => (
+            <div key={s.label} className={s.color} style={{ width: `${(s.value / total) * 100}%` }} />
+          ))}
+        </div>
+        <dl className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
+          {segments.map((s) => (
+            <div key={s.label} title={s.hint}>
+              <dt className="flex items-center gap-1.5 text-[12.5px] text-slate-500">
+                <span className={`w-2 h-2 rounded-full ${s.color}`} />
+                {s.label}
+              </dt>
+              <dd className="text-[20px] font-extrabold font-mono text-slate-900 mt-0.5">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+
+      <Card className="p-5 sm:p-6">
+        <h2 className="text-[15px] font-bold text-slate-900 mb-4">By topic</h2>
+        <ul className="space-y-3.5">
+          {shown.map((t) => (
+            <li key={t.name}>
+              <div className="flex items-center justify-between text-[13.5px] mb-1.5">
+                <span className="text-slate-700">{t.name}</span>
+                <span className="text-slate-500 font-mono text-[12.5px]">
+                  {t.mastered}/{t.total}
+                </span>
+              </div>
+              <div className="flex h-1.5 rounded-full overflow-hidden bg-slate-100">
+                <div className="bg-emerald-500" style={{ width: `${(t.mastered / t.total) * 100}%` }} />
+                <div className="bg-indigo-400" style={{ width: `${(t.learning / t.total) * 100}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        {topics.length > 5 && (
+          <button
+            type="button"
+            onClick={() => setAllTopics((v) => !v)}
+            className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-indigo-700 hover:text-indigo-900"
+          >
+            {allTopics ? 'Show fewer' : `Show all ${topics.length} topics`}
+            <ChevronDown className={`w-4 h-4 transition-transform ${allTopics ? 'rotate-180' : ''}`} />
+          </button>
+        )}
+      </Card>
+    </div>
+  );
+};
+
+// ---------- Settings ----------
+
+const Group: React.FC<{ title: string; children: React.ReactNode; id?: string }> = ({ title, children, id }) => (
+  <section id={id} className="scroll-mt-28">
+    <h2 className="px-1 mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">{title}</h2>
+    <Card className="divide-y divide-[var(--card-border)] overflow-hidden">{children}</Card>
+  </section>
+);
+
+const Row: React.FC<{ label: string; hint?: string; children?: React.ReactNode; htmlFor?: string }> = ({ label, hint, children, htmlFor }) => (
+  <div className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 min-h-[60px]">
+    <div className="min-w-0">
+      {htmlFor ? (
+        <label htmlFor={htmlFor} className="block text-[15px] font-medium text-slate-900">
+          {label}
+        </label>
+      ) : (
+        <div className="text-[15px] font-medium text-slate-900">{label}</div>
+      )}
+      {hint && <p className="text-[12.5px] text-slate-500 leading-snug mt-0.5">{hint}</p>}
+    </div>
+    {children && <div className="shrink-0">{children}</div>}
+  </div>
+);
+
+const Switch: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string }> = ({ checked, onChange, label }) => (
+  <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className="switch" />
+);
+
+function Select<T extends string | number>({
+  id,
+  value,
+  options,
+  onChange
+}: {
+  id: string;
+  value: T;
+  options: Array<{ value: T; label: string }>;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="relative">
+      <select
+        id={id}
+        value={String(value)}
+        onChange={(e) => {
+          const hit = options.find((o) => String(o.value) === e.target.value);
+          if (hit) onChange(hit.value);
+        }}
+        className="appearance-none h-9 pl-3 pr-8 rounded-xl bg-slate-100 text-[14px] font-semibold text-slate-800 outline-none cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
+        {options.map((o) => (
+          <option key={String(o.value)} value={String(o.value)}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+    </div>
+  );
+}
+
+function Segmented<T extends string | number>({
+  value,
+  options,
+  onChange,
+  label
+}: {
+  value: T;
+  options: Array<{ value: T; label: string; icon?: typeof Sun }>;
+  onChange: (v: T) => void;
+  label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex p-0.5 rounded-xl bg-slate-100">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button
+            key={String(o.value)}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.value)}
+            className={`h-8 px-2.5 sm:px-3 rounded-[10px] text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
+              on ? 'bg-[var(--surface-solid)] text-slate-900 shadow-[0_1px_2px_rgb(0_0_0/0.12)]' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            {o.icon && <o.icon className="w-3.5 h-3.5" />}
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSettings, onUpdateStats, onResetAllProgress, onDataRestored }) => {
+  const [theme, setTheme] = useTheme();
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [importMessage, setImportMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleExport = () => {
     const blob = new Blob([JSON.stringify(createBackup(), null, 2)], { type: 'application/json' });
@@ -112,141 +410,19 @@ export const MeScreen: React.FC<MeScreenProps> = ({
   };
 
   return (
-    <Page>
-      <ScreenHeader title="Me" subtitle="Your progress and settings." />
-
-      {/* Profile */}
-      <Card className="p-4 sm:p-5 mb-4 flex items-center gap-4">
-        <ProfilePhotoButton size={76} frame={frame} name={settings.userName} onUpdateSettings={onUpdateSettings} />
-        <div className="flex-1 min-w-0">
-          <label htmlFor="me-name" className="block text-[12px] font-semibold text-slate-500">
-            Your name
-          </label>
-          <input
-            id="me-name"
-            type="text"
-            value={nameDraft}
-            maxLength={30}
-            placeholder="Add your first name"
-            autoComplete="given-name"
-            onChange={(e) => setNameDraft(e.target.value)}
-            onBlur={() => onUpdateSettings({ userName: nameDraft.trim() || undefined })}
-            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-            className="w-full bg-transparent text-[19px] font-extrabold tracking-tight text-slate-900 placeholder:text-slate-400 placeholder:font-semibold outline-none"
-          />
-          {title && (
-            <button
-              type="button"
-              onClick={() => document.getElementById('titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-              className="flex items-baseline gap-1.5 mt-0.5 mb-0.5 text-[13px] font-semibold text-[#a07421] text-left"
-            >
-              <span lang="zh-CN" className="font-bold">{title.hanzi}</span>
-              <span>{title.title}</span>
-            </button>
-          )}
-          <p className="text-[12.5px] text-slate-500">
-            {config.name} learner{stats.streakDays > 0 ? ` · ${stats.streakDays} day streak` : ''}
-          </p>
-        </div>
-      </Card>
-
-      {/* Summary */}
-      <div className="grid grid-cols-3 gap-3 mb-4 stagger">
-        <div className="rounded-[22px] p-4 sm:p-5 surface">
-          <Seal size={36}>印</Seal>
-          <div className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-slate-900 font-mono mt-3 leading-none">{stats.streakDays}</div>
-          <div className="text-[12.5px] sm:text-[13px] text-slate-600 mt-1">day streak</div>
-        </div>
-        <div className="rounded-[22px] p-4 sm:p-5 bg-[var(--soft-red)]">
-          <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-indigo-600 text-white">
-            <Target className="w-[18px] h-[18px]" />
-          </span>
-          <div className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-slate-900 font-mono mt-3 leading-none">{stats.todayReviewedCount}</div>
-          <div className="text-[12.5px] sm:text-[13px] text-slate-600 mt-1">cards today</div>
-        </div>
-        <div className="rounded-[22px] p-4 sm:p-5 bg-[var(--soft-green)]">
-          <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#2f8a5a] text-white">
-            <BookOpen className="w-[18px] h-[18px]" />
-          </span>
-          <div className="text-[24px] sm:text-[28px] font-extrabold tracking-tight text-slate-900 font-mono mt-3 leading-none">
-            {counts.mastered + counts.learning + counts.difficult}
-          </div>
-          <div className="text-[12.5px] sm:text-[13px] text-slate-600 mt-1">words started</div>
-        </div>
-      </div>
-
-      <div className="mb-8">
-        <ShareCard />
-      </div>
-
-      {/* Titles and frames */}
-      <div id="titles" className="scroll-mt-24">
-        <SectionTitle>Titles &amp; frames</SectionTitle>
-      </div>
-      <AwardsCard measure={awardMeasure} stats={stats} settings={settings} onUpdateSettings={onUpdateSettings} />
-
-      {/* Level progress */}
-      <Card className="p-5 sm:p-6 mb-8">
-        <div className="flex items-baseline justify-between mb-4">
-          <h2 className="text-[17px] font-bold tracking-tight text-slate-900">{config.name} progress</h2>
-          <span className="text-[13px] text-slate-500 font-mono">
-            {counts.mastered} / {words.length} known well
-          </span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-          {[
-            { label: 'Known well', value: counts.mastered, dot: 'bg-emerald-500', bg: 'bg-[var(--soft-green)]', hint: 'Remembered for 3+ weeks' },
-            { label: 'Learning', value: counts.learning, dot: 'bg-indigo-400', bg: 'bg-[var(--soft-red)]', hint: 'In your review schedule' },
-            { label: 'Hard', value: counts.difficult, dot: 'bg-rose-400', bg: 'bg-rose-50', hint: 'Forgotten recently' },
-            { label: 'Not started', value: counts.fresh, dot: 'bg-slate-300', bg: 'bg-slate-100', hint: 'Waiting in the queue' }
-          ].map((s) => (
-            <div key={s.label} className={`rounded-2xl p-3.5 ${s.bg}`} title={s.hint}>
-              <div className="flex items-center gap-1.5 text-[13px] text-slate-600">
-                <span className={`w-2 h-2 rounded-full ${s.dot}`} />
-                {s.label}
-              </div>
-              <div className="text-[22px] font-extrabold text-slate-900 font-mono mt-1">{s.value}</div>
-            </div>
-          ))}
-        </div>
-
-        <h3 className="text-[13px] font-semibold text-slate-500 mb-3">By topic</h3>
-        <div className="space-y-3">
-          {topics.map((t) => (
-            <div key={t.name}>
-              <div className="flex items-center justify-between text-[13px] mb-1.5">
-                <span className="text-slate-700">{t.name}</span>
-                <span className="text-slate-500 font-mono">
-                  {t.mastered} / {t.total}
-                </span>
-              </div>
-              <div className="flex h-2 rounded-full overflow-hidden bg-slate-100">
-                <div className="bg-emerald-500" style={{ width: `${(t.mastered / t.total) * 100}%` }} />
-                <div className="bg-indigo-400" style={{ width: `${(t.learning / t.total) * 100}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </Card>
-
-      {/* Study settings */}
-      <SectionTitle>Daily study</SectionTitle>
-      <Card className="p-5 sm:p-6 mb-8 space-y-6">
-        <div>
-          <div className="text-[15px] font-medium text-slate-900">New words per day</div>
-          <p className="text-[13px] text-slate-500 mb-3">How many new words today&apos;s session adds. Ten is a good pace for most people.</p>
-          <Choices
-            label="New words per day"
+    <div className="page-enter space-y-6 mb-8" id="settings">
+      <Group title="Study">
+        <Row label="New words per day" hint="Ten is a good pace for most people." htmlFor="set-new">
+          <Select
+            id="set-new"
             value={settings.newWordsPerDay ?? 10}
             options={[5, 10, 15, 20].map((n) => ({ value: n, label: String(n) }))}
             onChange={(n) => onUpdateSettings({ newWordsPerDay: n })}
           />
-        </div>
-        <div>
-          <div className="text-[15px] font-medium text-slate-900">Daily goal</div>
-          <p className="text-[13px] text-slate-500 mb-3">Cards to finish each day to keep your streak feeling good.</p>
-          <Choices
-            label="Daily goal"
+        </Row>
+        <Row label="Daily goal" hint="Cards to finish each day." htmlFor="set-goal">
+          <Select
+            id="set-goal"
             value={stats.dailyGoal}
             options={[10, 20, 30, 50].map((n) => ({ value: n, label: `${n} cards` }))}
             onChange={(n) => {
@@ -254,38 +430,15 @@ export const MeScreen: React.FC<MeScreenProps> = ({
               onUpdateSettings({ dailyGoalWords: n });
             }}
           />
-        </div>
-        <div>
-          <div className="text-[15px] font-medium text-slate-900">Appearance</div>
-          <p className="text-[13px] text-slate-500 mb-3">Auto follows your phone or computer.</p>
-          <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-2 max-w-sm">
-            {(
-              [
-                { value: 'light', label: 'Light', icon: Sun },
-                { value: 'dark', label: 'Dark', icon: Moon },
-                { value: 'system', label: 'Auto', icon: Monitor }
-              ] as Array<{ value: ThemeChoice; label: string; icon: typeof Sun }>
-            ).map((o) => (
-              <button
-                key={o.value}
-                type="button"
-                role="radio"
-                aria-checked={theme === o.value}
-                onClick={() => setTheme(o.value)}
-                className={`h-11 rounded-2xl text-[13px] font-semibold flex items-center justify-center gap-2 border transition-colors ${
-                  theme === o.value ? 'bg-indigo-600 text-white border-indigo-600' : 'surface text-slate-700'
-                }`}
-              >
-                <o.icon className="w-4 h-4" />
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <div className="text-[15px] font-medium text-slate-900">Voice speed</div>
-          <p className="text-[13px] text-slate-500 mb-3">Uses your device&apos;s built-in Chinese voice.</p>
-          <Choices
+        </Row>
+        <Row label="Show pinyin" hint="When off, tap “Pinyin” to peek.">
+          <Switch label="Show pinyin" checked={settings.showPinyin !== false} onChange={(v) => onUpdateSettings({ showPinyin: v })} />
+        </Row>
+      </Group>
+
+      <Group title="Sound">
+        <Row label="Voice speed">
+          <Segmented
             label="Voice speed"
             value={settings.audioSpeed}
             options={[
@@ -295,60 +448,69 @@ export const MeScreen: React.FC<MeScreenProps> = ({
             ]}
             onChange={(v) => onUpdateSettings({ audioSpeed: v })}
           />
-        </div>
-        <label className="flex items-center justify-between gap-4 cursor-pointer">
-          <span>
-            <span className="block text-[15px] font-medium text-slate-900">Play audio automatically</span>
-            <span className="block text-[13px] text-slate-500">Say each flashcard aloud when it appears.</span>
-          </span>
-          <input
-            type="checkbox"
-            checked={settings.autoPlayAudio}
-            onChange={(e) => onUpdateSettings({ autoPlayAudio: e.target.checked })}
-            className="w-5 h-5 accent-[var(--color-indigo-600)] shrink-0"
+        </Row>
+        <Row label="Play audio automatically" hint="Say each flashcard aloud when it appears.">
+          <Switch label="Play audio automatically" checked={settings.autoPlayAudio} onChange={(v) => onUpdateSettings({ autoPlayAudio: v })} />
+        </Row>
+      </Group>
+
+      <Group title="Appearance">
+        <Row label="Theme">
+          <Segmented<ThemeChoice>
+            label="Theme"
+            value={theme}
+            options={[
+              { value: 'light', label: 'Light', icon: Sun },
+              { value: 'dark', label: 'Dark', icon: Moon },
+              { value: 'system', label: 'Auto', icon: Monitor }
+            ]}
+            onChange={setTheme}
           />
-        </label>
-      </Card>
+        </Row>
+      </Group>
 
-      {/* Account (only shown when the site has Supabase set up) */}
-      {cloudConfigured && <SectionTitle>Account</SectionTitle>}
-      <AccountCard />
+      {cloudConfigured && (
+        <section>
+          <h2 className="px-1 mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">Account</h2>
+          <AccountCard />
+        </section>
+      )}
 
-      {/* Data */}
-      <SectionTitle>Your data</SectionTitle>
-      <Card className="p-5 sm:p-6 mb-8">
-        <p className="text-[14px] text-slate-600 leading-relaxed">
-          {cloudConfigured
-            ? 'Your progress is always saved on this device first, so the app works offline. With an account it is also copied to the cloud. You can still download a backup file at any time.'
-            : 'Your progress is saved only on this device, in this browser. Download a backup now and then, and restore it on a new phone or computer.'}
-        </p>
-        <div className="flex flex-wrap gap-2 mt-4">
-          <Button variant="secondary" onClick={handleExport}>
-            <Download className="w-4 h-4" /> Download backup
-          </Button>
-          <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
-            <Upload className="w-4 h-4" /> Restore backup
-          </Button>
-          <input ref={fileInputRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImport} />
-        </div>
+      <Group title="Your data">
+        <Row
+          label="Backup"
+          hint={cloudConfigured ? 'Saved on this device first, and in the cloud when signed in.' : 'Progress is saved only in this browser.'}
+        >
+          <div className="flex gap-1.5">
+            <Button variant="secondary" onClick={handleExport} aria-label="Download backup" className="!h-9 !px-3">
+              <Download className="w-4 h-4" />
+              <span className="hidden sm:inline">Download</span>
+            </Button>
+            <Button variant="secondary" onClick={() => fileInputRef.current?.click()} aria-label="Restore backup" className="!h-9 !px-3">
+              <Upload className="w-4 h-4" />
+              <span className="hidden sm:inline">Restore</span>
+            </Button>
+            <input ref={fileInputRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImport} />
+          </div>
+        </Row>
         {importMessage && (
-          <p role="status" className={`text-[13px] mt-3 ${importMessage.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
+          <p role="status" className={`px-5 py-2.5 text-[13px] ${importMessage.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
             {importMessage.text}
           </p>
         )}
-        <div className="mt-6 pt-5 border-t border-slate-100">
+        <div className="px-4 sm:px-5 py-3.5">
           {!confirmReset ? (
-            <Button variant="danger" onClick={() => setConfirmReset(true)}>
+            <button type="button" onClick={() => setConfirmReset(true)} className="inline-flex items-center gap-2 text-[15px] font-medium text-rose-700">
               <Trash2 className="w-4 h-4" /> Reset all progress
-            </Button>
+            </button>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[14px] text-rose-800 mr-1">
-                {cloudConfigured ? 'Delete all progress on this device (and in your account, if signed in)?' : 'Delete all progress on this device?'}
+                {cloudConfigured ? 'Delete all progress here and in your account?' : 'Delete all progress on this device?'}
               </span>
               <Button
                 variant="danger"
-                className="!bg-rose-600 !text-white !border-rose-600"
+                className="!bg-rose-600 !text-white !border-rose-600 !h-9"
                 onClick={() => {
                   onResetAllProgress();
                   setConfirmReset(false);
@@ -356,39 +518,26 @@ export const MeScreen: React.FC<MeScreenProps> = ({
               >
                 Yes, reset
               </Button>
-              <Button variant="ghost" onClick={() => setConfirmReset(false)}>
+              <Button variant="ghost" className="!h-9" onClick={() => setConfirmReset(false)}>
                 Cancel
               </Button>
             </div>
           )}
         </div>
-      </Card>
+      </Group>
 
-      {/* About */}
-      <SectionTitle>About</SectionTitle>
-      <Card className="divide-y divide-slate-100 mb-4">
-        <div className="p-5 sm:p-6 flex gap-4">
-          <Smartphone className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
-          <div className="text-[14px] text-slate-600 leading-relaxed">
-            <span className="font-medium text-slate-900">Use it like an app.</span> On iPhone, tap Share, then &ldquo;Add to Home
-            Screen&rdquo;. On Android or a computer, use the browser menu&apos;s &ldquo;Install&rdquo; option. It then opens full
-            screen and works offline.
-          </div>
-        </div>
-        <div className="p-5 sm:p-6 flex items-center justify-between gap-4">
-          <div className="text-[14px] text-slate-600 leading-relaxed">
-            <span className="font-medium text-slate-900">Feedback?</span> Message the maker on WeChat:{' '}
-            <span className="font-mono text-slate-900">{FEEDBACK_WECHAT}</span>
-          </div>
-          <Button variant="secondary" onClick={copyWechat} aria-label="Copy WeChat ID">
+      <Group title="About">
+        <Row label="Install the app" hint="iPhone: Share, then Add to Home Screen. Android or computer: the browser's Install option." />
+        <Row label="Feedback" hint={`WeChat: ${FEEDBACK_WECHAT}`}>
+          <Button variant="secondary" onClick={copyWechat} aria-label="Copy WeChat ID" className="!h-9 !px-3">
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Copied' : 'Copy'}
           </Button>
-        </div>
-        <div className="p-5 sm:p-6 text-[13px] text-slate-500 leading-relaxed">
-          Word lists follow the HSK 3.0 syllabus (2025): 300, 200, 500 and 1,000 new words for levels 1 to 4. Free to use.
-        </div>
-      </Card>
-    </Page>
+        </Row>
+        <p className="px-4 sm:px-5 py-3.5 text-[12.5px] text-slate-500 leading-relaxed">
+          Word lists follow the HSK 3.0 syllabus (2025): 300, 200, 500 and 1,000 new words for levels 1 to 4.
+        </p>
+      </Group>
+    </div>
   );
 };

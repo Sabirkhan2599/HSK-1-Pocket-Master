@@ -21,6 +21,7 @@ import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
 import { Card, NavRow, Seal, SectionTitle, SkillTile } from '../ui';
 import { MapBackdrop, RouteMap, RouteStop } from './RouteMap';
+import { Pinyin } from '../../utils/pinyin';
 
 interface TodayScreenProps {
   level: HSKLevel;
@@ -149,7 +150,6 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
   // The current unit, one before it (if any) and the next ones
   const windowStart = Math.max(0, Math.min(currentUnit - 1, units.length - 4));
   const visibleUnits = units.slice(windowStart, windowStart + 4);
-  const nextWords = (queue.nextIds || []).map((id) => words.find((w) => w.id === id)).filter((w): w is HSKWord => !!w);
 
   const dueTomorrow = useMemo(() => {
     const tomorrow = new Date(now);
@@ -199,7 +199,6 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
         : `Learn ${queue.fresh} new ${queue.fresh === 1 ? 'word' : 'words'}`;
 
   const cardsLeft = Math.max(0, goal - doneToday);
-  const dayCount = stats.streakDays + (stats.lastActiveDate === todayKey ? 0 : 1);
 
   // Stops on the banner's goal map: up to 6 units around the current one
   const mapStart = Math.max(0, Math.min(currentUnit - 2, units.length - 6));
@@ -259,14 +258,6 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
             ) : null}
           </h1>
         </div>
-        {stats.streakDays > 0 && (
-          <span className="hidden md:inline-flex items-center gap-2 h-11 pl-1.5 pr-4 rounded-full surface text-[14px] font-bold text-slate-800">
-            <Seal size={32}>印</Seal>
-            <span>
-              <span className="font-mono">{stats.streakDays}</span> day streak
-            </span>
-          </span>
-        )}
       </div>
 
       <div className="grid xl:grid-cols-[minmax(0,1fr)_330px] gap-4 sm:gap-6">
@@ -282,23 +273,22 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
               </div>
 
               <div className="relative p-5 sm:p-8 @[560px]:max-w-[56%]">
-                <span className="glass-chip inline-flex items-center gap-2 h-8 px-3 rounded-full text-[12.5px] font-bold">
-                  Day {dayCount}
-                  <span className="font-hanzi opacity-80 font-semibold">第{dayCount}天</span>
-                </span>
-                <p className="text-[13px] font-semibold opacity-85 mt-4">{config.name} · Today&apos;s session</p>
-                <h2 className="text-[25px] sm:text-[30px] font-extrabold tracking-tight leading-[1.12] mt-1 text-balance">{heroTitle}</h2>
-                <p className="text-[14px] opacity-80 mt-2.5">
-                  About {estimateMinutes(queue.due, queue.fresh)} min
-                  {queue.fresh > 0 && unitLabel ? ` · ${unitLabel}` : ''}
-                </p>
-                {nextWords[0] && (
-                  <p className="mt-3 inline-flex items-center gap-2 h-9 pl-3 pr-3.5 rounded-xl glass-chip text-[13px]">
-                    <span className="opacity-75 font-semibold">Up next</span>
-                    <span className="font-hanzi text-[17px] font-bold">{nextWords[0].hanzi}</span>
-                    <span className="opacity-85">{nextWords[0].pinyin}</span>
-                  </p>
-                )}
+                <p className="text-[12px] font-bold uppercase tracking-[0.12em] opacity-80">Today&apos;s session · {config.name}</p>
+                <h2 className="text-[26px] sm:text-[32px] font-extrabold tracking-tight leading-[1.1] mt-2 text-balance">{heroTitle}</h2>
+                {queue.fresh > 0 && unitLabel && <p className="text-[14px] opacity-85 mt-2">{unitLabel}</p>}
+                <dl className="mt-5 grid grid-cols-3 max-w-[360px] rounded-2xl glass-chip divide-x divide-white/20">
+                  {[
+                    { value: queue.fresh, label: 'new words' },
+                    { value: queue.due, label: queue.due === 1 ? 'review' : 'reviews' },
+                    { value: estimateMinutes(queue.due, queue.fresh), label: 'minutes' }
+                  ].map((s) => (
+                    <div key={s.label} className="px-3 py-2.5 text-center">
+                      <dt className="sr-only">{s.label}</dt>
+                      <dd className="text-[20px] font-extrabold font-mono leading-none">{s.value}</dd>
+                      <dd className="text-[11.5px] opacity-80 mt-1">{s.label}</dd>
+                    </div>
+                  ))}
+                </dl>
                 <div>
                   <button
                     type="button"
@@ -460,6 +450,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
               {wordOfDay.example && (
                 <p className="text-[13px] text-slate-500 mt-1.5 leading-relaxed">
                   <span className="font-hanzi text-slate-700">{wordOfDay.example.hanzi}</span> {wordOfDay.example.english}
+                  <Pinyin as="span" zh={wordOfDay.example.hanzi} py={wordOfDay.example.pinyin} hint className="block mt-1" />
                 </p>
               )}
             </Card>

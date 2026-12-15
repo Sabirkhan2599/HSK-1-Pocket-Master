@@ -64,7 +64,7 @@ export const ProfileAvatar: React.FC<{
   const src = photo === undefined ? stored : photo;
   const reduceMotion = useReducedMotion();
   const style = frame === 'none' ? null : FRAME_STYLES[frame];
-  const ring = style ? Math.max(2.5, Math.round(size * 0.055 * 2) / 2) : 0;
+  const ring = style ? Math.max(2.5, Math.round(size * 0.065 * 2) / 2) : 0;
   const gap = style ? Math.max(1.5, Math.round(size * 0.028 * 2) / 2) : 0;
   const letter = (name || '').trim().slice(0, 1).toUpperCase() || '学';
 
@@ -82,10 +82,11 @@ export const ProfileAvatar: React.FC<{
           transition={style.sheen ? { duration: 14, ease: 'linear', repeat: Infinity } : undefined}
         />
       )}
+      {style && <span aria-hidden="true" className="absolute inset-0 rounded-full frame-bevel" />}
       {style && (
         <span
           aria-hidden="true"
-          className="absolute rounded-full bg-[var(--surface-solid)]"
+          className="absolute rounded-full bg-[var(--surface-solid)] frame-inner"
           style={{ inset: ring, background: style.gap }}
         />
       )}

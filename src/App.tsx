@@ -36,15 +36,20 @@ import { WritingPractice } from './components/WritingPractice';
 import { SpeakingPractice } from './components/SpeakingPractice';
 import { SituationalPack } from './components/SituationalPack';
 import { GamesHub } from './components/GamesHub';
+import { PinyinProvider, PinyinToggle } from './utils/pinyin';
+import { openTitlesPicker } from './components/profile/AwardsCard';
 
 // Stories are loaded only when opened, so their texts don't slow down the first load.
 const StoriesScreen = lazy(() => import('./components/StoriesScreen'));
+// The grammar guide is large, so it loads only when opened.
+const GrammarGuide = lazy(() => import('./components/GrammarGuide'));
 
 /** Titles for screens inside Learn and Practice. */
 const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
   'learn/words': { title: 'Words', back: 'learn' },
   'learn/dialogues': { title: 'Dialogues', subtitle: 'Tap a line to hear it. Tap a highlighted word to look it up.', back: 'learn' },
   'learn/stories': { title: 'Stories', subtitle: 'Graded reading. Tap any word to look it up.', back: 'learn' },
+  'learn/grammar': { title: 'Grammar', subtitle: 'How Chinese sentences work, level by level.', back: 'learn' },
   'practice/flashcards': { title: 'Flashcards', back: 'practice' },
   'practice/listening': { title: 'Listening', back: 'practice' },
   'practice/reading': { title: 'Reading', back: 'practice' },
@@ -75,7 +80,7 @@ export function App() {
   useEffect(() => {
     setSelectedWord(null);
     const sub = SUB_SCREENS[screen]?.title;
-    const section = screen === 'review' ? 'Review' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
+    const section = screen === 'review' ? 'Review' : screen === 'me/settings' ? 'Settings' : screen === 'me/progress' ? 'Progress' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
     document.title = `${section} · HSK Pocket`;
   }, [screen]);
 
@@ -116,7 +121,7 @@ export function App() {
     startCloud(reloadAllData);
     // A password-reset link opens the app; take the learner to Me, where the new-password form is.
     return subscribeAccount(() => {
-      if (getAccountState().recovering) navigate('me');
+      if (getAccountState().recovering) navigate('me/settings');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -217,8 +222,12 @@ export function App() {
       case 'practice':
         return <PracticeHub level={level} onNavigate={navigate} />;
       case 'me':
+      case 'me/progress':
+      case 'me/settings':
         return (
           <MeScreen
+            tab={screen === 'me/progress' ? 'progress' : screen === 'me/settings' ? 'settings' : 'profile'}
+            onNavigate={navigate}
             words={words}
             progressMap={progressMap}
             stats={stats}
@@ -234,13 +243,14 @@ export function App() {
     }
 
     if (!sub) return null;
-    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'learn/stories' || screen === 'practice/games';
+    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'learn/stories' || screen === 'learn/grammar' || screen === 'practice/games';
     return (
       <Page wide={wide}>
         <ScreenHeader
           title={sub.title}
           subtitle={sub.subtitle ?? `${config.name} words`}
           back={{ label: sub.back === 'learn' ? 'Learn' : 'Practice', onClick: () => navigate(sub.back) }}
+          action={<PinyinToggle />}
         />
         {screen === 'learn/words' && (
           <WordList
@@ -267,6 +277,11 @@ export function App() {
             <StoriesScreen words={allWords} settings={settings} onSelectWord={(w) => setSelectedWord(w)} />
           </Suspense>
         )}
+        {screen === 'learn/grammar' && (
+          <Suspense fallback={<div className="surface h-48 animate-pulse" aria-label="Loading grammar" />}>
+            <GrammarGuide level={level} settings={settings} />
+          </Suspense>
+        )}
         {screen === 'practice/flashcards' && (
           <Flashcards
             key={`deck-${level}`}
@@ -290,7 +305,7 @@ export function App() {
   };
 
   return (
-    <>
+    <PinyinProvider show={settings.showPinyin !== false} onChange={(v) => handleUpdateSettings({ showPinyin: v })}>
       <AppShell
         screen={screen}
         onNavigate={navigate}
@@ -300,7 +315,7 @@ export function App() {
         sessionLeft={queue.due + queue.fresh}
         focus={screen === 'review'}
       >
-        <div key={screen} className="animate-[fadein_.18s_ease-out]">
+        <div key={screen.startsWith('me') ? 'me' : screen} className="animate-[fadein_.18s_ease-out]">
           {renderScreen()}
         </div>
       </AppShell>
@@ -310,9 +325,11 @@ export function App() {
         progressMap={progressMap}
         stats={stats}
         onUpdateStats={handleUpdateStats}
+        onUpdateSettings={handleUpdateSettings}
+        settings={settings}
         onOpenProfile={() => {
           navigate('me');
-          setTimeout(() => document.getElementById('titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+          setTimeout(openTitlesPicker, 350);
         }}
       />
 
@@ -326,7 +343,7 @@ export function App() {
           onToggleFavorite={handleToggleFavorite}
         />
       )}
-    </>
+    </PinyinProvider>
   );
 }
 

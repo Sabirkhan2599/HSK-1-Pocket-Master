@@ -17,6 +17,7 @@ import confetti from 'canvas-confetti';
 import { HSKWord, UserStats, AppSettings } from '../types';
 import { speakChinese, playSound } from '../utils/audio';
 import { ScrollableRow } from './ScrollableRow';
+import { Pinyin } from '../utils/pinyin';
 
 interface GamesHubProps {
   words: HSKWord[];
@@ -321,6 +322,9 @@ export const GamesHub: React.FC<GamesHubProps> = ({
                       <span className={card.type === 'hanzi' ? 'text-2xl sm:text-3xl font-semibold text-slate-900' : 'text-xs sm:text-sm font-semibold text-slate-800'}>
                         {card.label}
                       </span>
+                      {card.type === 'hanzi' && (
+                        <Pinyin zh={card.label} py={words.find((w) => w.id === card.wordId)?.pinyin} className="text-[12px]" />
+                      )}
                     </div>
                   ) : (
                     <span className="text-2xl text-slate-300">?</span>
