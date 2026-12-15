@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { playSound } from './utils/audio';
 import { getWordsByLevel, getAllWords, getLevelConfig } from './data/hskRegistry';
 import { HSKWord, WordProgress, LearningStatus, UserStats, AppSettings, HSKLevel } from './types';
 import {
@@ -26,6 +27,7 @@ import { TodayScreen } from './components/screens/TodayScreen';
 import { LearnHub, PracticeHub } from './components/screens/Hubs';
 import { MeScreen } from './components/screens/MeScreen';
 import { AwardWatcher } from './components/profile/AwardWatcher';
+import { InstallPrompt } from './components/shell/InstallPrompt';
 import { Onboarding } from './components/screens/Onboarding';
 import { WordList } from './components/WordList';
 import { WordModal } from './components/WordModal';
@@ -36,15 +38,20 @@ import { WritingPractice } from './components/WritingPractice';
 import { SpeakingPractice } from './components/SpeakingPractice';
 import { SituationalPack } from './components/SituationalPack';
 import { GamesHub } from './components/GamesHub';
+import { PinyinProvider, PinyinToggle } from './utils/pinyin';
+import { openTitlesPicker } from './components/profile/AwardsCard';
 
 // Stories are loaded only when opened, so their texts don't slow down the first load.
 const StoriesScreen = lazy(() => import('./components/StoriesScreen'));
+// The grammar guide is large, so it loads only when opened.
+const GrammarGuide = lazy(() => import('./components/GrammarGuide'));
 
 /** Titles for screens inside Learn and Practice. */
 const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
   'learn/words': { title: 'Words', back: 'learn' },
   'learn/dialogues': { title: 'Dialogues', subtitle: 'Tap a line to hear it. Tap a highlighted word to look it up.', back: 'learn' },
   'learn/stories': { title: 'Stories', subtitle: 'Graded reading. Tap any word to look it up.', back: 'learn' },
+  'learn/grammar': { title: 'Grammar', subtitle: 'How Chinese sentences work, level by level.', back: 'learn' },
   'practice/flashcards': { title: 'Flashcards', back: 'practice' },
   'practice/listening': { title: 'Listening', back: 'practice' },
   'practice/reading': { title: 'Reading', back: 'practice' },
@@ -52,6 +59,17 @@ const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; ba
   'practice/speaking': { title: 'Speaking', subtitle: 'Beta: uses your browser’s speech recognition.', back: 'practice' },
   'practice/games': { title: 'Games', back: 'practice' }
 };
+
+/** A short burst of red and gold confetti from both sides when the daily goal is reached. */
+function celebrateGoal() {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  void import('canvas-confetti').then(({ default: confetti }) => {
+    const colors = ['#a8452c', '#d9694a', '#e8b04a', '#f5d78e', '#ffffff'];
+    const base = { particleCount: 60, spread: 62, startVelocity: 48, ticks: 180, colors, zIndex: 60 };
+    confetti({ ...base, angle: 60, origin: { x: 0, y: 0.75 } });
+    confetti({ ...base, angle: 120, origin: { x: 1, y: 0.75 } });
+  });
+}
 
 export function App() {
   const [screen, navigate] = useScreen();
@@ -75,7 +93,7 @@ export function App() {
   useEffect(() => {
     setSelectedWord(null);
     const sub = SUB_SCREENS[screen]?.title;
-    const section = screen === 'review' ? 'Review' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
+    const section = screen === 'review' ? 'Review' : screen === 'me/settings' ? 'Settings' : screen === 'me/progress' ? 'Progress' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
     document.title = `${section} · HSK Pocket`;
   }, [screen]);
 
@@ -100,9 +118,19 @@ export function App() {
   };
 
   const handleReview = (wordId: number, rating: ReviewRating) => {
+    const before = stats;
     const result = reviewWord(wordId, rating);
     setProgressMap({ ...result.progressMap });
     setStats(result.stats);
+    // Celebrate the first card of the day (streak stamped) and reaching the daily goal.
+    const goal = result.stats.dailyGoal || 20;
+    const wasToday = before.lastActiveDate === result.stats.lastActiveDate;
+    const prevCount = wasToday ? before.todayReviewedCount : 0;
+    if (!wasToday) window.setTimeout(() => playSound('stamp'), 260);
+    else if (prevCount < goal && result.stats.todayReviewedCount >= goal) {
+      window.setTimeout(() => playSound('win'), 260);
+      celebrateGoal();
+    }
   };
 
   const reloadAllData = () => {
@@ -116,7 +144,7 @@ export function App() {
     startCloud(reloadAllData);
     // A password-reset link opens the app; take the learner to Me, where the new-password form is.
     return subscribeAccount(() => {
-      if (getAccountState().recovering) navigate('me');
+      if (getAccountState().recovering) navigate('me/settings');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -195,6 +223,7 @@ export function App() {
               setDialogueId(id);
               navigate('learn/dialogues');
             }}
+            onSelectWord={(w) => setSelectedWord(w)}
           />
         );
       case 'review':
@@ -217,8 +246,12 @@ export function App() {
       case 'practice':
         return <PracticeHub level={level} onNavigate={navigate} />;
       case 'me':
+      case 'me/progress':
+      case 'me/settings':
         return (
           <MeScreen
+            tab={screen === 'me/progress' ? 'progress' : screen === 'me/settings' ? 'settings' : 'profile'}
+            onNavigate={navigate}
             words={words}
             progressMap={progressMap}
             stats={stats}
@@ -234,13 +267,14 @@ export function App() {
     }
 
     if (!sub) return null;
-    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'learn/stories' || screen === 'practice/games';
+    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'learn/stories' || screen === 'learn/grammar' || screen === 'practice/games';
     return (
       <Page wide={wide}>
         <ScreenHeader
           title={sub.title}
           subtitle={sub.subtitle ?? `${config.name} words`}
           back={{ label: sub.back === 'learn' ? 'Learn' : 'Practice', onClick: () => navigate(sub.back) }}
+          action={<PinyinToggle />}
         />
         {screen === 'learn/words' && (
           <WordList
@@ -267,6 +301,11 @@ export function App() {
             <StoriesScreen words={allWords} settings={settings} onSelectWord={(w) => setSelectedWord(w)} />
           </Suspense>
         )}
+        {screen === 'learn/grammar' && (
+          <Suspense fallback={<div className="surface h-48 animate-pulse" aria-label="Loading grammar" />}>
+            <GrammarGuide level={level} settings={settings} />
+          </Suspense>
+        )}
         {screen === 'practice/flashcards' && (
           <Flashcards
             key={`deck-${level}`}
@@ -290,7 +329,7 @@ export function App() {
   };
 
   return (
-    <>
+    <PinyinProvider show={settings.showPinyin !== false} onChange={(v) => handleUpdateSettings({ showPinyin: v })}>
       <AppShell
         screen={screen}
         onNavigate={navigate}
@@ -300,19 +339,23 @@ export function App() {
         sessionLeft={queue.due + queue.fresh}
         focus={screen === 'review'}
       >
-        <div key={screen} className="animate-[fadein_.18s_ease-out]">
+        <div key={screen.startsWith('me') ? 'me' : screen} className="animate-[fadein_.18s_ease-out]">
           {renderScreen()}
         </div>
       </AppShell>
+
+      <InstallPrompt />
 
       <AwardWatcher
         allWords={allWords}
         progressMap={progressMap}
         stats={stats}
         onUpdateStats={handleUpdateStats}
+        onUpdateSettings={handleUpdateSettings}
+        settings={settings}
         onOpenProfile={() => {
           navigate('me');
-          setTimeout(() => document.getElementById('titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+          setTimeout(openTitlesPicker, 350);
         }}
       />
 
@@ -326,7 +369,7 @@ export function App() {
           onToggleFavorite={handleToggleFavorite}
         />
       )}
-    </>
+    </PinyinProvider>
   );
 }
 

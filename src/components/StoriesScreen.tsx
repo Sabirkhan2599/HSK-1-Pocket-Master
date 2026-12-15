@@ -26,6 +26,7 @@ import type { Story, StorySentence, StoryToken } from '../data/storyTypes';
 import { getLevelConfig } from '../data/hskRegistry';
 import { speakChinese, stopSpeaking, playSound } from '../utils/audio';
 import { Button, TONES, Tone } from './ui';
+import { usePinyin } from '../utils/pinyin';
 
 const LEVELS: HSKLevel[] = [1, 2, 3, 4];
 const COVER_TONES: Tone[] = ['red', 'blue', 'green', 'plum', 'amber', 'teal'];
@@ -203,20 +204,12 @@ export const StoriesScreen: React.FC<StoriesScreenProps> = ({ words, settings, o
                 playSound('click');
                 open(s.id);
               }}
-              className="surface lift group text-left p-4 sm:p-5 flex items-start gap-4"
+              className="surface lift group relative overflow-hidden text-left p-5 flex flex-col"
             >
-              <span
-                aria-hidden="true"
-                className={`relative w-16 h-20 shrink-0 rounded-2xl flex items-center justify-center overflow-hidden ${tone.soft}`}
-              >
-                <span className="font-hanzi text-[34px] font-bold text-slate-900/80 group-hover:scale-110 transition-transform">
-                  {s.cover}
-                </span>
-                <span className={`absolute bottom-0 inset-x-0 h-1.5 ${tone.chip}`} />
-              </span>
+              <span aria-hidden="true" className={`absolute left-0 inset-y-5 w-[3px] rounded-r-full ${tone.chip}`} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-start justify-between gap-2">
-                  <span className="block font-hanzi text-[18px] font-semibold text-slate-900 leading-tight">{s.title}</span>
+                  <span className="block font-hanzi text-[21px] font-bold text-slate-900 leading-tight tracking-wide">{s.title}</span>
                   {result && (
                     <span
                       className="shrink-0 inline-flex items-center gap-1 h-6 px-2 rounded-full bg-emerald-50 text-emerald-700 text-[11.5px] font-semibold"
@@ -226,9 +219,9 @@ export const StoriesScreen: React.FC<StoriesScreenProps> = ({ words, settings, o
                     </span>
                   )}
                 </span>
-                <span className="block text-[14px] font-semibold text-slate-700 mt-0.5">{s.titleEn}</span>
-                <span className="block text-[12.5px] text-slate-500 mt-1 leading-snug line-clamp-2">{s.summary}</span>
-                <span className="flex items-center gap-3 mt-2 text-[11.5px] font-semibold text-slate-500">
+                <span className="block text-[14px] font-semibold text-slate-600 mt-1">{s.titleEn}</span>
+                <span className="block text-[13px] text-slate-500 mt-2 leading-relaxed line-clamp-2">{s.summary}</span>
+                <span className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--card-border)] text-[11.5px] font-semibold text-slate-500">
                   <span className="inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" /> {minutesToRead(s)} min
                   </span>
@@ -270,7 +263,7 @@ const StoryReader: React.FC<StoryReaderProps> = ({
   onOpen,
   onFinish
 }) => {
-  const [showPinyin, setShowPinyin] = useState(settings.showPinyin !== false);
+  const { show: showPinyin, setShow: setShowPinyin } = usePinyin();
   const [showEnglish, setShowEnglish] = useState(false);
   const [size, setSize] = useState(loadSize);
   // "p-s": paragraph and sentence being read aloud
@@ -364,7 +357,7 @@ const StoryReader: React.FC<StoryReaderProps> = ({
         <header className="relative overflow-hidden rounded-t-[inherit] px-5 sm:px-10 pt-7 sm:pt-10 pb-6 border-b border-slate-200">
           <span
             aria-hidden="true"
-            className="font-hanzi absolute right-4 sm:right-8 top-2 text-[110px] sm:text-[140px] leading-none font-bold text-slate-900/[0.05] select-none pointer-events-none"
+            className="calligraphy-mark absolute right-4 sm:right-8 top-1 text-[110px] sm:text-[140px] select-none pointer-events-none"
           >
             {story.cover}
           </span>
@@ -629,9 +622,9 @@ const Quiz: React.FC<{
                       }}
                       className={`text-left min-h-11 px-3.5 py-2.5 rounded-xl border text-[13.5px] font-medium transition-colors ${
                         state === 'right'
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-800 answer-right'
                           : state === 'wrong'
-                          ? 'bg-rose-50 border-rose-300 text-rose-800'
+                          ? 'bg-rose-50 border-rose-300 text-rose-800 answer-wrong'
                           : state === 'other'
                           ? 'bg-white border-slate-200 text-slate-400'
                           : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'

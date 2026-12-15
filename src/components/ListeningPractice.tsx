@@ -14,6 +14,7 @@ import {
 import { HSKWord, AppSettings } from '../types';
 import { speakChinese, playSound } from '../utils/audio';
 import { ScrollableRow } from './ScrollableRow';
+import { maskPinyin, Pinyin } from '../utils/pinyin';
 
 interface ListeningPracticeProps {
   words: HSKWord[];
@@ -36,6 +37,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
   const [questionIdx, setQuestionIdx] = useState(0);
   const [currentWord, setCurrentWord] = useState<HSKWord | null>(null);
   const [options, setOptions] = useState<string[]>([]);
+  const pinyinByHanzi = useMemo(() => new Map(words.map((w) => [w.hanzi, w.pinyin])), [words]);
   const [correctAnswer, setCorrectAnswer] = useState<string>('');
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
@@ -235,6 +237,16 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
             {mode === 'sentence-fill' && (
               <div className="text-base font-medium text-slate-800 px-4">
                 {currentWord.example.hanzi.replace(currentWord.hanzi, '\u3000＿＿\u3000')}
+                {isAnswered ? (
+                  <Pinyin zh={currentWord.example.hanzi} py={currentWord.example.pinyin} force className="text-sm font-normal mt-2" />
+                ) : (
+                  <Pinyin
+                    zh={currentWord.example.hanzi.replace(currentWord.hanzi, '＿＿')}
+                    py={maskPinyin(currentWord.example.pinyin, currentWord.pinyin) ?? undefined}
+                    hint
+                    className="text-sm font-normal mt-2"
+                  />
+                )}
               </div>
             )}
           </div>
@@ -250,9 +262,9 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
               let btnClass = 'bg-slate-50 hover:bg-indigo-50/40 text-slate-800 border-slate-200';
               if (isAnswered) {
                 if (isThisCorrect) {
-                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                  btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold answer-right';
                 } else if (isSelected) {
-                  btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold';
+                  btnClass = 'bg-rose-50 border-rose-500 text-rose-900 font-semibold answer-wrong';
                 } else {
                   btnClass = 'bg-slate-50 text-slate-400 border-slate-200 opacity-60';
                 }
@@ -265,7 +277,12 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
                   disabled={isAnswered}
                   className={`p-4 rounded-2xl border text-center text-base font-medium transition shadow-xs flex items-center justify-between ${btnClass}`}
                 >
-                  <span className="w-full text-center">{opt}</span>
+                  <span className="w-full text-center">
+                    {opt}
+                    {isAnswered && pinyinByHanzi.has(opt) && (
+                      <span className="block text-[12.5px] font-normal text-slate-500 mt-0.5">{pinyinByHanzi.get(opt)}</span>
+                    )}
+                  </span>
                   {isAnswered && isThisCorrect && (
                     <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
                   )}
@@ -296,6 +313,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
               </div>
               <div className="text-xs text-slate-500 font-medium">
                 Example: {currentWord.example.hanzi} ({currentWord.example.english})
+                <Pinyin zh={currentWord.example.hanzi} py={currentWord.example.pinyin} hint className="mt-1 font-normal" />
               </div>
 
               <button

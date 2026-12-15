@@ -13,6 +13,8 @@ export default defineConfig(() => {
       // New versions are picked up automatically the next time the app opens.
       VitePWA({
         registerType: 'autoUpdate',
+        // We register from src/utils/updates.ts so the app can check for new versions often.
+        injectRegister: false,
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
         manifest: {
           name: 'HSK Pocket',
@@ -53,6 +55,10 @@ export default defineConfig(() => {
               },
             },
           ],
+          // A new version takes over at once instead of waiting for every tab to close.
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
         },
       }),
     ],

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Pinyin, PinyinToggle } from '../utils/pinyin';
 import { motion } from 'motion/react';
 import { Volume2, Shuffle, Check, Star, Layers, X } from 'lucide-react';
 import { HSKWord, WordProgress, AppSettings } from '../types';
@@ -154,7 +155,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
 
     onReview(currentWord.id, rating);
     setSessionScore((s) => ({ ...s, [rating]: s[rating] + 1 }));
-    playSound(rating === 'again' ? 'incorrect' : 'correct');
+    playSound(rating === 'again' ? 'incorrect' : 'tap');
 
     const nextDeckLength = comesBackToday ? deck.length + 1 : deck.length;
     if (comesBackToday) {
@@ -238,9 +239,10 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
           style={{ width: `${deck.length ? (currentIndex / deck.length) * 100 : 0}%` }}
         />
       </div>
-      <span className="text-[13px] text-slate-500 font-mono w-14 text-right">
+      <span className="text-[13px] text-slate-500 font-mono w-12 text-right">
         {Math.min(currentIndex + 1, deck.length)} / {deck.length}
       </span>
+      <PinyinToggle compact />
     </div>
   ) : (
     <div className="flex flex-wrap items-center gap-2 mb-5">
@@ -436,9 +438,16 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
         tabIndex={0}
         aria-label={isFlipped ? 'Answer shown' : 'Show answer'}
         onClick={handleFlip}
-        className={`cursor-pointer select-none touch-manipulation outline-none ${isSession ? 'flex-1 flex sm:flex-none' : ''}`}
+        className={`cursor-pointer select-none touch-manipulation outline-none [perspective:1400px] ${isSession ? 'flex-1 flex sm:flex-none' : ''}`}
       >
-        <div className="min-h-[360px] sm:min-h-[420px] w-full rounded-[24px] surface p-5 sm:p-7 flex flex-col">
+        {/* A new card slides in; tapping turns it over like a real card. */}
+        <motion.div
+          key={`${currentWord.id}-${isFlipped ? 'back' : 'front'}`}
+          initial={isFlipped ? { rotateY: -75, opacity: 0.4 } : { x: 36, opacity: 0, scale: 0.98 }}
+          animate={{ rotateY: 0, x: 0, opacity: 1, scale: 1 }}
+          transition={isFlipped ? { type: 'spring', stiffness: 260, damping: 24 } : { type: 'spring', stiffness: 320, damping: 30 }}
+          className="min-h-[360px] sm:min-h-[420px] w-full rounded-[24px] surface p-5 sm:p-7 flex flex-col [transform-origin:center] will-change-transform"
+        >
           <div className="flex items-center justify-between">
             <span className="text-[12px] text-slate-500">{currentWord.category}</span>
             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
@@ -468,7 +477,10 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             {!isFlipped ? (
               <motion.div key="front" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 {mode === 'hanzi-to-english' && (
-                  <div className="text-[76px] sm:text-[96px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
+                  <div>
+                    <div className="text-[76px] sm:text-[96px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
+                    <Pinyin zh={currentWord.hanzi} py={currentWord.pinyin} hint className="mt-4 text-[22px] !text-indigo-700" />
+                  </div>
                 )}
                 {mode === 'english-to-hanzi' && (
                   <div>
@@ -496,9 +508,9 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
                 <div className="text-[60px] sm:text-[76px] leading-none font-medium text-slate-900 font-hanzi">{currentWord.hanzi}</div>
                 <div className="text-[22px] text-indigo-700 mt-3">{currentWord.pinyin}</div>
                 <div className="text-[19px] sm:text-[21px] text-slate-700 mt-1.5">{currentWord.english}</div>
-                <div className="mt-6 text-left rounded-2xl bg-slate-50 p-4 max-w-md mx-auto">
+                <div className="mt-6 text-center rounded-2xl bg-slate-50 px-5 py-4 max-w-md mx-auto">
                   <div className="text-[17px] text-slate-900 font-hanzi leading-relaxed">{currentWord.example.hanzi}</div>
-                  <div className="text-[13px] text-slate-500 mt-1">{currentWord.example.pinyin}</div>
+                  <Pinyin zh={currentWord.example.hanzi} py={currentWord.example.pinyin} hint className="text-[13px] mt-1" />
                   <div className="text-[14px] text-slate-700 mt-1">{currentWord.example.english}</div>
                 </div>
               </motion.div>
@@ -513,7 +525,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             )}
             {isFlipped && <span className="capitalize">{currentWord.partOfSpeech}</span>}
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Answer buttons */}
