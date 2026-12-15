@@ -1,0 +1,106 @@
+# Temporary: records the same test lines with several voices so they can be
+# compared by ear. Runs on pushes to the voice comparison branch only.
+name: Voice comparison
+
+on:
+  push:
+    branches: ['claude/project-thread-as0yy8']
+    paths: ['tools/voice-compare/**', '.github/workflows/voice-compare.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  azure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: bun tools/voice-compare/azure.ts
+      - uses: actions/upload-artifact@v4
+        with: {name: azure, path: out}
+
+  kokoro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sudo apt-get update && sudo apt-get install -y espeak-ng
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install "kokoro>=0.9.4" "misaki[zh]>=0.9.4" soundfile
+      - run: python tools/voice-compare/kokoro_gen.py
+      - uses: actions/upload-artifact@v4
+        with: {name: kokoro, path: out}
+
+  cosyvoice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [cosyvoice3, cosyvoice-sft]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.10'}
+      - run: sudo apt-get update && sudo apt-get install -y sox libsox-dev
+      - run: git clone --recursive --depth 1 https://github.com/FunAudioLLM/CosyVoice.git
+      - name: Install (CPU only)
+        run: |
+          pip install torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install conformer==0.3.2 diffusers==0.29.0 hydra-core==1.3.2 HyperPyYAML==1.2.3 inflect==7.3.1 \
+            librosa==0.10.2 lightning==2.2.4 matplotlib==3.7.5 modelscope==1.20.0 networkx==3.1 numpy==1.26.4 \
+            omegaconf==2.3.0 onnx==1.16.0 onnxruntime==1.18.0 openai-whisper==20231117 protobuf==4.25 \
+            pyarrow==18.1.0 pydantic==2.7.0 pyworld==0.3.4 rich==13.7.1 soundfile==0.12.1 \
+            transformers==4.51.3 x-transformers==2.11.24 wetext==0.0.4 gdown==5.1.0 wget==3.2 \
+            huggingface_hub
+      - name: Download model
+        run: |
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          import sys
+          m = '${{ matrix.model }}'
+          if m == 'cosyvoice3':
+              snapshot_download('FunAudioLLM/Fun-CosyVoice3-0.5B-2512', local_dir='models/Fun-CosyVoice3-0.5B')
+          else:
+              snapshot_download('FunAudioLLM/CosyVoice-300M-SFT', local_dir='models/CosyVoice-300M-SFT')
+          PY
+      - run: python tools/voice-compare/cosyvoice_gen.py ${{ matrix.model }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: '${{ matrix.model }}', path: out, if-no-files-found: ignore}
+
+  collect:
+    needs: [azure, kokoro, cosyvoice]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: art, merge-multiple: true}
+      - name: Convert to MP3 and save on the branch
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          mkdir -p tools/voice-compare/results
+          cp art/*-timings.json tools/voice-compare/results/ 2>/dev/null || true
+          for d in art/*/; do
+            n=$(basename "$d"); mkdir -p "tools/voice-compare/results/$n"
+            for f in "$d"*; do
+              b=$(basename "${f%.*}")
+              case "$f" in
+                *.wav) ffmpeg -loglevel error -y -i "$f" -ac 1 -ar 24000 -b:a 48k "tools/voice-compare/results/$n/$b.mp3" ;;
+                *.mp3) cp "$f" "tools/voice-compare/results/$n/$b.mp3" ;;
+              esac
+            done
+          done
+          ls -R tools/voice-compare/results | head -80
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/voice-compare/results
+          git commit -m "Voice comparison samples" && git push || echo "nothing to save"

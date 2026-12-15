@@ -1,0 +1,15 @@
+[
+  {"id": "w1", "text": "你好", "note": "word: 3rd tone + 3rd tone (ní hǎo)"},
+  {"id": "w2", "text": "谢谢", "note": "word: neutral tone"},
+  {"id": "w3", "text": "不客气", "note": "word: 不 changes to bú"},
+  {"id": "w4", "text": "银行", "note": "word: 行 read háng"},
+  {"id": "w5", "text": "觉得", "note": "word: 觉 jué + neutral 得"},
+  {"id": "w6", "text": "东西", "note": "word: neutral 西 (thing)"},
+  {"id": "w7", "text": "女儿", "note": "word: nǚ'ér"},
+  {"id": "w8", "text": "一点儿", "note": "word: 一 yì + erhua"},
+  {"id": "w9", "text": "喜欢", "note": "word: neutral 欢"},
+  {"id": "w10", "text": "了", "note": "word: should be le"},
+  {"id": "s1", "text": "我觉得这个银行离这儿不远。", "note": "example sentence"},
+  {"id": "d1", "text": "服务员，请给我们两杯茶。", "note": "dialogue line"},
+  {"id": "t1", "text": "老赵是一位出租车司机，开出租车已经十五年了。这个城市的每一条路，他都很清楚。", "note": "story (HSK 3)"}
+]
