@@ -113,7 +113,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
   return (
     <div className="w-full space-y-5">
       {/* Mode Selector with small scroll arrows */}
-      <div className="bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2">
+      <div className="surface !rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
         <ScrollableRow idPrefix="reading-modes" ariaLabel="Reading Modes" contentClassName="gap-1.5 py-0.5">
           {[
             { id: 'fill-blank', label: 'Fill in the Blank' },
@@ -148,7 +148,7 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
       </div>
 
       {!isFinished ? (
-        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="surface !rounded-[20px] p-6 sm:p-8 space-y-6">
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span>
@@ -176,7 +176,22 @@ export const ReadingPractice: React.FC<ReadingPracticeProps> = ({
             {/* Chinese Sentence */}
             <div className="text-xl sm:text-2xl font-semibold text-slate-900 leading-relaxed">
               {mode === 'fill-blank' ? (
-                currentWord.example.hanzi.replace(currentWord.hanzi, ' [ _____ ] ')
+                (() => {
+                  const [before, ...rest] = currentWord.example.hanzi.split(currentWord.hanzi);
+                  return (
+                    <>
+                      {before}
+                      <span
+                        aria-label="blank"
+                        className="inline-block align-baseline mx-1 border-b-[3px] border-indigo-500 rounded-sm"
+                        style={{ width: `${Math.max(2, currentWord.hanzi.length) * 1.1}em` }}
+                      >
+                        &nbsp;
+                      </span>
+                      {rest.join(currentWord.hanzi)}
+                    </>
+                  );
+                })()
               ) : (
                 currentWord.example.hanzi
               )}

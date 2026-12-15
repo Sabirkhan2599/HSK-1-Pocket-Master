@@ -7,6 +7,7 @@
 
 import { getAllWords } from './hskRegistry';
 import { SITUATIONAL_PACKS } from './situations';
+import { STORIES } from './stories';
 import { DEFAULT_VOICE, VoiceId, dialogueVoices } from '../utils/voices';
 
 export interface AudioItem {
@@ -31,10 +32,18 @@ export function collectAudioItems(): AudioItem[] {
     }
   }
 
-  // Stories: once src/data has stories, add each sentence (or paragraph) here,
-  // e.g. items.push({ text: sentence.hanzi, voice: DEFAULT_VOICE, source: 'story' }).
-  // For characters who speak, use assignSpeakerVoices() from utils/voices.
-  // The app plays them with speakChinese(text, rate, { voice }).
+  // Stories are read sentence by sentence by the narrator voice.
+  for (const story of STORIES) {
+    for (const paragraph of story.paragraphs) {
+      for (const sentence of paragraph) {
+        items.push({ text: sentence.zh, voice: DEFAULT_VOICE, source: 'story' });
+      }
+    }
+  }
+
+  // More content (grammar examples...): add it here the same way. The app
+  // plays it with speakChinese(text, rate, { voice }); for characters who
+  // speak, pick voices with assignSpeakerVoices() from utils/voices.
 
   // Drop duplicates (the same sentence can appear twice).
   const seen = new Set<string>();

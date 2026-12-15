@@ -164,7 +164,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
   return (
     <div className="w-full space-y-5">
       {/* Mode Switcher */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+      <div className="surface !rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setDrawingMode(false)}
@@ -173,7 +173,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
             }`}
           >
             <Keyboard className="w-3.5 h-3.5" />
-            <span>Type Pinyin / Character</span>
+            <span>Type it</span>
           </button>
           <button
             onClick={() => setDrawingMode(true)}
@@ -182,7 +182,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
             }`}
           >
             <PenTool className="w-3.5 h-3.5" />
-            <span>Practice canvas</span>
+            <span>Draw it</span>
           </button>
         </div>
 
@@ -198,7 +198,7 @@ export const WritingPractice: React.FC<WritingPracticeProps> = ({
       </div>
 
       {!isFinished ? (
-        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="surface !rounded-[20px] p-6 sm:p-8 space-y-6">
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span>

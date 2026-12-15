@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookMarked, BookOpen, Gamepad2, Headphones, Layers, MessageSquareQuote, Mic, PenTool } from 'lucide-react';
+import { BookMarked, BookOpen, BookOpenText, Gamepad2, Headphones, Layers, MessageSquareQuote, Mic, PenTool } from 'lucide-react';
 import { HSKLevel } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { SITUATIONAL_PACKS } from '../../data/situations';
@@ -18,22 +18,32 @@ export const LearnHub: React.FC<HubProps> = ({ level, onNavigate }) => {
   return (
     <Page>
       <ScreenHeader title="Learn" subtitle={`Everything in ${config.name}, the HSK 3.0 syllabus.`} />
-      <div className="space-y-3">
-        <NavRow
+      <div className="grid sm:grid-cols-2 gap-3">
+        <SkillTile
           icon={BookOpen}
           tone="red"
+          hanzi="词"
           title="Words"
-          meta={`${config.totalWords.toLocaleString()} words`}
+          badge={`${config.totalWords.toLocaleString()}`}
           description="Search, filter by topic and tone, and open any word for examples and writing practice."
           onClick={() => onNavigate('learn/words')}
         />
-        <NavRow
+        <SkillTile
           icon={MessageSquareQuote}
           tone="amber"
+          hanzi="话"
           title="Dialogues"
-          meta={`${dialogueCount} at ${config.name}`}
+          badge={`${dialogueCount}`}
           description="Short real-life conversations: shops, taxis, doctors, work. Tap any line to hear it."
           onClick={() => onNavigate('learn/dialogues')}
+        />
+        <NavRow
+          icon={BookOpenText}
+          tone="plum"
+          title="Stories"
+          meta={`5 short + 5 long at ${config.name}`}
+          description="Graded reading with pinyin, English and audio. Every story uses only words up to your level."
+          onClick={() => onNavigate('learn/stories')}
         />
       </div>
     </Page>

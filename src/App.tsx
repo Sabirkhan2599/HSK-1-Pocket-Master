@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { getWordsByLevel, getAllWords, getLevelConfig } from './data/hskRegistry';
 import { HSKWord, WordProgress, LearningStatus, UserStats, AppSettings, HSKLevel } from './types';
 import {
@@ -25,6 +25,7 @@ import { AppShell, Page, ScreenHeader } from './components/shell/AppShell';
 import { TodayScreen } from './components/screens/TodayScreen';
 import { LearnHub, PracticeHub } from './components/screens/Hubs';
 import { MeScreen } from './components/screens/MeScreen';
+import { AwardWatcher } from './components/profile/AwardWatcher';
 import { Onboarding } from './components/screens/Onboarding';
 import { WordList } from './components/WordList';
 import { WordModal } from './components/WordModal';
@@ -36,10 +37,14 @@ import { SpeakingPractice } from './components/SpeakingPractice';
 import { SituationalPack } from './components/SituationalPack';
 import { GamesHub } from './components/GamesHub';
 
+// Stories are loaded only when opened, so their texts don't slow down the first load.
+const StoriesScreen = lazy(() => import('./components/StoriesScreen'));
+
 /** Titles for screens inside Learn and Practice. */
 const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
   'learn/words': { title: 'Words', back: 'learn' },
   'learn/dialogues': { title: 'Dialogues', subtitle: 'Tap a line to hear it. Tap a highlighted word to look it up.', back: 'learn' },
+  'learn/stories': { title: 'Stories', subtitle: 'Graded reading. Tap any word to look it up.', back: 'learn' },
   'practice/flashcards': { title: 'Flashcards', back: 'practice' },
   'practice/listening': { title: 'Listening', back: 'practice' },
   'practice/reading': { title: 'Reading', back: 'practice' },
@@ -229,7 +234,7 @@ export function App() {
     }
 
     if (!sub) return null;
-    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'practice/games';
+    const wide = screen === 'learn/words' || screen === 'learn/dialogues' || screen === 'learn/stories' || screen === 'practice/games';
     return (
       <Page wide={wide}>
         <ScreenHeader
@@ -256,6 +261,11 @@ export function App() {
             onRewardXP={handleRewardXP}
             initialDialogueId={dialogueId}
           />
+        )}
+        {screen === 'learn/stories' && (
+          <Suspense fallback={<div className="py-16 text-center text-sm text-slate-500">Loading stories…</div>}>
+            <StoriesScreen words={allWords} settings={settings} onSelectWord={(w) => setSelectedWord(w)} />
+          </Suspense>
         )}
         {screen === 'practice/flashcards' && (
           <Flashcards
@@ -294,6 +304,17 @@ export function App() {
           {renderScreen()}
         </div>
       </AppShell>
+
+      <AwardWatcher
+        allWords={allWords}
+        progressMap={progressMap}
+        stats={stats}
+        onUpdateStats={handleUpdateStats}
+        onOpenProfile={() => {
+          navigate('me');
+          setTimeout(() => document.getElementById('titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+        }}
+      />
 
       {selectedWord && (
         <WordModal

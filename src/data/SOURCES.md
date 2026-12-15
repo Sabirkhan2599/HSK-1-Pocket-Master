@@ -63,3 +63,24 @@ Ids never change once published, because saved progress is stored by id.
 Recorded audio in `public/audio` is generated with Microsoft Azure AI Speech
 prebuilt neural voices (zh-CN Xiaoxiao, Yunxi, Xiaochen, Yunyang) by
 `scripts/generate-audio.ts`. See `docs/AUDIO-SETUP.md`.
+
+## Stories
+
+The 40 graded stories in `stories.ts` (5 short and 5 long for each of HSK 1 to 4) were written
+for HSK Pocket in December 2026. They are original and belong to this project.
+
+They are written as plain text in `tools/stories/hsk1.txt` to `hsk4.txt` and turned into
+`stories.ts` by `tools/stories/build_stories.py`. The script splits every sentence into words
+using only the HSK words at or below the story's level (plus the names listed for that story,
+such as 北京 or 王安) and stops if any character is left over, so a story cannot use a word above
+its level. It also writes each word's pinyin from the official word list (with the tone changes
+of 一 and 不) and links each word to its id. Tests in `__tests__/stories.test.ts` check the result
+again: 5 short and 5 long stories per level, every linked word at or below the story's level,
+and every sentence fully covered.
+
+To change a story, edit the `.txt` file and run:
+
+```
+bun tools/stories/dump_words.ts
+python3 tools/stories/build_stories.py
+```

@@ -161,7 +161,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
   return (
     <div className="w-full space-y-5">
       {/* Modes Navigation with small scroll arrows */}
-      <div className="bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200 shadow-xs flex items-center justify-between gap-2">
+      <div className="surface !rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
         <ScrollableRow idPrefix="listening-modes" ariaLabel="Listening Modes" contentClassName="gap-1.5 py-0.5">
           {[
             { id: 'word-meaning', label: 'Audio → Meaning' },
@@ -191,7 +191,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
       </div>
 
       {!isFinished ? (
-        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="surface !rounded-[20px] p-6 sm:p-8 space-y-6">
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span>
@@ -234,7 +234,7 @@ export const ListeningPractice: React.FC<ListeningPracticeProps> = ({
 
             {mode === 'sentence-fill' && (
               <div className="text-base font-medium text-slate-800 px-4">
-                {currentWord.example.hanzi.replace(currentWord.hanzi, ' ______ ')}
+                {currentWord.example.hanzi.replace(currentWord.hanzi, '\u3000＿＿\u3000')}
               </div>
             )}
           </div>

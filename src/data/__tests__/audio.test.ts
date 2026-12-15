@@ -19,7 +19,7 @@ describe('recorded audio', () => {
   it('covers words, examples and dialogues with known voices', () => {
     const items = collectAudioItems();
     const sources = new Set(items.map((i) => i.source));
-    expect([...sources].sort()).toEqual(['dialogue', 'example', 'word']);
+    expect([...sources].sort()).toEqual(['dialogue', 'example', 'story', 'word']);
     items.forEach((i) => expect(AZURE_VOICES[i.voice]).toBeTruthy());
   });
 

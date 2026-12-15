@@ -14,10 +14,10 @@ still uses the browser's voice, so nothing breaks.
 
 ## What it costs
 
-About 25,000 Chinese characters for all 2,000 words, 2,000 example sentences
-and 36 dialogues. Azure's free tier (F0) gives 500,000 characters every month,
+About 37,000 Chinese characters for all 2,000 words, 2,000 example sentences,
+36 dialogues and 40 stories. Azure's free tier (F0) gives 500,000 characters every month,
 so this is free. The free tier is slow (about 20 clips a minute), so the first
-full recording takes about 4 hours. It runs on GitHub's computers, not yours.
+full recording takes about 4.5 hours. It runs on GitHub's computers, not yours.
 
 ## Step 1: Create the Azure Speech resource (10 minutes, once)
 
@@ -65,7 +65,7 @@ recorded, the app keeps using the browser voice.
    minute or two it saves 20 clips to `public/audio` and Vercel redeploys.
    Open the site, tap the first words in the word list (爱, 八...) and listen.
 4. If it sounds good, run it again with **limit** empty. It records everything
-   that is missing (about 4 hours on the free tier) and saves the files.
+   that is missing (about 4.5 hours on the free tier) and saves the files.
    If it stops early, just run it again; it continues where it stopped.
 
 ## Adding audio for new content later (stories, grammar...)
