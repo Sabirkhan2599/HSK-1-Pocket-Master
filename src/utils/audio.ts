@@ -247,7 +247,7 @@ function speakWithBrowser(text: string, rate: number): Promise<void> {
 }
 
 export interface SpeakOptions {
-  /** Which recorded voice to use, e.g. a dialogue speaker's. Defaults to Xiaoxiao. */
+  /** Which recorded voice to use, e.g. a dialogue speaker's. Defaults to Xiaochen. */
   voice?: VoiceId;
 }
 
