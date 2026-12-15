@@ -18,6 +18,7 @@ import { SITUATIONAL_PACKS } from '../data/situations';
 import { getLevelStyle } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
 import { TONES, Tone } from './ui';
+import { usePinyin } from '../utils/pinyin';
 
 const CARD_TONES: Tone[] = ['red', 'blue', 'green', 'amber', 'plum', 'teal'];
 
@@ -53,7 +54,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
   );
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
   const [isPlayingFull, setIsPlayingFull] = useState(false);
-  const [showPinyin, setShowPinyin] = useState(true);
+  const { show: showPinyin, setShow: setShowPinyin } = usePinyin();
   const [showEnglish, setShowEnglish] = useState(true);
 
   // When level changes, reset selected situation to match the current level

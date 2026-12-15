@@ -26,6 +26,7 @@ import type { Story, StorySentence, StoryToken } from '../data/storyTypes';
 import { getLevelConfig } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
 import { Button, TONES, Tone } from './ui';
+import { usePinyin } from '../utils/pinyin';
 
 const LEVELS: HSKLevel[] = [1, 2, 3, 4];
 const COVER_TONES: Tone[] = ['red', 'blue', 'green', 'plum', 'amber', 'teal'];
@@ -270,7 +271,7 @@ const StoryReader: React.FC<StoryReaderProps> = ({
   onOpen,
   onFinish
 }) => {
-  const [showPinyin, setShowPinyin] = useState(settings.showPinyin !== false);
+  const { show: showPinyin, setShow: setShowPinyin } = usePinyin();
   const [showEnglish, setShowEnglish] = useState(false);
   const [size, setSize] = useState(loadSize);
   // "p-s": paragraph and sentence being read aloud

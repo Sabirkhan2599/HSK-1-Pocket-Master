@@ -14,7 +14,7 @@ import { cloudConfigured } from '../../utils/cloud';
 import { getAllWords, getWordLevel } from '../../data/hskRegistry';
 import { activeFrame, activeTitle, measureProgress } from '../../utils/awards';
 import { ProfilePhotoButton } from '../profile/ProfilePhotoButton';
-import { AwardsCard } from '../profile/AwardsCard';
+import { AwardsCard, openTitlesPicker } from '../profile/AwardsCard';
 
 interface MeScreenProps {
   words: HSKWord[];
@@ -116,7 +116,7 @@ export const MeScreen: React.FC<MeScreenProps> = ({
       <ScreenHeader title="Me" subtitle="Your progress and settings." />
 
       {/* Profile */}
-      <Card className="p-4 sm:p-5 mb-4 flex items-center gap-4">
+      <Card className="relative z-20 p-4 sm:p-5 mb-4 flex items-center gap-4">
         <ProfilePhotoButton size={76} frame={frame} name={settings.userName} onUpdateSettings={onUpdateSettings} />
         <div className="flex-1 min-w-0">
           <label htmlFor="me-name" className="block text-[12px] font-semibold text-slate-500">
@@ -137,7 +137,7 @@ export const MeScreen: React.FC<MeScreenProps> = ({
           {title && (
             <button
               type="button"
-              onClick={() => document.getElementById('titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              onClick={openTitlesPicker}
               className="flex items-baseline gap-1.5 mt-0.5 mb-0.5 text-[13px] font-semibold text-[#a07421] text-left"
             >
               <span lang="zh-CN" className="font-bold">{title.hanzi}</span>
@@ -296,6 +296,20 @@ export const MeScreen: React.FC<MeScreenProps> = ({
             onChange={(v) => onUpdateSettings({ audioSpeed: v })}
           />
         </div>
+        <label className="flex items-center justify-between gap-4 cursor-pointer">
+          <span>
+            <span className="block text-[15px] font-medium text-slate-900">Show pinyin</span>
+            <span className="block text-[13px] text-slate-500">
+              Under Chinese text everywhere. When off, tap &ldquo;Pinyin&rdquo; to peek. You can also switch it at the top of each screen.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            checked={settings.showPinyin !== false}
+            onChange={(e) => onUpdateSettings({ showPinyin: e.target.checked })}
+            className="w-5 h-5 accent-[var(--color-indigo-600)] shrink-0"
+          />
+        </label>
         <label className="flex items-center justify-between gap-4 cursor-pointer">
           <span>
             <span className="block text-[15px] font-medium text-slate-900">Play audio automatically</span>

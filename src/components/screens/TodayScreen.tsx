@@ -21,6 +21,7 @@ import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
 import { Card, NavRow, Seal, SectionTitle, SkillTile } from '../ui';
 import { MapBackdrop, RouteMap, RouteStop } from './RouteMap';
+import { Pinyin } from '../../utils/pinyin';
 
 interface TodayScreenProps {
   level: HSKLevel;
@@ -460,6 +461,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
               {wordOfDay.example && (
                 <p className="text-[13px] text-slate-500 mt-1.5 leading-relaxed">
                   <span className="font-hanzi text-slate-700">{wordOfDay.example.hanzi}</span> {wordOfDay.example.english}
+                  <Pinyin as="span" zh={wordOfDay.example.hanzi} py={wordOfDay.example.pinyin} hint className="block mt-1" />
                 </p>
               )}
             </Card>

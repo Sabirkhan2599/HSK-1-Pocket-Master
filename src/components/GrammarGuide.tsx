@@ -28,6 +28,7 @@ import {
   type GrammarPoint
 } from '../data/grammar';
 import { playSound, speakChinese } from '../utils/audio';
+import { Pinyin, usePinyin } from '../utils/pinyin';
 
 // ── Learned lessons (this device) ──────────────────────────────────
 
@@ -449,6 +450,7 @@ const TenseMap: React.FC<{ settings: AppSettings; learned: Set<string>; onOpen: 
                       {t.zh}
                       <Volume2 className="w-3.5 h-3.5 text-slate-400" />
                     </button>
+                    <Pinyin zh={t.zh} hint className="text-[12.5px] mt-0.5" />
                     {t.en && <p className="text-[12.5px] text-slate-500 mt-1">{t.en}</p>}
                   </div>
                   {lessons.length > 0 && (
@@ -490,7 +492,7 @@ const GrammarDetail: React.FC<{
   next?: GrammarPoint;
   position: string;
 }> = ({ point, settings, learned, onToggleLearned, onBack, onOpen, prev, next, position }) => {
-  const [showPinyin, setShowPinyin] = useState(settings.showPinyin !== false);
+  const { show: showPinyin, setShow: setShowPinyin } = usePinyin();
   const style = getLevelStyle(point.level);
   const category = GRAMMAR_CATEGORIES.find((c) => c.id === point.category);
   const syllabus = point.covers.map((id) => GRAMMAR_SYLLABUS.find((s) => s.id === id)).filter(Boolean);
@@ -547,6 +549,7 @@ const GrammarDetail: React.FC<{
             {category && <span className="text-xs font-medium text-slate-500">{category.name}</span>}
           </div>
           <div className="font-hanzi text-[34px] sm:text-[40px] font-bold text-indigo-700 leading-tight mt-3">{point.key}</div>
+          <Pinyin zh={point.key} hint className="text-[14px] mt-1" />
           <h2 className="text-[21px] sm:text-[24px] font-extrabold tracking-tight text-slate-900 leading-tight mt-1">{point.title}</h2>
           <p className="text-[15px] text-slate-600 mt-2 leading-relaxed max-w-2xl">{point.summary}</p>
         </div>
@@ -580,7 +583,7 @@ const GrammarDetail: React.FC<{
               <h3 className="text-[13px] font-bold uppercase tracking-wider text-slate-400">Examples</h3>
               <button
                 type="button"
-                onClick={() => setShowPinyin((v) => !v)}
+                onClick={() => setShowPinyin(!showPinyin)}
                 className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--card-border)] text-[12px] font-semibold text-slate-600 hover:text-slate-900"
                 aria-pressed={showPinyin}
               >
@@ -624,11 +627,17 @@ const GrammarDetail: React.FC<{
                   <li key={m.wrong} className="rounded-2xl border border-[var(--card-border)] overflow-hidden">
                     <div className="flex items-start gap-2.5 px-3.5 py-2.5 bg-rose-50">
                       <X className="w-4 h-4 text-rose-700 shrink-0 mt-1" strokeWidth={3} />
-                      <span className="font-hanzi text-[16px] text-slate-500 line-through decoration-rose-400/70">{m.wrong}</span>
+                      <span className="min-w-0">
+                        <span className="block font-hanzi text-[16px] text-slate-500 line-through decoration-rose-400/70">{m.wrong}</span>
+                        <Pinyin as="span" zh={m.wrong} className="block text-[12.5px] mt-0.5" />
+                      </span>
                     </div>
                     <div className="flex items-start gap-2.5 px-3.5 py-2.5 bg-emerald-50">
                       <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-1" strokeWidth={3} />
-                      <span className="font-hanzi text-[16px] font-semibold text-slate-900">{m.right}</span>
+                      <span className="min-w-0">
+                        <span className="block font-hanzi text-[16px] font-semibold text-slate-900">{m.right}</span>
+                        <Pinyin as="span" zh={m.right} hint className="block text-[12.5px] mt-0.5" />
+                      </span>
                     </div>
                     <p className="px-3.5 py-2 text-[13px] text-slate-600">{m.why}</p>
                   </li>
@@ -723,6 +732,7 @@ const GrammarQuiz: React.FC<{ point: GrammarPoint; onAllCorrect: () => void }> =
                 <span className="text-slate-400 mr-1.5">{qi + 1}.</span>
                 <span className={CJK.test(q.question) ? 'font-hanzi' : ''}>{q.question}</span>
               </p>
+              <Pinyin zh={q.question} hint className="text-[12.5px] mt-1 ml-5" />
               <div className="mt-2 grid gap-2">
                 {orders[qi].map((oi) => {
                   const isRight = oi === 0;
@@ -742,7 +752,10 @@ const GrammarQuiz: React.FC<{ point: GrammarPoint; onAllCorrect: () => void }> =
                       }}
                       className={`min-h-11 px-3.5 py-2 rounded-xl border text-left text-[15px] flex items-center gap-2 transition-colors ${cls}`}
                     >
-                      <span className={`flex-1 ${CJK.test(q.options[oi]) ? 'font-hanzi' : ''}`}>{q.options[oi]}</span>
+                      <span className="flex-1">
+                        <span className={CJK.test(q.options[oi]) ? 'font-hanzi' : ''}>{q.options[oi]}</span>
+                        <Pinyin as="span" zh={q.options[oi]} force={done} className="block text-[12px] mt-0.5" />
+                      </span>
                       {done && isRight && <Check className="w-4 h-4 shrink-0" strokeWidth={3} />}
                       {done && isChosen && !isRight && <X className="w-4 h-4 shrink-0" strokeWidth={3} />}
                     </button>

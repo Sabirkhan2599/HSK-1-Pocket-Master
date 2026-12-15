@@ -36,6 +36,8 @@ import { WritingPractice } from './components/WritingPractice';
 import { SpeakingPractice } from './components/SpeakingPractice';
 import { SituationalPack } from './components/SituationalPack';
 import { GamesHub } from './components/GamesHub';
+import { PinyinProvider, PinyinToggle } from './utils/pinyin';
+import { openTitlesPicker } from './components/profile/AwardsCard';
 
 // Stories are loaded only when opened, so their texts don't slow down the first load.
 const StoriesScreen = lazy(() => import('./components/StoriesScreen'));
@@ -244,6 +246,7 @@ export function App() {
           title={sub.title}
           subtitle={sub.subtitle ?? `${config.name} words`}
           back={{ label: sub.back === 'learn' ? 'Learn' : 'Practice', onClick: () => navigate(sub.back) }}
+          action={<PinyinToggle />}
         />
         {screen === 'learn/words' && (
           <WordList
@@ -298,7 +301,7 @@ export function App() {
   };
 
   return (
-    <>
+    <PinyinProvider show={settings.showPinyin !== false} onChange={(v) => handleUpdateSettings({ showPinyin: v })}>
       <AppShell
         screen={screen}
         onNavigate={navigate}
@@ -320,7 +323,7 @@ export function App() {
         onUpdateStats={handleUpdateStats}
         onOpenProfile={() => {
           navigate('me');
-          setTimeout(() => document.getElementById('titles')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+          setTimeout(openTitlesPicker, 350);
         }}
       />
 
@@ -334,7 +337,7 @@ export function App() {
           onToggleFavorite={handleToggleFavorite}
         />
       )}
-    </>
+    </PinyinProvider>
   );
 }
 
