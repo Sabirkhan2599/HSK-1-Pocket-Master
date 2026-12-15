@@ -15,7 +15,7 @@ import { playSound } from '../../utils/audio';
 
 /**
  * A one-time card that suggests adding HSK Pocket to the home screen.
- * It appears from the second day the app is opened, a few seconds after load,
+ * It appears a few seconds after the app loads (new learners see it in onboarding first),
  * and stays away for two weeks after "Not now".
  */
 export const InstallPrompt: React.FC = () => {

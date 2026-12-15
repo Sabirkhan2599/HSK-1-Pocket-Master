@@ -105,13 +105,12 @@ export async function promptInstall(): Promise<boolean> {
 }
 
 /**
- * Offer the install card once: from the second day the app is opened, never on
- * the first visit, and not again for 14 days after "Not now".
+ * Offer the install card from the first visit (new learners also see it as the
+ * last welcome step), and not again for 14 days after "Not now".
  */
 export function shouldOfferInstall(today: string, daysBetween: (a: string, b: string) => number): boolean {
   const s = loadState();
   if (s.installed || installPlatform() === 'none') return false;
-  if (s.days.length < 2) return false;
   if (s.dismissedAt && daysBetween(s.dismissedAt, today) < 14) return false;
   return true;
 }
