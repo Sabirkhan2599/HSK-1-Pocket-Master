@@ -104,7 +104,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <div className="max-w-3xl mx-auto h-14 px-4 flex items-center justify-between gap-3">
           <button type="button" onClick={() => onNavigate('today')} aria-label="HSK Pocket, go to Today" className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
-            <span className="text-[15px] font-semibold tracking-tight">HSK Pocket</span>
+            <span className="hidden min-[400px]:inline text-[15px] font-semibold tracking-tight whitespace-nowrap">HSK Pocket</span>
           </button>
           <div className="flex items-center gap-1.5 sm:gap-2">
             {actions}

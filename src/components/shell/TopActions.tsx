@@ -4,7 +4,7 @@ import { Moon, Settings, Sun } from 'lucide-react';
 import { UserStats } from '../../types';
 import { daysBetweenKeys, localDateKey } from '../../utils/date';
 import { useTheme } from '../../utils/theme';
-import { Seal } from '../ui';
+import { Flame } from './Flame';
 
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 /** Chinese weekday names: 日 Sunday, 一 Monday ... 六 Saturday */
@@ -76,7 +76,7 @@ export const StreakButton: React.FC<{ stats: UserStats }> = ({ stats }) => {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={`${streak} day streak`}
-        className={`group relative h-9 pl-1 pr-3 rounded-full flex items-center gap-1.5 surface !rounded-full transition-colors ${
+        className={`group relative h-9 pl-2 pr-3 rounded-full flex items-center gap-1.5 surface !rounded-full transition-colors ${
           lit ? 'text-slate-900' : 'text-slate-500'
         }`}
       >
@@ -89,9 +89,7 @@ export const StreakButton: React.FC<{ stats: UserStats }> = ({ stats }) => {
             transition={{ type: 'spring', stiffness: 420, damping: 16, delay: 0.15 }}
             className="relative flex"
           >
-            <Seal size={28} state={lit ? 'on' : 'off'} className={`!animate-none ${lit ? 'seal-shine' : ''}`}>
-              印
-            </Seal>
+            <Flame size={24} lit={lit} animate={!reduce} />
           </motion.span>
         </span>
         <motion.span
@@ -114,12 +112,12 @@ export const StreakButton: React.FC<{ stats: UserStats }> = ({ stats }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.16 }}
-            className="absolute right-0 top-full mt-2 z-50 w-[296px] rounded-[22px] bg-[var(--surface-solid)] border border-[var(--card-border)] shadow-[0_24px_50px_-20px_rgb(0_0_0/0.35)] p-4 origin-top-right"
+            className="fixed inset-x-3 top-[60px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 z-50 sm:w-[296px] rounded-[22px] bg-[var(--surface-solid)] border border-[var(--card-border)] shadow-[0_24px_50px_-20px_rgb(0_0_0/0.35)] p-4 origin-top-right"
           >
             <div className="flex items-center gap-3">
-              <Seal size={44} state={lit ? 'on' : 'off'} className="!animate-none">
-                <span className="font-sans font-extrabold text-[18px]">{streak}</span>
-              </Seal>
+              <span className={`w-12 h-12 rounded-2xl flex items-center justify-center ${lit ? 'bg-[var(--soft-orange)]' : 'bg-slate-100'}`}>
+                <Flame size={30} lit={lit} animate={!reduce} />
+              </span>
               <div className="min-w-0">
                 <div className="text-[16px] font-extrabold text-slate-900 leading-tight">
                   {streak === 1 ? '1 day streak' : `${streak} day streak`}
@@ -130,9 +128,16 @@ export const StreakButton: React.FC<{ stats: UserStats }> = ({ stats }) => {
             <ol className="mt-4 flex justify-between" aria-label="Last 7 days">
               {week.map((d, i) => (
                 <li key={d.key} className="flex flex-col items-center gap-1 text-[10.5px] font-semibold text-slate-500">
-                  <Seal size={30} state={d.done ? 'on' : d.isToday ? 'today' : 'off'} style={d.done ? { animationDelay: `${0.05 + i * 0.05}s` } : undefined}>
-                    {d.hanzi}
-                  </Seal>
+                  <motion.span
+                    initial={reduce ? false : { scale: 0.4, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 18, delay: 0.05 + i * 0.05 }}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                      d.done ? 'bg-[var(--soft-orange)]' : d.isToday ? 'border-2 border-dashed border-[#f2672a]/60' : 'bg-slate-100'
+                    }`}
+                  >
+                    <Flame size={18} lit={d.done} animate={false} />
+                  </motion.span>
                   {d.label}
                 </li>
               ))}

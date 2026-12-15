@@ -278,9 +278,9 @@ html.dark .app-canvas::after {
 }
 .streak-halo {
   position: absolute;
-  inset: -4px;
-  border-radius: 10px;
-  background: rgb(217 105 74 / 0.45);
+  inset: -3px;
+  border-radius: 999px;
+  background: rgb(242 103 42 / 0.45);
   filter: blur(6px);
   animation: halo 2.4s ease-in-out infinite;
 }
@@ -671,4 +671,27 @@ html.dark .calligraphy-mark.calligraphy-mark-light {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-stroke: 1px rgb(255 255 255 / 0.32);
+}
+
+/* Streak flame: a gentle flicker */
+.flame-flicker {
+  transform-origin: 50% 90%;
+  animation: flicker 2.6s ease-in-out infinite;
+}
+.flame-core {
+  transform-origin: 50% 95%;
+  animation: flicker-core 1.4s ease-in-out infinite;
+}
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.04, 0.97) rotate(-2deg); }
+  50% { transform: scale(0.98, 1.04) rotate(1.5deg); }
+  75% { transform: scale(1.02, 0.99) rotate(-1deg); }
+}
+@keyframes flicker-core {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.88, 1.08); opacity: 0.85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame-flicker, .flame-core { animation: none; }
 }
