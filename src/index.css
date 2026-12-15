@@ -477,16 +477,39 @@ html.dark .surface {
   scrollbar-width: none;
 }
 
+/* Scrollbars: none on phones and tablets (like native apps; you still scroll by touch),
+   a thin quiet one on wide screens that only darkens when you use it. */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgb(122 114 104 / 0.25);
+  background: rgb(122 114 104 / 0.18);
   border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(122 114 104 / 0.4);
+}
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(122 114 104 / 0.3) transparent;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  html,
+  body,
+  * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }
 
 /* Tianzige (田字格) writing grid */
