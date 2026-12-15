@@ -1,0 +1,27 @@
+# Temporary: checks the voice comparison samples with a Chinese speech recogniser.
+name: Voice comparison check
+
+on:
+  push:
+    branches: ['claude/project-thread-as0yy8']
+    paths: ['tools/voice-compare/asr.py', '.github/workflows/voice-asr.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install funasr huggingface_hub
+      - run: python tools/voice-compare/asr.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/voice-compare/results/asr.json
+          git commit -m "Voice comparison: recogniser check" && git pull --rebase origin "$GITHUB_REF_NAME" && git push
