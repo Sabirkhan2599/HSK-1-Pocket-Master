@@ -1,0 +1,42 @@
+{
+  "azure-xiaoxiao": {
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "ok": 13,
+    "note": "cloud API, speed limited by the free tier (about 20 clips a minute)"
+  },
+  "azure-xiaochen": {
+    "voice": "zh-CN-XiaochenNeural",
+    "ok": 13,
+    "note": "cloud API, speed limited by the free tier (about 20 clips a minute)"
+  },
+  "azure-xiaoyi": {
+    "voice": "zh-CN-XiaoyiNeural",
+    "ok": 13,
+    "note": "cloud API, speed limited by the free tier (about 20 clips a minute)"
+  },
+  "azure-yunxi": {
+    "voice": "zh-CN-YunxiNeural",
+    "ok": 13,
+    "note": "cloud API, speed limited by the free tier (about 20 clips a minute)"
+  },
+  "azure-yunyang": {
+    "voice": "zh-CN-YunyangNeural",
+    "ok": 13,
+    "note": "cloud API, speed limited by the free tier (about 20 clips a minute)"
+  },
+  "azure-xiaoxiao-hd": {
+    "voice": "zh-CN-Xiaoxiao:DragonHDFlashLatestNeural",
+    "ok": 13,
+    "note": "cloud API, speed limited by the free tier (about 20 clips a minute)"
+  },
+  "azure-xiaochen-hd": {
+    "voice": "zh-CN-Xiaochen:DragonHDLatestNeural",
+    "ok": 13,
+    "note": "cloud API, speed limited by the free tier (about 20 clips a minute)"
+  },
+  "azure-yunfan-hd": {
+    "voice": "zh-CN-Yunfan:DragonHDLatestNeural",
+    "ok": 13,
+    "note": "cloud API, speed limited by the free tier (about 20 clips a minute)"
+  }
+}
