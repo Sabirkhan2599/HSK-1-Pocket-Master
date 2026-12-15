@@ -1,5 +1,5 @@
 import React, { useState, useSyncExternalStore } from 'react';
-import { Cloud, CloudOff, Loader2, LogOut, RefreshCw, UserRound } from 'lucide-react';
+import { Cloud, Loader2, LogOut, UserRound } from 'lucide-react';
 import {
   cloudConfigured,
   deleteAccount,
@@ -12,8 +12,7 @@ import {
   signIn,
   signOut,
   signUp,
-  subscribeAccount,
-  syncNow
+  subscribeAccount
 } from '../utils/cloud';
 import { loadSettings } from '../utils/storage';
 import { Button, Card } from './ui';
@@ -62,7 +61,8 @@ const SignedIn: React.FC = () => {
         return { icon: <Cloud className="w-4 h-4" />, text: `Saved to the cloud ${timeAgo(account.lastSyncedAt)}`, tone: 'text-emerald-700' };
       case 'offline':
       case 'error':
-        return { icon: <CloudOff className="w-4 h-4" />, text: account.message || 'Not synced yet.', tone: 'text-amber-700' };
+        // Sync retries on its own; nothing for the learner to do, so keep this calm.
+        return { icon: <Cloud className="w-4 h-4" />, text: account.message || 'Saved on this device. It uploads automatically.', tone: 'text-slate-500' };
       default:
         return { icon: <Cloud className="w-4 h-4" />, text: 'Waiting to sync…', tone: 'text-slate-500' };
     }
@@ -97,14 +97,11 @@ const SignedIn: React.FC = () => {
         {statusLine.text}
       </p>
       <p className="text-[13px] text-slate-500 mt-2 leading-relaxed">
-        Sign in with the same email on your phone and computer and your words, streak and settings follow you.
+        Your progress saves to your account automatically. Sign in with the same email on your phone and computer and your words, streak and settings follow you.
       </p>
 
       {confirm === 'none' && (
         <div className="flex flex-wrap gap-2 mt-4">
-          <Button variant="secondary" onClick={() => void syncNow()} disabled={account.status === 'syncing'}>
-            <RefreshCw className="w-4 h-4" /> Sync now
-          </Button>
           <Button variant="secondary" onClick={() => setConfirm('signout')}>
             <LogOut className="w-4 h-4" /> Sign out
           </Button>

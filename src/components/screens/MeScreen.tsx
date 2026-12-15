@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { motion } from 'motion/react';
-import { BarChart3, Check, Cloud, CloudOff, LogIn, ChevronDown, Copy, Download, Monitor, Moon, Pencil, Settings, Sun, Trash2, Upload, UserRound } from 'lucide-react';
+import { BarChart3, Check, Cloud, LogIn, ChevronDown, Copy, Download, Monitor, Moon, Pencil, Settings, Sun, Trash2, Upload, UserRound } from 'lucide-react';
 import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
@@ -52,17 +52,14 @@ const AccountChip: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
       </button>
     );
   }
-  const problem = account.status === 'offline' || account.status === 'error';
   return (
     <button
       type="button"
       onClick={onOpen}
       title="Account settings"
-      className={`mt-2.5 max-w-full inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-[12.5px] font-medium transition-colors ${
-        problem ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-[var(--card-border)] bg-[var(--surface-solid)] text-slate-600 hover:text-slate-900'
-      }`}
+      className="mt-2.5 max-w-full inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--card-border)] bg-[var(--surface-solid)] text-[12.5px] font-medium text-slate-600 hover:text-slate-900 transition-colors"
     >
-      {problem ? <CloudOff className="w-3.5 h-3.5 shrink-0" /> : <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600" />}
+      <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
       <span className="truncate">{account.email}</span>
     </button>
   );

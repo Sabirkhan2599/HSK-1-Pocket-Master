@@ -51,7 +51,9 @@ const avatarPath = (uid: string) => `${uid}/avatar.jpg`;
 const OWNER_KEY = 'hsk_cloud_owner_v1';
 const BASE_KEY = 'hsk_cloud_base_v1';
 const PUSH_DELAY_MS = 4000;
-const REQUEST_TIMEOUT_MS = 12000;
+// Generous: Supabase can be slow from mainland China.
+const REQUEST_TIMEOUT_MS = 25000;
+const PHOTO_TIMEOUT_MS = 45000;
 const FOCUS_SYNC_MIN_GAP_MS = 60000;
 
 // ---------- State that the account card shows ----------
@@ -388,10 +390,10 @@ function applyLocally(data: CloudData) {
   onRemoteApplied?.();
 }
 
-function withTimeout<T>(promise: PromiseLike<T>): Promise<T> {
+function withTimeout<T>(promise: PromiseLike<T>, ms = REQUEST_TIMEOUT_MS): Promise<T> {
   return Promise.race([
     Promise.resolve(promise),
-    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), REQUEST_TIMEOUT_MS))
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
   ]);
 }
 
@@ -469,8 +471,8 @@ export function syncNow(options: SyncOptions = {}): Promise<void> {
       setState({
         status: network ? 'offline' : 'error',
         message: network
-          ? 'Can’t reach the cloud right now. Your progress is saved on this device and will upload later.'
-          : 'Sync failed. Your progress is saved on this device. We’ll try again.'
+          ? 'Saved on this device. It uploads automatically when the connection is back.'
+          : 'Saved on this device. It uploads automatically in a moment.'
       });
       if (!network) console.error('Cloud sync failed', err);
       scheduleRetry();
@@ -500,8 +502,8 @@ function isNetworkError(err: unknown): boolean {
  * - A change made on this device (new photo or removed photo) is uploaded, and its date wins.
  * - Otherwise, if the synced settings name a newer photo than this device has, it is downloaded.
  *
- * Photo problems never block progress sync: if the Storage bucket isn't set up yet, the photo
- * simply stays on this device. Only a lost connection stops the sync, so it is retried.
+ * Photo problems never block progress sync: if the upload is slow, fails or the bucket isn't set
+ * up, the photo stays on this device (still marked as changed) and is tried again next sync.
  */
 async function syncAvatar(client: SupabaseClient, uid: string, data: CloudData): Promise<CloudData> {
   const storage = client.storage.from(AVATAR_BUCKET);
@@ -512,7 +514,8 @@ async function syncAvatar(client: SupabaseClient, uid: string, data: CloudData):
       if (local && local.updatedAt === pending) {
         const blob = await dataUrlToBlob(local.dataUrl);
         const { error } = await withTimeout(
-          storage.upload(avatarPath(uid), blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' })
+          storage.upload(avatarPath(uid), blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' }),
+          PHOTO_TIMEOUT_MS
         );
         if (error) throw error;
       } else if (!local) {
@@ -530,12 +533,12 @@ async function syncAvatar(client: SupabaseClient, uid: string, data: CloudData):
       if (local) clearLocalAvatar({ pending: false });
       return data;
     }
-    const { data: blob, error } = await withTimeout(storage.download(avatarPath(uid)));
+    const { data: blob, error } = await withTimeout(storage.download(avatarPath(uid)), PHOTO_TIMEOUT_MS);
     if (error || !blob) throw error || new Error('Photo not found');
     setLocalAvatar(await blobToDataUrl(blob), wanted.updatedAt, { pending: false });
   } catch (err) {
-    if (isNetworkError(err)) throw err;
-    console.warn('Profile photo could not be synced; it stays on this device.', err);
+    // Keep syncing progress; a pending photo change stays pending and is tried next time.
+    if (!isNetworkError(err)) console.warn('Profile photo could not be synced; it stays on this device.', err);
   }
   return data;
 }
