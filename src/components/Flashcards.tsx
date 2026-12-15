@@ -155,7 +155,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
 
     onReview(currentWord.id, rating);
     setSessionScore((s) => ({ ...s, [rating]: s[rating] + 1 }));
-    playSound(rating === 'again' ? 'incorrect' : 'correct');
+    playSound(rating === 'again' ? 'incorrect' : 'tap');
 
     const nextDeckLength = comesBackToday ? deck.length + 1 : deck.length;
     if (comesBackToday) {

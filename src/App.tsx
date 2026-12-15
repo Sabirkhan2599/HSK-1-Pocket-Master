@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { playSound } from './utils/audio';
 import { getWordsByLevel, getAllWords, getLevelConfig } from './data/hskRegistry';
 import { HSKWord, WordProgress, LearningStatus, UserStats, AppSettings, HSKLevel } from './types';
 import {
@@ -105,9 +106,16 @@ export function App() {
   };
 
   const handleReview = (wordId: number, rating: ReviewRating) => {
+    const before = stats;
     const result = reviewWord(wordId, rating);
     setProgressMap({ ...result.progressMap });
     setStats(result.stats);
+    // Celebrate the first card of the day (streak stamped) and reaching the daily goal.
+    const goal = result.stats.dailyGoal || 20;
+    const wasToday = before.lastActiveDate === result.stats.lastActiveDate;
+    const prevCount = wasToday ? before.todayReviewedCount : 0;
+    if (!wasToday) window.setTimeout(() => playSound('stamp'), 260);
+    else if (prevCount < goal && result.stats.todayReviewedCount >= goal) window.setTimeout(() => playSound('win'), 260);
   };
 
   const reloadAllData = () => {

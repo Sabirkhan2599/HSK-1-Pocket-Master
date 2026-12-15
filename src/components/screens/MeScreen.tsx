@@ -5,7 +5,7 @@ import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
 import { localDateKey } from '../../utils/date';
-import { playSound } from '../../utils/audio';
+import { loadFeedbackPrefs, playSound, saveFeedbackPrefs } from '../../utils/audio';
 import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
 import { Button, Card } from '../ui';
@@ -389,6 +389,14 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
   const [confirmReset, setConfirmReset] = useState(false);
   const [importMessage, setImportMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState(loadFeedbackPrefs);
+  const updateFeedback = (patch: Partial<typeof feedback>) => {
+    const next = { ...feedback, ...patch };
+    setFeedback(next);
+    saveFeedbackPrefs(next);
+    if (patch.sound || patch.vibration) playSound('correct');
+  };
+  const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleExport = () => {
@@ -465,6 +473,14 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
         <Row label="Play audio automatically" hint="Say each flashcard aloud when it appears.">
           <Switch label="Play audio automatically" checked={settings.autoPlayAudio} onChange={(v) => onUpdateSettings({ autoPlayAudio: v })} />
         </Row>
+        <Row label="Sound effects" hint="Soft chimes for right answers, streaks and goals.">
+          <Switch label="Sound effects" checked={feedback.sound} onChange={(v) => updateFeedback({ sound: v })} />
+        </Row>
+        {canVibrate && (
+          <Row label="Vibration" hint="A light tap on answers and flips (Android phones).">
+            <Switch label="Vibration" checked={feedback.vibration} onChange={(v) => updateFeedback({ vibration: v })} />
+          </Row>
+        )}
       </Group>
 
       <Group title="Appearance">
