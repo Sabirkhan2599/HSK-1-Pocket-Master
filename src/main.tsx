@@ -2,14 +2,15 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
-// Fonts are bundled with the app (no Google Fonts), so they also load in mainland China.
-// Chinese characters use the device's own Chinese font (PingFang, Microsoft YaHei, Noto Sans CJK),
-// which every phone and computer already has, so nothing extra is downloaded.
-import '@fontsource/plus-jakarta-sans/400.css';
-import '@fontsource/plus-jakarta-sans/500.css';
-import '@fontsource/plus-jakarta-sans/600.css';
-import '@fontsource/plus-jakarta-sans/700.css';
+// Fonts are bundled with the app (no Google Fonts), so they load in China too.
+// Manrope for reading, Outfit for headings and numbers.
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource-variable/outfit/wght.css';
 import './index.css';
+import { initInstallCapture } from './utils/install';
+
+// Catch the browser's install offer before React starts, so it isn't missed.
+initInstallCapture();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

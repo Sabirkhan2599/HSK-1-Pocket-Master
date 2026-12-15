@@ -507,7 +507,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           {builderResult && (
             <div
               className={`p-4 rounded-2xl border flex items-center justify-between animate-in fade-in ${
-                builderResult === 'correct' ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'
+                builderResult === 'correct' ? 'bg-emerald-50 border-emerald-300 text-emerald-900 answer-right' : 'bg-rose-50 border-rose-300 text-rose-900 answer-wrong'
               }`}
             >
               <div className="flex items-center gap-2">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { BookOpen, ChevronLeft, CircleUser, Sun, Target } from 'lucide-react';
 import { HSKLevel, UserStats } from '../../types';
 import { Screen, Section, sectionOf } from '../../utils/router';
@@ -76,14 +77,22 @@ export const AppShell: React.FC<AppShellProps> = ({
                 type="button"
                 onClick={() => onNavigate(t.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full flex items-center gap-3 h-11 px-3 rounded-[13px] text-[14.5px] font-semibold transition-colors ${
-                  isActive ? 'surface !rounded-[13px] text-slate-900' : 'text-slate-600 hover:text-slate-900 hover:bg-[var(--surface)] border border-transparent'
+                className={`relative w-full flex items-center gap-3 h-11 px-3 rounded-[13px] text-[14.5px] font-semibold transition-colors ${
+                  isActive ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900 hover:bg-[var(--surface)]'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} strokeWidth={2} />
-                <span className="flex-1 text-left">{t.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="side-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 surface !rounded-[13px]"
+                    aria-hidden
+                  />
+                )}
+                <Icon className={`relative w-5 h-5 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} strokeWidth={2} />
+                <span className="relative flex-1 text-left">{t.label}</span>
                 {t.id === 'today' && sessionLeft > 0 && (
-                  <span className="min-w-6 h-5 px-1.5 rounded-full bg-indigo-600 text-white text-[11px] font-semibold flex items-center justify-center font-mono">
+                  <span className="relative min-w-6 h-5 px-1.5 rounded-full bg-indigo-600 text-white text-[11px] font-semibold flex items-center justify-center font-mono">
                     {sessionLeft}
                   </span>
                 )}
@@ -104,7 +113,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <div className="max-w-3xl mx-auto h-14 px-4 flex items-center justify-between gap-3">
           <button type="button" onClick={() => onNavigate('today')} aria-label="HSK Pocket, go to Today" className="flex items-center gap-2">
             <LogoMark className="w-7 h-7" />
-            <span className="text-[15px] font-semibold tracking-tight">HSK Pocket</span>
+            <span className="hidden min-[400px]:inline text-[15px] font-semibold tracking-tight whitespace-nowrap">HSK Pocket</span>
           </button>
           <div className="flex items-center gap-1.5 sm:gap-2">
             {actions}
@@ -135,8 +144,22 @@ export const AppShell: React.FC<AppShellProps> = ({
                   isActive ? 'text-indigo-700' : 'text-slate-500'
                 }`}
               >
-                <span className={`relative flex items-center justify-center w-14 h-8 rounded-full transition-colors ${isActive ? 'bg-indigo-50' : ''}`}>
-                  <Icon className={`w-[22px] h-[22px] ${isActive ? 'text-indigo-600' : ''}`} strokeWidth={isActive ? 2.2 : 1.8} />
+                <span className="relative flex items-center justify-center w-14 h-8 rounded-full">
+                  {isActive && (
+                    <motion.span
+                      layoutId="tab-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-indigo-50"
+                      aria-hidden
+                    />
+                  )}
+                  <motion.span
+                    className="relative"
+                    animate={isActive ? { scale: [1, 1.22, 1], y: [0, -2, 0] } : { scale: 1, y: 0 }}
+                    transition={{ duration: 0.4, ease: 'easeOut' }}
+                  >
+                    <Icon className={`w-[22px] h-[22px] ${isActive ? 'text-indigo-600' : ''}`} strokeWidth={isActive ? 2.2 : 1.8} />
+                  </motion.span>
                   {t.id === 'today' && sessionLeft > 0 && (
                     <span className="absolute -top-0.5 right-1 min-w-4 h-4 px-1 rounded-full bg-indigo-600 text-white text-[10px] font-semibold flex items-center justify-center font-mono">
                       {sessionLeft > 99 ? '99+' : sessionLeft}

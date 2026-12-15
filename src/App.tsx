@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { playSound } from './utils/audio';
 import { getWordsByLevel, getAllWords, getLevelConfig } from './data/hskRegistry';
 import { HSKWord, WordProgress, LearningStatus, UserStats, AppSettings, HSKLevel } from './types';
 import {
@@ -26,6 +27,7 @@ import { TodayScreen } from './components/screens/TodayScreen';
 import { LearnHub, PracticeHub } from './components/screens/Hubs';
 import { MeScreen } from './components/screens/MeScreen';
 import { AwardWatcher } from './components/profile/AwardWatcher';
+import { InstallPrompt } from './components/shell/InstallPrompt';
 import { Onboarding } from './components/screens/Onboarding';
 import { WordList } from './components/WordList';
 import { WordModal } from './components/WordModal';
@@ -57,6 +59,17 @@ const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; ba
   'practice/speaking': { title: 'Speaking', subtitle: 'Beta: uses your browser’s speech recognition.', back: 'practice' },
   'practice/games': { title: 'Games', back: 'practice' }
 };
+
+/** A short burst of red and gold confetti from both sides when the daily goal is reached. */
+function celebrateGoal() {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  void import('canvas-confetti').then(({ default: confetti }) => {
+    const colors = ['#a8452c', '#d9694a', '#e8b04a', '#f5d78e', '#ffffff'];
+    const base = { particleCount: 60, spread: 62, startVelocity: 48, ticks: 180, colors, zIndex: 60 };
+    confetti({ ...base, angle: 60, origin: { x: 0, y: 0.75 } });
+    confetti({ ...base, angle: 120, origin: { x: 1, y: 0.75 } });
+  });
+}
 
 export function App() {
   const [screen, navigate] = useScreen();
@@ -105,9 +118,19 @@ export function App() {
   };
 
   const handleReview = (wordId: number, rating: ReviewRating) => {
+    const before = stats;
     const result = reviewWord(wordId, rating);
     setProgressMap({ ...result.progressMap });
     setStats(result.stats);
+    // Celebrate the first card of the day (streak stamped) and reaching the daily goal.
+    const goal = result.stats.dailyGoal || 20;
+    const wasToday = before.lastActiveDate === result.stats.lastActiveDate;
+    const prevCount = wasToday ? before.todayReviewedCount : 0;
+    if (!wasToday) window.setTimeout(() => playSound('stamp'), 260);
+    else if (prevCount < goal && result.stats.todayReviewedCount >= goal) {
+      window.setTimeout(() => playSound('win'), 260);
+      celebrateGoal();
+    }
   };
 
   const reloadAllData = () => {
@@ -319,6 +342,8 @@ export function App() {
           {renderScreen()}
         </div>
       </AppShell>
+
+      <InstallPrompt />
 
       <AwardWatcher
         allWords={allWords}

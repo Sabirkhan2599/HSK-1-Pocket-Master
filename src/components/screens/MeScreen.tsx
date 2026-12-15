@@ -5,10 +5,10 @@ import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
 import { localDateKey } from '../../utils/date';
-import { playSound } from '../../utils/audio';
+import { loadFeedbackPrefs, playSound, saveFeedbackPrefs } from '../../utils/audio';
 import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
-import { Button, Card } from '../ui';
+import { Button, Card, CountUp } from '../ui';
 import { ShareCard } from './ShareCard';
 import { ThemeChoice, useTheme } from '../../utils/theme';
 import { AccountCard } from '../AccountCard';
@@ -18,6 +18,7 @@ import { activeFrame, activeTitle, measureProgress } from '../../utils/awards';
 import { ProfilePhotoButton } from '../profile/ProfilePhotoButton';
 import { AwardsCard, openTitlesPicker } from '../profile/AwardsCard';
 import { TitlePlaque } from '../profile/TitlePlaque';
+import { installPlatform, isStandalone, promptInstall, subscribeInstall } from '../../utils/install';
 
 export type MeTab = 'profile' | 'progress' | 'settings';
 
@@ -53,6 +54,7 @@ export const MeScreen: React.FC<MeScreenProps> = (props) => {
   const frame = activeFrame(settings.profileFrame, stats.awards);
   const title = activeTitle(settings.profileTitle, stats.awards);
   const knownAll = awardMeasure.knownWell;
+  const photoSize = useMediaQuery('(min-width: 640px)') ? 112 : 88;
   const showTitles = () => {
     if (tab !== 'profile') onNavigate('me');
     setTimeout(openTitlesPicker, tab !== 'profile' ? 150 : 0);
@@ -63,11 +65,11 @@ export const MeScreen: React.FC<MeScreenProps> = (props) => {
       {/* Profile header */}
       <Card className="relative z-20 mb-5 overflow-visible">
         <div aria-hidden className="absolute inset-x-0 top-0 h-36 rounded-t-[1.5rem] bg-[radial-gradient(120%_100%_at_0%_0%,var(--soft-red),transparent_70%),radial-gradient(80%_100%_at_100%_0%,var(--soft-amber),transparent_70%)]" />
-        <div className="relative px-5 sm:px-7 pt-10 pb-5 flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
-          <ProfilePhotoButton size={104} frame={frame} name={settings.userName} onUpdateSettings={onUpdateSettings} />
-          <div className="min-w-0 flex-1 sm:pb-1">
+        <div className="relative px-4 sm:px-7 pt-6 sm:pt-8 pb-5 flex items-center gap-4 sm:gap-6">
+          <ProfilePhotoButton size={photoSize} frame={frame} name={settings.userName} onUpdateSettings={onUpdateSettings} />
+          <div className="min-w-0 flex-1">
             <NameField settings={settings} onUpdateSettings={onUpdateSettings} />
-            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
               {title ? (
                 <TitlePlaque award={title} onClick={showTitles} />
               ) : (
@@ -75,8 +77,8 @@ export const MeScreen: React.FC<MeScreenProps> = (props) => {
                   Choose a title
                 </button>
               )}
-              <span className="text-[13px] text-slate-500">{config.name} learner</span>
             </div>
+            <p className="mt-2 text-[13px] text-slate-500">{config.name} learner</p>
           </div>
         </div>
         <dl className="relative grid grid-cols-3 border-t border-[var(--card-border)]">
@@ -86,7 +88,7 @@ export const MeScreen: React.FC<MeScreenProps> = (props) => {
             { label: 'Words known', value: knownAll }
           ].map((s, i) => (
             <div key={s.label} className={`py-3.5 text-center ${i > 0 ? 'border-l border-[var(--card-border)]' : ''}`}>
-              <dd className="text-[20px] sm:text-[22px] font-extrabold font-mono text-slate-900 leading-none">{s.value}</dd>
+              <dd className="text-[20px] sm:text-[22px] font-extrabold font-mono text-slate-900 leading-none"><CountUp value={s.value} /></dd>
               <dt className="text-[12px] text-slate-500 mt-1.5">{s.label}</dt>
             </div>
           ))}
@@ -133,6 +135,18 @@ export const MeScreen: React.FC<MeScreenProps> = (props) => {
   );
 };
 
+function useMediaQuery(query: string): boolean {
+  const [match, setMatch] = useState(() => window.matchMedia?.(query).matches ?? false);
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return;
+    const on = () => setMatch(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [query]);
+  return match;
+}
+
 /** The name, shown big; tap the pencil to edit. */
 const NameField: React.FC<{ settings: AppSettings; onUpdateSettings: (s: Partial<AppSettings>) => void }> = ({ settings, onUpdateSettings }) => {
   const [editing, setEditing] = useState(false);
@@ -164,7 +178,7 @@ const NameField: React.FC<{ settings: AppSettings; onUpdateSettings: (s: Partial
   }
   return (
     <button type="button" onClick={() => setEditing(true)} className="group flex items-center gap-2 text-left max-w-full" aria-label="Edit your name">
-      <span className={`text-[26px] sm:text-[28px] font-extrabold tracking-tight truncate ${settings.userName ? 'text-slate-900' : 'text-slate-400'}`}>
+      <span className={`text-[22px] sm:text-[28px] font-extrabold tracking-tight truncate ${settings.userName ? 'text-slate-900' : 'text-slate-400'}`}>
         {settings.userName || 'Add your name'}
       </span>
       <Pencil className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-slate-700 transition-colors" />
@@ -235,7 +249,7 @@ const ProgressTab: React.FC<MeScreenProps> = ({ words, progressMap, settings }) 
                 <span className={`w-2 h-2 rounded-full ${s.color}`} />
                 {s.label}
               </dt>
-              <dd className="text-[20px] font-extrabold font-mono text-slate-900 mt-0.5">{s.value}</dd>
+              <dd className="text-[20px] font-extrabold font-mono text-slate-900 mt-0.5"><CountUp value={s.value} /></dd>
             </div>
           ))}
         </dl>
@@ -376,6 +390,16 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
   const [confirmReset, setConfirmReset] = useState(false);
   const [importMessage, setImportMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState(loadFeedbackPrefs);
+  const updateFeedback = (patch: Partial<typeof feedback>) => {
+    const next = { ...feedback, ...patch };
+    setFeedback(next);
+    saveFeedbackPrefs(next);
+    if (patch.sound || patch.vibration) playSound('correct');
+  };
+  const [canInstall, setCanInstall] = useState(() => installPlatform() === 'native');
+  useEffect(() => subscribeInstall(() => setCanInstall(installPlatform() === 'native')), []);
+  const canVibrate = typeof navigator !== 'undefined' && 'vibrate' in navigator;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleExport = () => {
@@ -452,6 +476,14 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
         <Row label="Play audio automatically" hint="Say each flashcard aloud when it appears.">
           <Switch label="Play audio automatically" checked={settings.autoPlayAudio} onChange={(v) => onUpdateSettings({ autoPlayAudio: v })} />
         </Row>
+        <Row label="Sound effects" hint="Soft chimes for right answers, streaks and goals.">
+          <Switch label="Sound effects" checked={feedback.sound} onChange={(v) => updateFeedback({ sound: v })} />
+        </Row>
+        {canVibrate && (
+          <Row label="Vibration" hint="A light tap on answers and flips (Android phones).">
+            <Switch label="Vibration" checked={feedback.vibration} onChange={(v) => updateFeedback({ vibration: v })} />
+          </Row>
+        )}
       </Group>
 
       <Group title="Appearance">
@@ -527,7 +559,20 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
       </Group>
 
       <Group title="About">
-        <Row label="Install the app" hint="iPhone: Share, then Add to Home Screen. Android or computer: the browser's Install option." />
+        <Row
+          label="Install the app"
+          hint={
+            isStandalone()
+              ? 'Installed. You are using the home-screen app.'
+              : "iPhone: Share, then Add to Home Screen. Android or computer: the browser's Install option."
+          }
+        >
+          {canInstall && (
+            <Button variant="secondary" onClick={() => void promptInstall()} className="!h-9 !px-3">
+              <Download className="w-4 h-4" /> Install
+            </Button>
+          )}
+        </Row>
         <Row label="Feedback" hint={`WeChat: ${FEEDBACK_WECHAT}`}>
           <Button variant="secondary" onClick={copyWechat} aria-label="Copy WeChat ID" className="!h-9 !px-3">
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}

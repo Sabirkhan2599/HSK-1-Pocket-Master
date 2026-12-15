@@ -19,9 +19,10 @@ import { daysBetweenKeys, localDateKey } from '../../utils/date';
 import { speakChinese } from '../../utils/audio';
 import { Screen } from '../../utils/router';
 import { Page } from '../shell/AppShell';
-import { Card, NavRow, Seal, SectionTitle, SkillTile } from '../ui';
+import { Card, CountUp, NavRow, SectionTitle, SkillTile } from '../ui';
 import { MapBackdrop, RouteMap, RouteStop } from './RouteMap';
 import { Pinyin } from '../../utils/pinyin';
+import { Flame } from '../shell/Flame';
 
 interface TodayScreenProps {
   level: HSKLevel;
@@ -228,14 +229,19 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
           <span className="text-[13px] font-bold text-slate-900">
             {stats.streakDays > 0 ? `${stats.streakDays} day streak` : 'No streak yet'}
           </span>
-          <span className="text-[11.5px] text-slate-500">A stamp for every day you study</span>
+          <span className="text-[11.5px] text-slate-500">Study every day to keep it burning</span>
         </div>
         <ol className="flex justify-between" aria-label="Last 7 days">
           {week.map((d, i) => (
             <li key={d.key} className="flex flex-col items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-              <Seal size={34} state={d.done ? 'on' : d.isToday ? 'today' : 'off'} style={d.done ? { animationDelay: `${0.15 + i * 0.07}s` } : undefined}>
-                {d.hanzi}
-              </Seal>
+              <span
+                className={`w-9 h-9 rounded-full flex items-center justify-center pop-in ${
+                  d.done ? 'bg-[var(--soft-orange)]' : d.isToday ? 'border-2 border-dashed border-[#f2672a]/60' : 'bg-slate-100'
+                }`}
+                style={{ animationDelay: `${0.15 + i * 0.07}s` }}
+              >
+                <Flame size={20} lit={d.done} animate={false} />
+              </span>
               {d.label}
             </li>
           ))}
@@ -284,7 +290,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
                   ].map((s) => (
                     <div key={s.label} className="px-3 py-2.5 text-center">
                       <dt className="sr-only">{s.label}</dt>
-                      <dd className="text-[20px] font-extrabold font-mono leading-none">{s.value}</dd>
+                      <dd className="text-[20px] font-extrabold font-mono leading-none"><CountUp value={s.value} /></dd>
                       <dd className="text-[11.5px] opacity-80 mt-1">{s.label}</dd>
                     </div>
                   ))}

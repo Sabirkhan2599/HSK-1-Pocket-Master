@@ -54,7 +54,7 @@ export const LevelButton: React.FC<LevelPickerProps> = ({ level, onChange }) => 
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex items-center gap-1 h-8 pl-3 pr-2 rounded-full border border-[var(--card-border)] bg-white shadow-xs text-[13px] font-bold text-slate-800"
+        className="flex items-center gap-1 whitespace-nowrap h-8 pl-3 pr-2 rounded-full border border-[var(--card-border)] bg-white shadow-xs text-[13px] font-bold text-slate-800"
       >
         HSK {level}
         <ChevronDown className="w-4 h-4 text-slate-400" />
