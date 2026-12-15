@@ -255,12 +255,12 @@ export const GamesHub: React.FC<GamesHubProps> = ({
   return (
     <div className="w-full space-y-6">
       {/* Game Tabs with small navigation arrows */}
-      <div className="bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200 shadow-xs">
+      <div className="surface !rounded-2xl p-2.5 sm:p-3">
         <ScrollableRow idPrefix="arcade-games-tab" ariaLabel="Arcade Game Modes" contentClassName="gap-1.5 py-0.5">
           {[
-            { id: 'memory', label: 'Memory Match (翻牌配对)' },
-            { id: 'speed-sprint', label: 'Speed Sprint (60s 限时)' },
-            { id: 'sentence-builder', label: 'Sentence Builder (组句)' },
+            { id: 'memory', label: 'Memory Match' },
+            { id: 'speed-sprint', label: 'Speed Sprint' },
+            { id: 'sentence-builder', label: 'Sentence Builder' },
           ].map((g) => (
             <motion.button
               key={g.id}
@@ -282,7 +282,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
       {/* ===================== GAME 1: MEMORY MATCH ===================== */}
       {activeGame === 'memory' && (
-        <div className="bg-white rounded-[20px] p-5 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="surface !rounded-[20px] p-5 sm:p-8 space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <h2 className="text-xl font-semibold text-slate-900">Memory Match</h2>
@@ -354,7 +354,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
       {/* ===================== GAME 2: SPEED SPRINT ===================== */}
       {activeGame === 'speed-sprint' && (
-        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="surface !rounded-[20px] p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <h2 className="text-xl font-semibold text-slate-900">60-Second Speed Sprint</h2>
@@ -433,7 +433,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
       {/* ===================== GAME 3: SENTENCE BUILDER ===================== */}
       {activeGame === 'sentence-builder' && builderWord && (
-        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="surface !rounded-[20px] p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <h2 className="text-xl font-semibold text-slate-900">Sentence Builder</h2>

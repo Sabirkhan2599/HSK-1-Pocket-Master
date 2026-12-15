@@ -156,7 +156,7 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
   return (
     <div className="w-full space-y-5">
       {/* Mode Bar */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex items-center justify-between">
+      <div className="surface !rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button
             onClick={() => {
@@ -168,7 +168,7 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
               !isSentenceMode ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
-            Word Speaking (单个词语)
+            Words
           </button>
           <button
             onClick={() => {
@@ -180,7 +180,7 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
               isSentenceMode ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
-            Full Sentence Speaking (完整句子)
+            Sentences
           </button>
         </div>
 
@@ -194,7 +194,7 @@ export const SpeakingPractice: React.FC<SpeakingPracticeProps> = ({
       </div>
 
       {!isFinished ? (
-        <div className="bg-white rounded-[20px] p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div className="surface !rounded-[20px] p-6 sm:p-8 space-y-6">
           {/* Header Progress */}
           <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
             <span>
