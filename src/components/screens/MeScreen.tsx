@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { motion } from 'motion/react';
-import { BarChart3, Check, ChevronDown, Copy, Download, Monitor, Moon, Pencil, Settings, Sun, Trash2, Upload, UserRound } from 'lucide-react';
+import { BarChart3, Check, Cloud, CloudOff, LogIn, ChevronDown, Copy, Download, Monitor, Moon, Pencil, Settings, Sun, Trash2, Upload, UserRound } from 'lucide-react';
 import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
@@ -12,7 +12,7 @@ import { Button, Card, CountUp } from '../ui';
 import { ShareCard } from './ShareCard';
 import { ThemeChoice, useTheme } from '../../utils/theme';
 import { AccountCard } from '../AccountCard';
-import { cloudConfigured } from '../../utils/cloud';
+import { cloudConfigured, getAccountState, subscribeAccount } from '../../utils/cloud';
 import { getAllWords, getWordLevel } from '../../data/hskRegistry';
 import { activeFrame, activeTitle, measureProgress } from '../../utils/awards';
 import { ProfilePhotoButton } from '../profile/ProfilePhotoButton';
@@ -37,6 +37,37 @@ interface MeScreenProps {
 
 const FEEDBACK_WECHAT = 'dylan2599';
 
+/** Account status under the name: signed in (and synced) or a prompt to sign in. */
+const AccountChip: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
+  const account = useSyncExternalStore(subscribeAccount, getAccountState);
+  if (!cloudConfigured || !account.ready) return null;
+  if (!account.email) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        className="mt-2.5 inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-indigo-600 text-white text-[12.5px] font-semibold shadow-[0_6px_14px_-8px_rgb(168_69_44/0.8)] hover:bg-indigo-700 active:scale-[0.98] transition"
+      >
+        <LogIn className="w-3.5 h-3.5" /> Sign in to save progress
+      </button>
+    );
+  }
+  const problem = account.status === 'offline' || account.status === 'error';
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      title="Account settings"
+      className={`mt-2.5 max-w-full inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-[12.5px] font-medium transition-colors ${
+        problem ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-[var(--card-border)] bg-[var(--surface-solid)] text-slate-600 hover:text-slate-900'
+      }`}
+    >
+      {problem ? <CloudOff className="w-3.5 h-3.5 shrink-0" /> : <Cloud className="w-3.5 h-3.5 shrink-0 text-emerald-600" />}
+      <span className="truncate">{account.email}</span>
+    </button>
+  );
+};
+
 const TABS: Array<{ id: MeTab; label: string; screen: Screen; icon: typeof UserRound }> = [
   { id: 'profile', label: 'Profile', screen: 'me', icon: UserRound },
   { id: 'progress', label: 'Progress', screen: 'me/progress', icon: BarChart3 },
@@ -55,6 +86,10 @@ export const MeScreen: React.FC<MeScreenProps> = (props) => {
   const title = activeTitle(settings.profileTitle, stats.awards);
   const knownAll = awardMeasure.knownWell;
   const photoSize = useMediaQuery('(min-width: 640px)') ? 112 : 88;
+  const openAccount = () => {
+    if (tab !== 'settings') onNavigate('me/settings');
+    setTimeout(() => document.getElementById('account')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), tab !== 'settings' ? 200 : 0);
+  };
   const showTitles = () => {
     if (tab !== 'profile') onNavigate('me');
     setTimeout(openTitlesPicker, tab !== 'profile' ? 150 : 0);
@@ -79,6 +114,7 @@ export const MeScreen: React.FC<MeScreenProps> = (props) => {
               )}
             </div>
             <p className="mt-2 text-[13px] text-slate-500">{config.name} learner</p>
+            <AccountChip onOpen={openAccount} />
           </div>
         </div>
         <dl className="relative grid grid-cols-3 border-t border-[var(--card-border)]">
@@ -435,6 +471,13 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
 
   return (
     <div className="page-enter space-y-6 mb-8" id="settings">
+      {cloudConfigured && (
+        <section id="account" className="scroll-mt-32">
+          <h2 className="px-1 mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">Account</h2>
+          <AccountCard />
+        </section>
+      )}
+
       <Group title="Study">
         <Row label="New words per day" hint="Ten is a good pace for most people." htmlFor="set-new">
           <Select
@@ -501,12 +544,6 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
         </Row>
       </Group>
 
-      {cloudConfigured && (
-        <section>
-          <h2 className="px-1 mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">Account</h2>
-          <AccountCard />
-        </section>
-      )}
 
       <Group title="Your data">
         <Row
