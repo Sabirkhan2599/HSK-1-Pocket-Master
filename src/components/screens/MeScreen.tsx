@@ -4,6 +4,7 @@ import { BarChart3, Check, Cloud, LogIn, ChevronDown, Copy, Download, Monitor, M
 import { AppSettings, HSKWord, UserStats, WordProgress } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { createBackup, restoreBackup } from '../../utils/storage';
+import { dailyWritingTarget } from '../../utils/strokes';
 import { localDateKey } from '../../utils/date';
 import { loadFeedbackPrefs, playSound, saveFeedbackPrefs } from '../../utils/audio';
 import { Screen } from '../../utils/router';
@@ -492,6 +493,14 @@ const SettingsTab: React.FC<MeScreenProps> = ({ stats, settings, onUpdateSetting
               onUpdateStats({ dailyGoal: n });
               onUpdateSettings({ dailyGoalWords: n });
             }}
+          />
+        </Row>
+        <Row label="Daily writing" hint="Characters to write from memory after the cards." htmlFor="set-writing">
+          <Select
+            id="set-writing"
+            value={dailyWritingTarget(settings)}
+            options={[0, 2, 3, 5].map((n) => ({ value: n, label: n === 0 ? 'Off' : `${n} characters` }))}
+            onChange={(n) => onUpdateSettings({ dailyWriting: n })}
           />
         </Row>
         <Row label="Show pinyin" hint="When off, tap “Pinyin” to peek.">

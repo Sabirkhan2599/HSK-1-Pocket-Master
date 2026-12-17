@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getWordsByLevel } from '../../data/hskRegistry';
-import { charactersOf, isMastered, pickWritingWords, recordWriting, writableChars } from '../strokes';
+import { charactersOf, charsWrittenToday, dailyWritingTarget, isMastered, pickDailyWriting, pickWritingWords, recordWriting, writableChars } from '../strokes';
+import type { WordProgress } from '../../types';
 
 const pack = (level: number) =>
   JSON.parse(readFileSync(fileURLToPath(new URL(`../../../public/strokes/hsk${level}.json`, import.meta.url)), 'utf8'));
@@ -53,5 +54,41 @@ describe('writing progress', () => {
     const round = pickWritingWords(words, learned, 5, () => 0.5);
     const fresh = words.slice(15).filter((w) => writableChars(w.hanzi).some((c) => !learned[c]));
     expect(round.slice(0, fresh.length).every((w) => fresh.includes(w))).toBe(true);
+  });
+});
+
+describe('daily writing', () => {
+  const words = getWordsByLevel(1);
+  const studied = (id: number, lastStudied: string): WordProgress => ({
+    wordId: id, status: 'learning', reviewCount: 1, correctCount: 1, incorrectCount: 0, isFavorite: false, lastStudied
+  });
+
+  it('defaults to 3 characters a day and can be turned off', () => {
+    expect(dailyWritingTarget({})).toBe(3);
+    expect(dailyWritingTarget({ dailyWriting: 0 })).toBe(0);
+    expect(dailyWritingTarget({ dailyWriting: 5 })).toBe(5);
+  });
+
+  it('starts with characters from the most recently studied words', () => {
+    const [a, b] = [words[10], words[20]];
+    const progress = { [a.id]: studied(a.id, '2026-12-01T10:00:00Z'), [b.id]: studied(b.id, '2026-12-17T10:00:00Z') };
+    const items = pickDailyWriting(words, progress, {}, 3, '2026-12-17');
+    expect(items[0].word.id).toBe(b.id);
+    expect(items.reduce((n, it) => n + it.chars.length, 0)).toBe(3);
+    const all = items.flatMap((it) => it.chars);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('skips learned characters and ones already written today', () => {
+    const w = words.find((x) => writableChars(x.hanzi).length === 2)!;
+    const [c1, c2] = writableChars(w.hanzi);
+    const records = {
+      [c1]: { written: 1, best: 0, last: '2026-12-10T08:00:00Z' },
+      [c2]: { written: 1, best: 2, last: new Date(2026, 11, 17, 9).toISOString() }
+    };
+    expect(charsWrittenToday(records, '2026-12-17')).toEqual([c2]);
+    const items = pickDailyWriting([w], { [w.id]: studied(w.id, '2026-12-17T10:00:00Z') }, records, 3, '2026-12-17');
+    expect(items).toEqual([]);
+    expect(pickDailyWriting(words, {}, {}, 0)).toEqual([]);
   });
 });

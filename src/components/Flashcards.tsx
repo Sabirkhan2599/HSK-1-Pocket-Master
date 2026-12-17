@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Pinyin, PinyinToggle } from '../utils/pinyin';
 import { motion } from 'motion/react';
-import { Volume2, Shuffle, Check, Star, Layers, X } from 'lucide-react';
+import { Volume2, Shuffle, Check, Star, Layers, X, ArrowRight } from 'lucide-react';
 import { HSKWord, WordProgress, AppSettings } from '../types';
 import { getWordLevel } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
@@ -33,7 +33,26 @@ interface FlashcardsProps {
    */
   variant?: 'session' | 'deck';
   onExit?: () => void;
+  /** In a session: the step that comes after the cards (today's writing), if any is left. */
+  nextStep?: { title: string; description: string; onStart: () => void };
 }
+
+/** "One more step": the writing that follows the cards in the daily session. */
+const NextStepCard: React.FC<{ step: NonNullable<FlashcardsProps['nextStep']> }> = ({ step }) => (
+  <button
+    type="button"
+    onClick={step.onStart}
+    className="group mt-6 w-full text-left flex items-center gap-4 p-4 rounded-2xl bg-[var(--soft-amber)] ring-1 ring-amber-200/70 hover:-translate-y-0.5 transition-transform"
+  >
+    <span className="w-12 h-12 shrink-0 rounded-2xl bg-[#d98a1c] text-white flex items-center justify-center shadow-sm font-hanzi text-[24px]">写</span>
+    <span className="flex-1 min-w-0">
+      <span className="block text-[12px] font-semibold text-amber-800">One more step</span>
+      <span className="block text-[15px] font-bold text-slate-900">{step.title}</span>
+      <span className="block text-[13px] text-slate-600 leading-snug">{step.description}</span>
+    </span>
+    <ArrowRight className="w-5 h-5 text-slate-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
+  </button>
+);
 
 export const Flashcards: React.FC<FlashcardsProps> = ({
   words,
@@ -42,7 +61,8 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
   onReview,
   onToggleFavorite,
   variant = 'deck',
-  onExit
+  onExit,
+  nextStep
 }) => {
   const isSession = variant === 'session';
   const [mode, setMode] = useState<FlashcardMode>('hanzi-to-english');
@@ -326,6 +346,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
               ? 'No words are due and you have started today’s new words. Come back tomorrow.'
               : 'Try another topic, or choose "All words".'}
           </p>
+          {isSession && nextStep && <NextStepCard step={nextStep} />}
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {isSession ? (
               <button
@@ -362,7 +383,7 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             <Check className="w-7 h-7" strokeWidth={2.5} />
           </div>
           <h2 className="text-[24px] font-semibold tracking-tight text-slate-900">
-            {filterPool === 'today' ? 'Session complete' : 'Deck complete'}
+            {filterPool === 'today' ? (isSession && nextStep ? 'Cards done' : 'Session complete') : 'Deck complete'}
           </h2>
           <p className="text-[15px] text-slate-500 mt-2 leading-relaxed">
             You went through {reviewed} {reviewed === 1 ? 'card' : 'cards'} from HSK {currentLevel}. Each word will come back just
@@ -385,14 +406,20 @@ export const Flashcards: React.FC<FlashcardsProps> = ({
             ))}
           </div>
 
+          {isSession && nextStep && <NextStepCard step={nextStep} />}
+
           <div className="mt-7 flex flex-col sm:flex-row gap-2 justify-center">
             {isSession && (
               <button
                 type="button"
                 onClick={onExit}
-                className="h-11 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold"
+                className={`h-11 px-6 rounded-xl text-sm font-semibold ${
+                  nextStep
+                    ? 'bg-white border border-slate-200 text-slate-800 hover:border-slate-300'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                }`}
               >
-                Back to Today
+                {nextStep ? 'Skip for today' : 'Back to Today'}
               </button>
             )}
             <button
