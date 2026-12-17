@@ -52,16 +52,28 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function synthesize(text: string, voice: VoiceId): Promise<ArrayBuffer> {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Ocp-Apim-Subscription-Key': key!.trim(),
-        'Content-Type': 'application/ssml+xml',
-        'X-Microsoft-OutputFormat': FORMAT,
-        'User-Agent': 'hsk-pocket-audio',
-      },
-      body: ssml(text, voice),
-    });
+    let res: Response;
+    try {
+      res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Ocp-Apim-Subscription-Key': key!.trim(),
+          'Content-Type': 'application/ssml+xml',
+          'X-Microsoft-OutputFormat': FORMAT,
+          'User-Agent': 'hsk-pocket-audio',
+        },
+        body: ssml(text, voice),
+        signal: AbortSignal.timeout(30000),
+      });
+    } catch (e) {
+      // Network hiccup or timeout: wait and try again a few times.
+      if (attempt < 6) {
+        console.log(`  Network problem (${(e as Error).message}), retrying in ${10 * attempt}s...`);
+        await sleep(10000 * attempt);
+        continue;
+      }
+      throw e;
+    }
     if (res.ok) {
       const buf = await res.arrayBuffer();
       if (buf.byteLength > 500) return buf;
