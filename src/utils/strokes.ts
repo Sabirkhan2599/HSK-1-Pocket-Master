@@ -5,7 +5,8 @@
 // One file per level is downloaded the first time it is needed. The service
 // worker keeps it afterwards, so writing practice works offline too.
 
-import type { HSKLevel, HSKWord } from '../types';
+import type { AppSettings, HSKLevel, HSKWord, WordProgress } from '../types';
+import { localDateKey } from './date';
 import { CharRecord, loadWritingRecords, saveWritingRecords } from './storage';
 
 export interface CharStrokes {
@@ -110,4 +111,60 @@ export function pickWritingWords(
   const fresh = shuffled.filter((w) => writableChars(w.hanzi).some((c) => !isMastered(records[c])));
   const known = shuffled.filter((w) => !fresh.includes(w));
   return [...fresh, ...known].slice(0, count);
+}
+
+// ---------- Writing in the daily session ----------
+
+/** One word in a writing round, and which of its characters to write. */
+export interface WritingItem {
+  word: HSKWord;
+  chars: string[];
+}
+
+export const DEFAULT_DAILY_WRITING = 3;
+
+/** How many characters the learner wants to write each day (0 = off). */
+export function dailyWritingTarget(settings: Pick<AppSettings, 'dailyWriting'>): number {
+  const n = settings.dailyWriting;
+  return typeof n === 'number' && n >= 0 ? Math.round(n) : DEFAULT_DAILY_WRITING;
+}
+
+/** Characters written from memory today (on any synced device). */
+export function charsWrittenToday(records: Record<string, CharRecord>, today: string = localDateKey()): string[] {
+  return Object.entries(records)
+    .filter(([, r]) => r.last && localDateKey(new Date(r.last)) === today)
+    .map(([ch]) => ch);
+}
+
+/**
+ * Picks today's characters to write: characters not yet learned from the words the
+ * learner studied most recently, so writing follows the flashcards. If there are not
+ * enough, it continues with the level's words in order. Characters already written
+ * today are skipped.
+ */
+export function pickDailyWriting(
+  words: HSKWord[],
+  progressMap: Record<number, WordProgress>,
+  records: Record<string, CharRecord>,
+  count: number,
+  today: string = localDateKey()
+): WritingItem[] {
+  if (count <= 0) return [];
+  const doneToday = new Set(charsWrittenToday(records, today));
+  const studied = words
+    .filter((w) => (progressMap[w.id]?.reviewCount ?? 0) > 0)
+    .sort((a, b) => (progressMap[b.id]?.lastStudied ?? '').localeCompare(progressMap[a.id]?.lastStudied ?? ''));
+  const rest = words.filter((w) => !((progressMap[w.id]?.reviewCount ?? 0) > 0));
+
+  const chosen = new Set<string>();
+  const items: WritingItem[] = [];
+  for (const w of [...studied, ...rest]) {
+    if (chosen.size >= count) break;
+    const chars = writableChars(w.hanzi).filter((c) => !chosen.has(c) && !doneToday.has(c) && !isMastered(records[c]));
+    const take = chars.slice(0, count - chosen.size);
+    if (!take.length) continue;
+    take.forEach((c) => chosen.add(c));
+    items.push({ word: w, chars: take });
+  }
+  return items;
 }

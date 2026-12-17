@@ -9,6 +9,7 @@ import {
   Lock,
   MessageSquareQuote,
   Mic,
+  PenLine,
   PenTool,
   PartyPopper,
   Volume2,
@@ -35,6 +36,8 @@ interface TodayScreenProps {
   progressMap: Record<number, WordProgress>;
   stats: UserStats;
   queue: { due: number; fresh: number; nextIds?: number[] };
+  /** Characters still to write in today's session (0 when done or turned off). */
+  writingLeft?: number;
   onNavigate: (screen: Screen) => void;
   onOpenDialogue: (id: string) => void;
   /** Open a word's details. */
@@ -114,7 +117,7 @@ const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 /** Chinese weekday names: 日 Sunday, 一 Monday ... 六 Saturday */
 const WEEKDAY_HANZI = ['日', '一', '二', '三', '四', '五', '六'];
 
-export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, progressMap, stats, queue, onNavigate, onOpenDialogue, onSelectWord }) => {
+export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, progressMap, stats, queue, writingLeft = 0, onNavigate, onOpenDialogue, onSelectWord }) => {
   const [openUnit, setOpenUnit] = useState<number | null>(null);
   const [lockedHint, setLockedHint] = useState<number | null>(null);
   const now = new Date();
@@ -290,11 +293,16 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
                 <p className="text-[12px] font-bold uppercase tracking-[0.12em] opacity-80">Today&apos;s session · {config.name}</p>
                 <h2 className="text-[26px] sm:text-[32px] font-extrabold tracking-tight leading-[1.1] mt-2 text-balance">{heroTitle}</h2>
                 {queue.fresh > 0 && unitLabel && <p className="text-[14px] opacity-85 mt-2">{unitLabel}</p>}
+                {writingLeft > 0 && (
+                  <p className="text-[14px] opacity-85 mt-1 flex items-center gap-1.5">
+                    <PenLine className="w-3.5 h-3.5" /> Then write {writingLeft} character{writingLeft === 1 ? '' : 's'} from memory
+                  </p>
+                )}
                 <dl className="mt-5 grid grid-cols-3 max-w-[360px] rounded-2xl glass-chip divide-x divide-white/20">
                   {[
                     { value: queue.fresh, label: 'new words' },
                     { value: queue.due, label: queue.due === 1 ? 'review' : 'reviews' },
-                    { value: estimateMinutes(queue.due, queue.fresh), label: 'minutes' }
+                    { value: estimateMinutes(queue.due, queue.fresh) + (writingLeft > 0 ? 1 : 0), label: 'minutes' }
                   ].map((s) => (
                     <div key={s.label} className="px-3 py-2.5 text-center">
                       <dt className="sr-only">{s.label}</dt>
@@ -325,21 +333,40 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
                   <PartyPopper className="w-6 h-6" />
                 </span>
                 <div>
-                  <h2 className="text-[23px] sm:text-[28px] font-extrabold tracking-tight leading-tight">You&apos;re done for today!</h2>
+                  <h2 className="text-[23px] sm:text-[28px] font-extrabold tracking-tight leading-tight">
+                    {writingLeft > 0 ? 'Cards done. One more step' : 'You\u2019re done for today!'}
+                  </h2>
                   <p className="text-[15px] opacity-90 mt-1.5 leading-relaxed max-w-lg">
-                    Great work. Your words will come back just before you would forget them.
-                    {dueTomorrow > 0 ? ` About ${dueTomorrow} will be ready tomorrow.` : ' Come back tomorrow for new words.'}
+                    {writingLeft > 0
+                      ? `Write ${writingLeft} character${writingLeft === 1 ? '' : 's'} from your words to finish today's session. It takes about a minute.`
+                      : `Great work. Your words will come back just before you would forget them.${
+                          dueTomorrow > 0 ? ` About ${dueTomorrow} will be ready tomorrow.` : ' Come back tomorrow for new words.'
+                        }`}
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('practice/listening')}
-                className="relative mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-6 rounded-2xl bg-[#fff] text-[#1f5a3b] text-[15px] font-bold active:scale-[0.98] transition-transform"
-              >
-                Keep practising
-                <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
-              </button>
+              <div className="relative mt-6 flex flex-col sm:flex-row gap-2">
+                {writingLeft > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('today/write')}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-6 rounded-2xl bg-[#fff] text-[#1f5a3b] text-[15px] font-bold active:scale-[0.98] transition-transform"
+                  >
+                    <PenLine className="w-4 h-4" strokeWidth={2.5} />
+                    Write {writingLeft} character{writingLeft === 1 ? '' : 's'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('practice/listening')}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-6 rounded-2xl text-[15px] font-bold active:scale-[0.98] transition-transform ${
+                    writingLeft > 0 ? 'bg-white/15 text-white ring-1 ring-white/30' : 'bg-[#fff] text-[#1f5a3b]'
+                  }`}
+                >
+                  Keep practising
+                  <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
+                </button>
+              </div>
             </section>
           )}
 

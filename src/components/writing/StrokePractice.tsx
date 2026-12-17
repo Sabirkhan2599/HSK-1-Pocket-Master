@@ -18,7 +18,8 @@ import {
   pickWritingWords,
   preloadStrokes,
   recordWriting,
-  writableChars
+  writableChars,
+  WritingItem
 } from '../../utils/strokes';
 import { Button, ProgressBar } from '../ui';
 import { StrokeWriter, StrokeWriterHandle, WriterMode } from './StrokeWriter';
@@ -31,19 +32,31 @@ const STAGES: Array<{ id: WriterMode; label: string; help: string }> = [
   { id: 'write', label: 'Write', help: 'Now from memory, on an empty grid.' }
 ];
 
-interface Result {
+export interface WritingResult {
   char: string;
   mistakes: number;
 }
+type Result = WritingResult;
+
+const toItems = (words: HSKWord[]): WritingItem[] => words.map((word) => ({ word, chars: writableChars(word.hanzi) }));
 
 export const StrokePractice: React.FC<{
+  /** All words of the level (for the "characters learned" count and for picking rounds). */
   words: HSKWord[];
   level: HSKLevel;
   settings: AppSettings;
   onRewardXP: (xp: number) => void;
-}> = ({ words, level, settings, onRewardXP }) => {
+  /** A fixed set to write (the daily session). Without it, rounds of 5 words are picked. */
+  items?: WritingItem[];
+  /** Called when a fixed set is finished, instead of showing the round summary. */
+  onDone?: (results: WritingResult[]) => void;
+}> = ({ words, level, settings, onRewardXP, items, onDone }) => {
   const [records, setRecords] = useState<Record<string, CharRecord>>(() => loadWritingRecords());
-  const [round, setRound] = useState<HSKWord[]>(() => pickWritingWords(words, loadWritingRecords(), ROUND_SIZE));
+  const newRound = useCallback(
+    () => items ?? toItems(pickWritingWords(words, loadWritingRecords(), ROUND_SIZE)),
+    [items, words]
+  );
+  const [round, setRound] = useState<WritingItem[]>(newRound);
   const [wordIdx, setWordIdx] = useState(0);
   const [charIdx, setCharIdx] = useState(0);
   const [stage, setStage] = useState<WriterMode>('watch');
@@ -61,16 +74,17 @@ export const StrokePractice: React.FC<{
 
   // New level: new round.
   useEffect(() => {
-    setRound(pickWritingWords(words, loadWritingRecords(), ROUND_SIZE));
+    setRound(newRound());
     setWordIdx(0);
     setCharIdx(0);
     setStage('watch');
     setResults([]);
     setRoundOver(false);
-  }, [words]);
+  }, [newRound]);
 
-  const word = round[wordIdx];
-  const chars = useMemo(() => (word ? writableChars(word.hanzi) : []), [word]);
+  const word = round[wordIdx]?.word;
+  const chars = round[wordIdx]?.chars ?? [];
+  const wordChars = useMemo(() => (word ? writableChars(word.hanzi) : []), [word]);
   const char = chars[charIdx];
 
   const levelChars = useMemo(() => charactersOf(words), [words]);
@@ -136,11 +150,12 @@ export const StrokePractice: React.FC<{
       return;
     }
     playSound('win');
-    setRoundOver(true);
+    if (onDone) onDone(results);
+    else setRoundOver(true);
   };
 
-  const newRound = () => {
-    setRound(pickWritingWords(words, loadWritingRecords(), ROUND_SIZE));
+  const startNewRound = () => {
+    setRound(newRound());
     setWordIdx(0);
     setCharIdx(0);
     setStage('watch');
@@ -184,7 +199,7 @@ export const StrokePractice: React.FC<{
           <strong className="text-slate-900">{masteredCount}</strong> of {levelChars.length} {getLevelConfig(level).name} characters learned
         </div>
         <ProgressBar value={masteredCount} max={levelChars.length} className="mt-2 max-w-xs mx-auto" />
-        <Button size="lg" className="mt-7 w-full sm:w-auto" onClick={newRound}>
+        <Button size="lg" className="mt-7 w-full sm:w-auto" onClick={startNewRound}>
           Next 5 words <ArrowRight className="w-4 h-4" />
         </Button>
       </motion.div>
@@ -192,8 +207,8 @@ export const StrokePractice: React.FC<{
   }
 
   const stageIndex = STAGES.findIndex((s) => s.id === stage);
-  const totalChars = round.reduce((n, w) => n + writableChars(w.hanzi).length, 0);
-  const charsBefore = round.slice(0, wordIdx).reduce((n, w) => n + writableChars(w.hanzi).length, 0) + charIdx;
+  const totalChars = round.reduce((n, it) => n + it.chars.length, 0);
+  const charsBefore = round.slice(0, wordIdx).reduce((n, it) => n + it.chars.length, 0) + charIdx;
   const hideAnswer = stage === 'write' && finished === null;
 
   let status: React.ReactNode;
@@ -231,7 +246,7 @@ export const StrokePractice: React.FC<{
       <section className="surface p-4 sm:p-6 relative overflow-hidden">
         <div className="flex items-center justify-between gap-3 text-[12.5px] font-semibold text-slate-500">
           <span>
-            Word {wordIdx + 1} of {round.length}
+            Character {charsBefore + 1} of {totalChars}
           </span>
           <span>
             {masteredCount} / {levelChars.length} characters learned
@@ -241,8 +256,10 @@ export const StrokePractice: React.FC<{
 
         <div className="mt-4 lg:mt-6 flex items-center lg:items-end gap-3">
           <div className="flex gap-1.5" aria-label={hideAnswer ? 'Hidden until you write it' : word.hanzi}>
-            {chars.map((c, i) => {
-              const active = i === charIdx;
+            {wordChars.map((c, i) => {
+              const active = c === char;
+              const pos = chars.indexOf(c);
+              const done = pos >= 0 && pos < charIdx;
               const hidden = active && hideAnswer;
               return (
                 <span
@@ -250,7 +267,7 @@ export const StrokePractice: React.FC<{
                   className={`font-hanzi w-[52px] h-[52px] lg:w-[72px] lg:h-[72px] rounded-2xl flex items-center justify-center text-[34px] lg:text-[48px] leading-none transition-colors ${
                     active
                       ? 'bg-[var(--soft-red)] text-indigo-700 ring-1 ring-indigo-200'
-                      : i < charIdx
+                      : done
                         ? 'text-slate-900'
                         : 'text-slate-400'
                   }`}

@@ -38,6 +38,7 @@ import { SpeakingPractice } from './components/SpeakingPractice';
 import { SituationalPack } from './components/SituationalPack';
 import { GamesHub } from './components/GamesHub';
 import { PinyinProvider, PinyinToggle } from './utils/pinyin';
+import { charsWrittenToday, dailyWritingTarget, loadWritingRecords } from './utils/strokes';
 import { openTitlesPicker } from './components/profile/AwardsCard';
 
 // Stories are loaded only when opened, so their texts don't slow down the first load.
@@ -46,6 +47,7 @@ const StoriesScreen = lazy(() => import('./components/StoriesScreen'));
 const GrammarGuide = lazy(() => import('./components/GrammarGuide'));
 // Stroke-order writing pulls in Hanzi Writer, so it also loads only when opened.
 const WritingPractice = lazy(() => import('./components/WritingPractice'));
+const DailyWriting = lazy(() => import('./components/writing/DailyWriting'));
 
 /** Titles for screens inside Learn and Practice. */
 const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
@@ -94,7 +96,7 @@ export function App() {
   useEffect(() => {
     setSelectedWord(null);
     const sub = SUB_SCREENS[screen]?.title;
-    const section = screen === 'review' ? 'Review' : screen === 'me/settings' ? 'Settings' : screen === 'me/progress' ? 'Progress' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
+    const section = screen === 'review' ? 'Review' : screen === 'today/write' ? 'Writing' : screen === 'me/settings' ? 'Settings' : screen === 'me/progress' ? 'Progress' : sub || screen.charAt(0).toUpperCase() + screen.slice(1);
     document.title = `${section} · HSK Pocket`;
   }, [screen]);
 
@@ -190,6 +192,21 @@ export function App() {
     return { due: q.due.length, fresh: q.fresh.length, nextIds: [...q.due, ...q.fresh].slice(0, 3) };
   }, [words, progressMap, settings.newWordsPerDay]);
 
+  // Characters still to write in today's session (re-checked whenever the screen changes)
+  const writingLeft = useMemo(
+    () => Math.max(0, dailyWritingTarget(settings) - charsWrittenToday(loadWritingRecords()).length),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [screen, settings.dailyWriting, stats.todayReviewedCount]
+  );
+  const writingStep =
+    writingLeft > 0
+      ? {
+          title: `Write ${writingLeft} character${writingLeft === 1 ? '' : 's'}`,
+          description: 'From the words you just studied. About a minute.',
+          onStart: () => navigate('today/write')
+        }
+      : undefined;
+
   if (showOnboarding) {
     return (
       <Onboarding
@@ -219,6 +236,7 @@ export function App() {
             progressMap={progressMap}
             stats={stats}
             queue={queue}
+            writingLeft={writingLeft}
             onNavigate={navigate}
             onOpenDialogue={(id) => {
               setDialogueId(id);
@@ -239,8 +257,23 @@ export function App() {
               onReview={handleReview}
               onToggleFavorite={handleToggleFavorite}
               onExit={() => navigate('today')}
+              nextStep={writingStep}
             />
           </div>
+        );
+      case 'today/write':
+        return (
+          <Suspense fallback={<div className="surface m-6 h-96 animate-pulse" aria-label="Loading writing" />}>
+            <DailyWriting
+              key={`write-${level}`}
+              words={words}
+              level={level}
+              progressMap={progressMap}
+              settings={settings}
+              onRewardXP={handleRewardXP}
+              onExit={() => navigate('today')}
+            />
+          </Suspense>
         );
       case 'learn':
         return <LearnHub level={level} onNavigate={navigate} />;
@@ -342,7 +375,7 @@ export function App() {
         onChangeLevel={(l) => handleUpdateSettings({ currentLevel: l })}
         stats={stats}
         sessionLeft={queue.due + queue.fresh}
-        focus={screen === 'review'}
+        focus={screen === 'review' || screen === 'today/write'}
       >
         <div key={screen.startsWith('me') ? 'me' : screen} className="animate-[fadein_.18s_ease-out]">
           {renderScreen()}

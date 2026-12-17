@@ -113,6 +113,8 @@ export interface AppSettings {
   profileFrame?: string;
   /** When the profile photo last changed (ISO), and whether it was removed. Tells other devices to fetch the new photo. */
   avatar?: { updatedAt: string; removed?: boolean };
+  /** Characters to write from memory in the daily session. 0 turns it off; missing means 3. */
+  dailyWriting?: number;
   /** When the learner last changed a setting (ISO). Used to merge settings between devices. */
   updatedAt?: string;
 }

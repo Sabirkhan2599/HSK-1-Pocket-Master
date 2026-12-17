@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 export type Screen =
   | 'today'
   | 'review'
+  | 'today/write'
   | 'learn'
   | 'learn/words'
   | 'learn/dialogues'
@@ -29,6 +30,7 @@ export type Section = 'today' | 'learn' | 'practice' | 'me';
 const SCREENS: Screen[] = [
   'today',
   'review',
+  'today/write',
   'learn',
   'learn/words',
   'learn/dialogues',
