@@ -13,7 +13,7 @@ Everything runs in the browser and progress is saved in the browser's local stor
 | Dialogues | 36 original dialogues (12 for HSK 1, 8 each for HSK 2, 3 and 4), 6-7 lines each. Every dialogue only uses words up to its own level. |
 | Audio | Recorded natural Mandarin voices (Azure neural TTS), made once and served from `public/audio`. Falls back to the device's voice for anything not recorded. Setup: [docs/AUDIO-SETUP.md](docs/AUDIO-SETUP.md). |
 | Speaking check | Uses the browser's speech recognition, which compares characters only. It cannot judge tones, and in Chrome it relies on a Google service that does not work in mainland China. |
-| Writing | A free drawing canvas. Strokes are not checked yet. |
+| Writing | Stroke order for every HSK 1-4 character with [Hanzi Writer](https://hanziwriter.org) (MIT): watch the strokes, trace them, then write from memory. Each stroke is checked as you draw. Stroke shapes are in `public/strokes` (rebuild with `bun run strokes`) and work offline after the first use. |
 
 ## Run it on your computer
 

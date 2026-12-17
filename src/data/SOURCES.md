@@ -100,3 +100,13 @@ python3 tools/stories/build_stories.py
   was checked against pinyin-pro, with polyphones (得 děi, 了 liǎo, 教 jiāo…) reviewed by hand.
 - The "Time & tense" map is a teaching aid for English speakers. Chinese has no grammatical
   tense; the map shows which aspect markers and time words express each English tense.
+
+## Stroke order (Writing practice)
+
+The stroke shapes in `public/strokes/hsk1-4.json` come from
+[hanzi-writer-data](https://github.com/chanind/hanzi-writer-data), which is built from the
+[Make Me a Hanzi](https://github.com/skishore/makemeahanzi) project. The shapes are derived from
+fonts released under the Arphic Public License, a free licence that allows sharing and changes;
+its full text ships with the data as `public/strokes/LICENSE.txt`. The drawing and checking is done
+by [Hanzi Writer](https://github.com/chanind/hanzi-writer) (MIT licence). Rebuild the files with
+`bun run strokes` after the word lists change.

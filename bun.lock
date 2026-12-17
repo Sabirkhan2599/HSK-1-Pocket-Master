@@ -9,6 +9,7 @@
         "@fontsource-variable/outfit": "^5.3.1",
         "@supabase/supabase-js": "^2.120.0",
         "canvas-confetti": "^1.9.4",
+        "hanzi-writer": "^3.7.3",
         "lucide-react": "^0.546.0",
         "motion": "^12.23.24",
         "pinyin-pro": "^3.29.5",
@@ -26,6 +27,7 @@
         "@types/react-dom": "^19.2.4",
         "@vitejs/plugin-react": "^5.0.4",
         "autoprefixer": "^10.4.21",
+        "hanzi-writer-data": "^2.0.1",
         "tailwindcss": "^4.1.14",
         "typescript": "~5.8.2",
         "vite": "^6.2.3",
@@ -636,6 +638,10 @@
     "gopd": ["gopd@1.2.0", "", {}, "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg=="],
 
     "graceful-fs": ["graceful-fs@4.2.11", "", {}, "sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ=="],
+
+    "hanzi-writer": ["hanzi-writer@3.7.3", "", {}, "sha512-fdOFrb1cXWL/pV/oplJkcdziCvjJzhhf+qoIBm5IpVGxPBZEu4eLB6ZG5RJDbKXyNbNlyx8oIpa3XrcUBcSXpg=="],
+
+    "hanzi-writer-data": ["hanzi-writer-data@2.0.1", "", {}, "sha512-nbQwM+MaryGoq7pBMIZLCd3lFq03nXuJuwku1+6UbjL58uU+9OULVcMkoNvNuJSoIV7f1bbPRfD4D/LQa5S7qg=="],
 
     "has-bigints": ["has-bigints@1.1.0", "", {}, "sha512-R3pbpkcIqv2Pm3dUwgjclDRVmWpTJW2DcMzcIhEXEx1oh/CEMObMm3KLmRJOdvhM7o4uQBnwr8pzRK2sJWIqfg=="],
 
