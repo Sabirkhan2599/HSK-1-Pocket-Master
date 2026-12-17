@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookMarked, BookOpen, BookOpenText, Gamepad2, Headphones, Layers, MessageSquareQuote, Mic, PenTool, Blocks } from 'lucide-react';
+import { BookMarked, BookOpen, BookOpenText, Gamepad2, Headphones, Layers, MessageSquareQuote, Mic, PenTool, Blocks, Users } from 'lucide-react';
 import { HSKLevel } from '../../types';
 import { getLevelConfig } from '../../data/hskRegistry';
 import { SITUATIONAL_PACKS } from '../../data/situations';
@@ -41,7 +41,7 @@ export const LearnHub: React.FC<HubProps> = ({ level, onNavigate }) => {
           hanzi="话"
           title="Dialogues"
           badge={`${dialogueCount}`}
-          description="Short real-life conversations: shops, taxis, doctors, work. Tap any line to hear it."
+          description="Real-life conversations: shops, taxis, doctors, work. Listen, then play a part with a native speaker."
           onClick={() => onNavigate('learn/dialogues')}
         />
         <NavRow
@@ -81,6 +81,13 @@ export const PracticeHub: React.FC<HubProps> = ({ level, onNavigate }) => {
 
       <SectionTitle>More</SectionTitle>
       <div className="grid sm:grid-cols-2 gap-3">
+        <NavRow
+          icon={Users}
+          tone="amber"
+          title="Role-play"
+          description="Take a part in a dialogue. The native voice plays the other person, and you answer."
+          onClick={() => onNavigate('learn/dialogues')}
+        />
         <NavRow
           icon={Layers}
           tone="red"

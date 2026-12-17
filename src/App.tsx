@@ -52,7 +52,7 @@ const DailyWriting = lazy(() => import('./components/writing/DailyWriting'));
 /** Titles for screens inside Learn and Practice. */
 const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
   'learn/words': { title: 'Words', back: 'learn' },
-  'learn/dialogues': { title: 'Dialogues', subtitle: 'Tap a line to hear it. Tap a highlighted word to look it up.', back: 'learn' },
+  'learn/dialogues': { title: 'Dialogues', subtitle: 'Hear real conversations, then take a part in Role-play.', back: 'learn' },
   'learn/stories': { title: 'Stories', subtitle: 'Graded reading. Tap any word to look it up.', back: 'learn' },
   'learn/grammar': { title: 'Grammar', subtitle: 'How Chinese sentences work, level by level.', back: 'learn' },
   'practice/flashcards': { title: 'Flashcards', back: 'practice' },
