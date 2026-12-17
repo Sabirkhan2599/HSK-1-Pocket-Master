@@ -2,7 +2,7 @@
 // The network part lives in cloud.ts.
 
 import { AppSettings, UserStats, WordProgress } from '../types';
-import { createDefaultStats, DEFAULT_SETTINGS } from './storage';
+import { CharRecord, cleanWritingRecords, createDefaultStats, DEFAULT_SETTINGS } from './storage';
 
 export const CLOUD_DATA_VERSION = 1;
 
@@ -14,6 +14,8 @@ export interface CloudData {
   progress: Record<number, WordProgress>;
   stats: UserStats;
   settings: AppSettings;
+  /** Stroke-order writing progress per character. Missing in rows saved before Dec 2026. */
+  writing?: Record<string, CharRecord>;
 }
 
 /** Counters at the moment of the last successful sync, so points earned on two devices add up instead of one winning. */
@@ -132,6 +134,24 @@ export function mergeSettings(local: AppSettings, remote: AppSettings): AppSetti
   return timeOf(l.updatedAt) >= timeOf(r.updatedAt) && l.updatedAt ? l : r;
 }
 
+/**
+ * Writing progress from both devices: the best (fewest mistakes) result and the latest date win.
+ * "Times written" takes the larger count, so the same attempts are never counted twice.
+ */
+export function mergeWriting(
+  a: Record<string, CharRecord> = {},
+  b: Record<string, CharRecord> = {}
+): Record<string, CharRecord> {
+  const out: Record<string, CharRecord> = { ...a };
+  for (const [ch, r] of Object.entries(b)) {
+    const l = out[ch];
+    out[ch] = l
+      ? { written: Math.max(l.written, r.written), best: Math.min(l.best, r.best), last: l.last > r.last ? l.last : r.last }
+      : r;
+  }
+  return out;
+}
+
 export function mergeCloudData(local: CloudData, remote: CloudData, base?: SyncBase): CloudData {
   const settings = mergeSettings(local.settings, remote.settings);
   const stats = mergeStats(local.stats, remote.stats, base);
@@ -141,7 +161,8 @@ export function mergeCloudData(local: CloudData, remote: CloudData, base?: SyncB
     savedAt: new Date().toISOString(),
     progress: compactProgress(mergeProgress(local.progress, remote.progress)),
     stats,
-    settings
+    settings,
+    writing: mergeWriting(local.writing, remote.writing)
   };
 }
 
@@ -155,6 +176,7 @@ export function parseCloudData(value: unknown): CloudData | null {
     savedAt: typeof v.savedAt === 'string' ? v.savedAt : '',
     progress: v.progress as Record<number, WordProgress>,
     stats: { ...createDefaultStats(), ...(v.stats && typeof v.stats === 'object' ? v.stats : {}) },
-    settings: { ...DEFAULT_SETTINGS, ...(v.settings && typeof v.settings === 'object' ? v.settings : {}) }
+    settings: { ...DEFAULT_SETTINGS, ...(v.settings && typeof v.settings === 'object' ? v.settings : {}) },
+    writing: cleanWritingRecords(v.writing)
   };
 }

@@ -7,6 +7,7 @@ const PROGRESS_STORAGE_KEY = 'hsk_word_progress_v3';
 const LEGACY_PROGRESS_STORAGE_KEY = 'hsk1_word_progress_v2';
 const STATS_STORAGE_KEY = 'hsk_user_stats_v3';
 const SETTINGS_STORAGE_KEY = 'hsk_settings_v3';
+const WRITING_STORAGE_KEY = 'hsk_writing_v1';
 
 export const BACKUP_FORMAT_VERSION = 2;
 
@@ -238,6 +239,49 @@ export function toggleWordFavorite(wordId: number): boolean {
 
 // ---------- Backup file (export / import) ----------
 
+// ---------- Writing practice (stroke order) ----------
+
+/** What the learner has written for one character. */
+export interface CharRecord {
+  /** Times written from memory */
+  written: number;
+  /** Fewest mistakes in a from-memory attempt */
+  best: number;
+  /** When it was last written (ISO) */
+  last: string;
+}
+
+/** Keep only well-formed records (data from the cloud or a backup file may be anything). */
+export function cleanWritingRecords(value: unknown): Record<string, CharRecord> {
+  const out: Record<string, CharRecord> = {};
+  if (!value || typeof value !== 'object') return out;
+  for (const [ch, r] of Object.entries(value as Record<string, unknown>)) {
+    if (!r || typeof r !== 'object') continue;
+    const { written, best, last } = r as Partial<CharRecord>;
+    if (typeof written !== 'number' || typeof best !== 'number' || !Number.isFinite(best)) continue;
+    out[ch] = { written: Math.max(0, written), best: Math.max(0, best), last: typeof last === 'string' ? last : '' };
+  }
+  return out;
+}
+
+export function loadWritingRecords(): Record<string, CharRecord> {
+  try {
+    const raw = localStorage.getItem(WRITING_STORAGE_KEY);
+    return cleanWritingRecords(raw ? JSON.parse(raw) : {});
+  } catch {
+    return {};
+  }
+}
+
+export function saveWritingRecords(records: Record<string, CharRecord>, options: SaveOptions = {}) {
+  try {
+    localStorage.setItem(WRITING_STORAGE_KEY, JSON.stringify(records));
+  } catch {
+    // Storage full or blocked: practice still works, it just isn't remembered.
+  }
+  if (!options.silent) notifyChange();
+}
+
 export interface BackupFile {
   app: 'hsk-pocket';
   version: number;
@@ -245,6 +289,8 @@ export interface BackupFile {
   progressMap: Record<number, WordProgress>;
   stats: UserStats;
   settings: AppSettings;
+  /** Stroke-order writing progress (added Dec 2026; older backups don't have it) */
+  writing?: Record<string, CharRecord>;
 }
 
 export function createBackup(): BackupFile {
@@ -254,7 +300,8 @@ export function createBackup(): BackupFile {
     exportedAt: new Date().toISOString(),
     progressMap: loadWordProgressMap(),
     stats: loadUserStats(),
-    settings: loadSettings()
+    settings: loadSettings(),
+    writing: loadWritingRecords()
   };
 }
 
@@ -300,11 +347,14 @@ export function restoreBackup(text: string): void {
   if (d.settings && typeof d.settings === 'object') {
     saveSettings({ ...DEFAULT_SETTINGS, ...d.settings });
   }
+  if (d.writing && typeof d.writing === 'object') {
+    saveWritingRecords(cleanWritingRecords(d.writing));
+  }
 }
 
 /** Remove only this app's saved data (not other sites' data on the same domain). */
 export function clearAllProgress() {
-  [PROGRESS_STORAGE_KEY, LEGACY_PROGRESS_STORAGE_KEY, STATS_STORAGE_KEY, SETTINGS_STORAGE_KEY].forEach((key) =>
+  [PROGRESS_STORAGE_KEY, LEGACY_PROGRESS_STORAGE_KEY, STATS_STORAGE_KEY, SETTINGS_STORAGE_KEY, WRITING_STORAGE_KEY].forEach((key) =>
     localStorage.removeItem(key)
   );
 }

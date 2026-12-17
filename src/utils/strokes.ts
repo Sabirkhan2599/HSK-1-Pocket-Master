@@ -6,6 +6,7 @@
 // worker keeps it afterwards, so writing practice works offline too.
 
 import type { HSKLevel, HSKWord } from '../types';
+import { CharRecord, loadWritingRecords, saveWritingRecords } from './storage';
 
 export interface CharStrokes {
   strokes: string[];
@@ -65,28 +66,11 @@ export async function loadCharStrokes(ch: string, level: HSKLevel = 1): Promise<
   throw lastError ?? new Error(`No stroke data for ${ch}`);
 }
 
-// ---------- What the learner has written (this device only) ----------
+// ---------- What the learner has written ----------
+// Saved in storage.ts, so it is in backups and syncs to the learner's account.
 
-const KEY = 'hsk_writing_v1';
-
-export interface CharRecord {
-  /** Times written from memory */
-  written: number;
-  /** Fewest mistakes in a from-memory attempt */
-  best: number;
-  /** Local date-time of the last attempt (ISO) */
-  last: string;
-}
-
-export function loadWritingRecords(): Record<string, CharRecord> {
-  try {
-    const raw = localStorage.getItem(KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
-  }
-}
+export type { CharRecord };
+export { loadWritingRecords };
 
 export function recordWriting(ch: string, mistakes: number): Record<string, CharRecord> {
   const all = loadWritingRecords();
@@ -96,11 +80,7 @@ export function recordWriting(ch: string, mistakes: number): Record<string, Char
     best: Math.min(prev?.best ?? Infinity, mistakes),
     last: new Date().toISOString()
   };
-  try {
-    localStorage.setItem(KEY, JSON.stringify(all));
-  } catch {
-    // Storage full or blocked: practice still works, it just isn't remembered.
-  }
+  saveWritingRecords(all);
   return all;
 }
 
