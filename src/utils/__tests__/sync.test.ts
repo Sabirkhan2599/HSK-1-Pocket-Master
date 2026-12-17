@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compactProgress, mergeCloudData, mergeSettings, mergeStats, mergeWord, parseCloudData, CloudData } from '../sync';
+import { compactProgress, mergeCloudData, mergeSettings, mergeStats, mergeWord, mergeWriting, parseCloudData, CloudData } from '../sync';
 import { createDefaultStats, DEFAULT_SETTINGS } from '../storage';
 import { WordProgress } from '../../types';
 
@@ -112,5 +112,23 @@ describe('whole merge', () => {
     expect(parseCloudData(null)).toBeNull();
     expect(parseCloudData({ hello: 1 })).toBeNull();
     expect(parseCloudData({ progress: {} })?.stats.xp).toBe(0);
+  });
+});
+
+describe('writing progress sync', () => {
+  it('keeps the best result and newest date for each character', () => {
+    const merged = mergeWriting(
+      { 好: { written: 3, best: 2, last: '2026-12-10T00:00:00Z' }, 你: { written: 1, best: 0, last: '2026-12-01T00:00:00Z' } },
+      { 好: { written: 2, best: 0, last: '2026-12-12T00:00:00Z' }, 我: { written: 1, best: 1, last: '2026-12-11T00:00:00Z' } }
+    );
+    expect(merged.好).toEqual({ written: 3, best: 0, last: '2026-12-12T00:00:00Z' });
+    expect(Object.keys(merged).sort()).toEqual(['你', '好', '我'].sort());
+  });
+
+  it('reads cloud rows saved before writing existed', () => {
+    const parsed = parseCloudData({ progress: {}, stats: {}, settings: {} });
+    expect(parsed?.writing).toEqual({});
+    const bad = parseCloudData({ progress: {}, writing: { 好: { written: 'x' }, 你: { written: 1, best: 0, last: 'a' } } });
+    expect(Object.keys(bad!.writing!)).toEqual(['你']);
   });
 });

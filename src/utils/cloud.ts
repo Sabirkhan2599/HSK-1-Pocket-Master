@@ -17,10 +17,12 @@ import {
   loadSettings,
   loadUserStats,
   loadWordProgressMap,
+  loadWritingRecords,
   onLocalDataChange,
   saveSettings,
   saveUserStats,
-  saveWordProgressMap
+  saveWordProgressMap,
+  saveWritingRecords
 } from './storage';
 import { CLOUD_DATA_VERSION, CloudData, compactProgress, mergeCloudData, parseCloudData, SyncBase } from './sync';
 import {
@@ -372,7 +374,8 @@ function localSnapshot(): CloudData {
     savedAt: new Date().toISOString(),
     progress: compactProgress(loadWordProgressMap()),
     stats: loadUserStats(),
-    settings: loadSettings()
+    settings: loadSettings(),
+    writing: loadWritingRecords()
   };
 }
 
@@ -384,6 +387,7 @@ function applyLocally(data: CloudData) {
     loadWordProgressMap();
     saveUserStats(data.stats, { silent: true });
     saveSettings(data.settings, { silent: true });
+    saveWritingRecords(data.writing ?? {}, { silent: true });
   } finally {
     applyingRemote = false;
   }
@@ -434,7 +438,8 @@ export function syncNow(options: SyncOptions = {}): Promise<void> {
             savedAt: new Date().toISOString(),
             progress: {},
             stats: createDefaultStats(),
-            settings: { ...DEFAULT_SETTINGS, currentLevel: loadSettings().currentLevel }
+            settings: { ...DEFAULT_SETTINGS, currentLevel: loadSettings().currentLevel },
+            writing: {}
           };
         } else {
           merged = remote ? mergeCloudData(localSnapshot(), remote, readBase()) : localSnapshot();
