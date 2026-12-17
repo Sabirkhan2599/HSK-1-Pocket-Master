@@ -39,6 +39,17 @@ export default defineConfig(() => {
           // thousands of files. Each clip is saved the first time it plays,
           // so it then works offline too.
           runtimeCaching: [
+            // Stroke-order shapes for Writing practice: one file per HSK level,
+            // saved the first time it is used, then served from the phone.
+            {
+              urlPattern: ({url}) => url.pathname.startsWith('/strokes/') && url.pathname.endsWith('.json'),
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'stroke-data',
+                expiration: {maxEntries: 8},
+                cacheableResponse: {statuses: [0, 200]},
+              },
+            },
             {
               urlPattern: ({url}) => url.pathname === '/audio/manifest.json',
               handler: 'StaleWhileRevalidate',

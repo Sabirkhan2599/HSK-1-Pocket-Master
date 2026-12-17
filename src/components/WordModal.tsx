@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   X, 
@@ -7,8 +7,6 @@ import {
   Star, 
   Check, 
   BookOpen, 
-  Eraser, 
-  PenTool, 
   Sparkles, 
   AlertCircle,
   GraduationCap
@@ -16,6 +14,9 @@ import {
 import { HSKWord, WordProgress, LearningStatus, AppSettings } from '../types';
 import { getLevelStyle, getWordLevel } from '../data/hskRegistry';
 import { speakChinese, playSound } from '../utils/audio';
+
+// Hanzi Writer loads only when a word is opened.
+const WordStrokes = lazy(() => import('./writing/WordStrokes'));
 
 interface WordModalProps {
   word: HSKWord;
@@ -47,9 +48,6 @@ export const WordModal: React.FC<WordModalProps> = ({
   }, [onClose]);
 
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [showCanvasGuide, setShowCanvasGuide] = useState(true);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const status = progress?.status || 'new';
   const isFavorite = progress?.isFavorite || false;
@@ -65,62 +63,6 @@ export const WordModal: React.FC<WordModalProps> = ({
     setIsPlayingAudio(true);
     await speakChinese(word.example.hanzi, settings.audioSpeed);
     setIsPlayingAudio(false);
-  };
-
-  // Canvas drawing setup
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    ctx.strokeStyle = '#3b82f6';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-  }, []);
-
-  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    setIsDrawing(true);
-    const rect = canvas.getBoundingClientRect();
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-    
-    ctx.beginPath();
-    ctx.moveTo(clientX - rect.left, clientY - rect.top);
-  };
-
-  const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    if (!isDrawing) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const rect = canvas.getBoundingClientRect();
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-
-    ctx.lineTo(clientX - rect.left, clientY - rect.top);
-    ctx.stroke();
-  };
-
-  const stopDrawing = () => {
-    setIsDrawing(false);
-  };
-
-  const clearCanvas = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    playSound('click');
   };
 
   return (
@@ -213,56 +155,10 @@ export const WordModal: React.FC<WordModalProps> = ({
               </div>
             </div>
 
-            {/* Right: character practice grid (not checked) */}
-            <div className="flex flex-col items-center">
-              <div className="relative w-32 h-32 sm:w-36 sm:h-36 border-2 border-indigo-200/80 bg-white rounded-2xl overflow-hidden shadow-inner">
-                {/* Tianzige grid guidelines */}
-                <div className="absolute inset-0 pointer-events-none grid grid-cols-2 grid-rows-2">
-                  <div className="border-r border-b border-dashed border-indigo-200/60" />
-                  <div className="border-b border-dashed border-indigo-200/60" />
-                  <div className="border-r border-dashed border-indigo-200/60" />
-                  <div />
-                </div>
-
-                {/* Guide Character */}
-                {showCanvasGuide && (
-                  <div className="absolute inset-0 flex items-center justify-center text-5xl sm:text-6xl text-slate-200 font-semibold select-none pointer-events-none font-hanzi">
-                    {word.hanzi}
-                  </div>
-                )}
-
-                {/* Drawing canvas */}
-                <canvas
-                  ref={canvasRef}
-                  width={144}
-                  height={144}
-                  onMouseDown={startDrawing}
-                  onMouseMove={draw}
-                  onMouseUp={stopDrawing}
-                  onMouseLeave={stopDrawing}
-                  onTouchStart={startDrawing}
-                  onTouchMove={draw}
-                  onTouchEnd={stopDrawing}
-                  className="w-full h-full cursor-crosshair touch-none relative z-10"
-                />
-              </div>
-
-              <div className="flex items-center gap-2 mt-2">
-                <button
-                  onClick={clearCanvas}
-                  className="flex items-center gap-1 text-[12px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-md transition cursor-pointer"
-                >
-                  <Eraser className="w-3 h-3" />
-                  <span>Clear</span>
-                </button>
-                <button
-                  onClick={() => setShowCanvasGuide(!showCanvasGuide)}
-                  className="text-[12px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-md transition cursor-pointer"
-                >
-                  {showCanvasGuide ? 'Hide Guide' : 'Show Guide'}
-                </button>
-              </div>
-            </div>
+            {/* Right: stroke order, with a checked "write it" try */}
+            <Suspense fallback={<div className="w-[168px] sm:w-[184px] aspect-square rounded-3xl bg-slate-100 animate-pulse" />}>
+              <WordStrokes hanzi={word.hanzi} level={wordLevel} />
+            </Suspense>
           </div>
 
           {/* Example Sentence Card */}

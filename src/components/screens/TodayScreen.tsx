@@ -451,7 +451,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({ level, name, words, pr
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <SkillTile icon={Headphones} tone="blue" hanzi="听" title="Listening" description="Train your ear" onClick={() => onNavigate('practice/listening')} />
               <SkillTile icon={Mic} tone="green" hanzi="说" title="Speaking" description="Say it out loud" onClick={() => onNavigate('practice/speaking')} />
-              <SkillTile icon={PenTool} tone="amber" hanzi="写" title="Writing" description="Draw characters" onClick={() => onNavigate('practice/writing')} />
+              <SkillTile icon={PenTool} tone="amber" hanzi="写" title="Writing" description="Stroke order" onClick={() => onNavigate('practice/writing')} />
               <SkillTile icon={BookMarked} tone="plum" hanzi="读" title="Reading" description="Read and choose" onClick={() => onNavigate('practice/reading')} />
             </div>
           </div>

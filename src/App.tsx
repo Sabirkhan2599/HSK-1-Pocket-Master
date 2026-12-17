@@ -34,7 +34,6 @@ import { WordModal } from './components/WordModal';
 import { Flashcards } from './components/Flashcards';
 import { ListeningPractice } from './components/ListeningPractice';
 import { ReadingPractice } from './components/ReadingPractice';
-import { WritingPractice } from './components/WritingPractice';
 import { SpeakingPractice } from './components/SpeakingPractice';
 import { SituationalPack } from './components/SituationalPack';
 import { GamesHub } from './components/GamesHub';
@@ -45,6 +44,8 @@ import { openTitlesPicker } from './components/profile/AwardsCard';
 const StoriesScreen = lazy(() => import('./components/StoriesScreen'));
 // The grammar guide is large, so it loads only when opened.
 const GrammarGuide = lazy(() => import('./components/GrammarGuide'));
+// Stroke-order writing pulls in Hanzi Writer, so it also loads only when opened.
+const WritingPractice = lazy(() => import('./components/WritingPractice'));
 
 /** Titles for screens inside Learn and Practice. */
 const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; back: 'learn' | 'practice' }>> = {
@@ -55,7 +56,7 @@ const SUB_SCREENS: Partial<Record<Screen, { title: string; subtitle?: string; ba
   'practice/flashcards': { title: 'Flashcards', back: 'practice' },
   'practice/listening': { title: 'Listening', back: 'practice' },
   'practice/reading': { title: 'Reading', back: 'practice' },
-  'practice/writing': { title: 'Writing', back: 'practice' },
+  'practice/writing': { title: 'Writing', subtitle: 'Learn the stroke order, then write each character from memory.', back: 'practice' },
   'practice/speaking': { title: 'Speaking', subtitle: 'Beta: uses your browser’s speech recognition.', back: 'practice' },
   'practice/games': { title: 'Games', back: 'practice' }
 };
@@ -319,7 +320,11 @@ export function App() {
         )}
         {screen === 'practice/listening' && <ListeningPractice words={words} settings={settings} onRewardXP={handleRewardXP} />}
         {screen === 'practice/reading' && <ReadingPractice words={words} settings={settings} onRewardXP={handleRewardXP} />}
-        {screen === 'practice/writing' && <WritingPractice words={words} settings={settings} onRewardXP={handleRewardXP} />}
+        {screen === 'practice/writing' && (
+          <Suspense fallback={<div className="surface h-96 animate-pulse" aria-label="Loading writing practice" />}>
+            <WritingPractice words={words} level={level} settings={settings} onRewardXP={handleRewardXP} />
+          </Suspense>
+        )}
         {screen === 'practice/speaking' && <SpeakingPractice words={words} settings={settings} onRewardXP={handleRewardXP} />}
         {screen === 'practice/games' && (
           <GamesHub words={words} settings={settings} stats={stats} onUpdateStats={handleUpdateStats} onRewardXP={handleRewardXP} />
