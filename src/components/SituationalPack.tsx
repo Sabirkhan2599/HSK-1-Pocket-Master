@@ -11,7 +11,8 @@ import {
   Languages,
   ArrowLeft,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Users
 } from 'lucide-react';
 import { SituationDialogue, HSKWord, AppSettings } from '../types';
 import { SITUATIONAL_PACKS } from '../data/situations';
@@ -20,6 +21,7 @@ import { speakChinese, stopSpeaking, playSound } from '../utils/audio';
 import { dialogueVoices } from '../utils/voices';
 import { TONES, Tone } from './ui';
 import { usePinyin } from '../utils/pinyin';
+import { RolePlay } from './dialogue/RolePlay';
 
 const CARD_TONES: Tone[] = ['red', 'blue', 'green', 'amber', 'plum', 'teal'];
 
@@ -59,6 +61,8 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
   const playingFullRef = useRef(false);
   const { show: showPinyin, setShow: setShowPinyin } = usePinyin();
   const [showEnglish, setShowEnglish] = useState(true);
+  // Read the dialogue, or take a part in it.
+  const [view, setView] = useState<'read' | 'roleplay'>('read');
 
   // When level changes, reset selected situation to match the current level
   useEffect(() => {
@@ -125,6 +129,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
     playingFullRef.current = false;
     stopSpeaking();
     setSelectedSituationId(id);
+    setView('read');
     setActiveLineIndex(null);
     setIsPlayingFull(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -209,7 +214,51 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
         </div>
       </div>
 
-      {/* Main Dialogue Box */}
+      {/* Read it, or take a part */}
+      <div role="tablist" aria-label="Dialogue mode" className="surface !rounded-full p-1 grid grid-cols-2 gap-1 max-w-sm">
+        {(
+          [
+            { value: 'read' as const, label: 'Read & listen', icon: BookOpen },
+            { value: 'roleplay' as const, label: 'Role-play', icon: Users }
+          ]
+        ).map((t) => {
+          const selected = view === t.value;
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.value}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => {
+                if (selected) return;
+                playSound('tap');
+                playingFullRef.current = false;
+                stopSpeaking();
+                setIsPlayingFull(false);
+                setActiveLineIndex(null);
+                setView(t.value);
+              }}
+              className={`h-10 rounded-full inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+                selected ? 'bg-indigo-600 text-white shadow-[0_6px_16px_-8px_rgb(168_69_44/0.7)]' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Icon className="w-4 h-4" /> {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {view === 'roleplay' ? (
+        <RolePlay
+          key={currentDialogue.id}
+          dialogue={currentDialogue}
+          settings={settings}
+          onExit={() => setView('read')}
+          onComplete={() => onRewardXP(30)}
+        />
+      ) : (
+      /* Main Dialogue Box */
       <div className="surface p-5 sm:p-8 space-y-6">
         {/* Dialogue Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
@@ -350,6 +399,7 @@ export const SituationalPack: React.FC<SituationalPackProps> = ({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };
